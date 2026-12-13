@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-rethink-sans), "Rethink Sans", system-ui, -apple-system, sans-serif;
+
+  /* Official Efika Creative Brand Tokens (Figma v7.0 ACC) */
+  --color-efika-coral: #ff4632;
+  --color-efika-coral-hover: #fb602e;
+  --color-efika-coral-soft: #fff1ee;
+
+  --color-efika-orange: #ff8528;
+  --color-efika-orange-soft: #fff4eb;
+
+  --color-efika-blue: #0056f3;
+  --color-efika-blue-hover: #0144c4;
+  --color-efika-blue-soft: #eef4ff;
+
+  --color-efika-canvas: #faf8f5;
+  --color-efika-linen: #f8ece7;
+  --color-efika-linen-soft: #f4ece6;
+  --color-efika-border: #e4ddd6;
+  --color-efika-border-strong: #d4c9c4;
+
+  --color-efika-ink: #1c1c1e;
+  --color-efika-raisin: #202020;
+  --color-efika-studio: #161618;
+  --color-efika-secondary: #57534e;
+  --color-efika-muted: #8a847d;
+
+  --color-status-success: #15803d;
+  --color-status-success-soft: #ecfdf3;
+  --color-status-warning: #b45309;
+  --color-status-warning-soft: #fef7ec;
+  --color-status-danger: #dc2626;
+  --color-status-danger-soft: #fef2f2;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-efika-canvas);
+  color: var(--color-efika-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp WCAG AA keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-efika-coral);
+  outline-offset: 2px;
+}
+
+/* Modal dialog backdrop blur (modern native + fallback) */
+dialog::backdrop {
+  background: rgba(28, 28, 30, 0.46);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
