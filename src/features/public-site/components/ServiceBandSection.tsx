@@ -1,133 +1,167 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+"use client";
 
-const BENTO_DISCIPLINES = [
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Film, Layers, PenTool } from "lucide-react";
+
+const STUDIO_DISCIPLINES = [
   {
     id: "brand",
+    num: "01",
     title: "Visual Brand Identity",
-    priceMeta: "Mulai Rp 4.500.000 · 14–21 Hari",
     description:
-      "Logo utama & turunan, sistem warna resmi, tipografi, hingga Brand Guidelines siap cetak.",
-    tags: ["Visual identity", "Brand book PDF", "Stationery kit"],
+      "Logo utama & turunan, panduan warna resmi, tipografi, dan Brand Guidelines siap cetak.",
+    meta: "Mulai Rp 4.500.000 · 14–21 Hari Kerja",
     image: "/images/figma/svc-brand-identity.png",
-    accent: "#ff4632",
+    icon: Layers,
     href: "/layanan#visual-brand-identity",
-    mark: (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect x="2" y="2" width="14" height="14" rx="4" fill="#ff4632" />
-        <rect x="18" y="2" width="14" height="14" rx="7" fill="#ff4632" fillOpacity="0.32" />
-        <rect x="2" y="18" width="30" height="14" rx="5" fill="#ff4632" />
-      </svg>
-    ),
   },
   {
     id: "packaging",
-    title: "Graphic & Packaging",
-    priceMeta: "Mulai Rp 1.800.000 · 7–14 Hari",
+    num: "02",
+    title: "Graphic & Packaging Design",
     description:
-      "Kemasan retail CMYK siap cetak, 3D mockup presentasi, konten media sosial, dan collateral bisnis.",
-    tags: ["Packaging die-line", "Social media kit", "Print CMYK"],
+      "Desain kemasan retail CMYK, konten media sosial, poster promosi, hingga collateral bisnis.",
+    meta: "Mulai Rp 1.800.000 · 7–14 Hari Kerja",
     image: "/images/figma/svc-graphic-packaging.png",
-    accent: "#0056f3",
+    icon: PenTool,
     href: "/layanan#desain-kemasan-retail",
-    mark: (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <path d="M17 2L31 10V24L17 32L3 24V10L17 2Z" fill="#0056f3" />
-        <path d="M17 17L31 10L17 2L3 10L17 17Z" fill="#93c5fd" />
-      </svg>
-    ),
   },
   {
     id: "motion",
+    num: "03",
     title: "2D Animation & Motion",
-    priceMeta: "Mulai Rp 3.500.000 · 10–18 Hari",
     description:
-      "Video explainer produk 60 detik, karakter orisinal 2D, dan bumper motion untuk kampanye digital.",
-    tags: ["2D Explainer", "Character design", "Reels motion"],
+      "Video explainer produk, bumper sosial media, dan animasi karakter kampanye digital.",
+    meta: "Mulai Rp 3.500.000 · 10–18 Hari Kerja",
     image: "/images/figma/svc-2d-animation.png",
-    accent: "#ff8528",
+    icon: Film,
     href: "/layanan#2d-animation",
-    mark: (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <circle cx="12" cy="17" r="10" fill="#ff8528" />
-        <path d="M19 8L32 17L19 26V8Z" fill="#ff8528" fillOpacity="0.55" />
-      </svg>
-    ),
   },
 ];
 
 export function ServiceBandSection() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastXRef = useRef(0);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [cursor, setCursor] = useState({ x: 0, y: 0, tilt: 0 });
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const rect = listRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const vx = x - lastXRef.current;
+    lastXRef.current = x;
+    const tilt = Math.max(-7, Math.min(7, vx * 0.25));
+    setCursor({ x, y, tilt });
+  }
+
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20 space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-2 max-w-2xl">
-          <span className="inline-flex rounded-full border border-[var(--pub-border)] px-3 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
-            Layanan Inti Studio
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+        <div className="max-w-[740px] space-y-1.5">
+          <p className="text-[12.5px] font-semibold text-[#ff4632]">Layanan Inti Studio</p>
+          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
             Tiga disiplin visual yang dirancang strategis.
           </h2>
         </div>
 
         <Link
           href="/layanan"
-          className="group inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--pub-ink)] hover:text-[#ff4632] transition-colors"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
         >
-          <span>Lihat katalog &amp; harga dasar</span>
-          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span>Lihat Katalog &amp; Harga Dasar</span>
+          <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
         </Link>
       </div>
 
-      <div className="overflow-hidden rounded-[24px] border border-[var(--pub-border)] bg-[var(--pub-surface)] grid grid-cols-1 divide-y divide-[var(--pub-border)] lg:grid-cols-3 lg:divide-y-0 lg:divide-x">
-        {BENTO_DISCIPLINES.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className="group flex flex-col justify-between gap-6 p-7 sm:p-8 transition-colors hover:bg-[var(--pub-surface-soft)]/60"
-          >
-            <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <div className="transition-transform duration-300 group-hover:scale-105">
-                  {item.mark}
+      <div
+        ref={listRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={() => setHoveredIdx(null)}
+        className="relative border-t border-[var(--pub-border)]"
+      >
+        {STUDIO_DISCIPLINES.map((item, idx) => {
+          const Icon = item.icon;
+          const isHovered = hoveredIdx === idx;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              onPointerEnter={() => setHoveredIdx(idx)}
+              className="group flex flex-col justify-between gap-5 border-b border-[var(--pub-border)] py-6 transition-colors hover:bg-[var(--pub-surface-soft)]/50 sm:px-3 lg:flex-row lg:items-center lg:py-8"
+            >
+              <div className="flex items-start gap-5 max-w-[760px] transition-transform duration-300 ease-out group-hover:translate-x-2">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--pub-surface-soft)] text-[#ff4632] border border-[var(--pub-border)]">
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                </span>
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-[13px] font-bold text-[#ff4632] tabular-nums">
+                      {item.num}
+                    </span>
+                    <h3 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">
+                    {item.description}
+                  </p>
                 </div>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--pub-border)] text-[var(--pub-ink)] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#ff4632] group-hover:text-white group-hover:rotate-12">
+              </div>
+
+              <div className="flex items-center justify-between gap-4 lg:justify-end">
+                <span className="text-[13px] font-semibold text-[#ff4632] tabular-nums">
+                  {item.meta}
+                </span>
+                <span
+                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                    isHovered
+                      ? "border-[#ff4632] bg-[#ff4632] text-white rotate-12"
+                      : "border-[var(--pub-border)] text-[var(--pub-ink)]"
+                  }`}
+                >
                   <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
                 </span>
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-[22px] font-bold tracking-tight text-[var(--pub-ink)]">
-                  {item.title}
-                </h3>
-                <p className="text-[14px] leading-[1.6] text-[var(--pub-secondary)]">
-                  {item.description}
-                </p>
-                <p className="text-[12.5px] font-semibold tabular-nums" style={{ color: item.accent }}>
-                  {item.priceMeta}
-                </p>
-              </div>
-
-              <div className="h-[136px] w-full overflow-hidden rounded-[14px] border border-[var(--pub-border)] bg-[var(--pub-surface-soft)]">
+              {/* Mobile inline thumbnail */}
+              <div className="h-[160px] w-full overflow-hidden rounded-[14px] bg-[var(--pub-surface-soft)] lg:hidden">
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  className="h-full w-full object-cover"
                 />
               </div>
-            </div>
+            </Link>
+          );
+        })}
 
-            <div className="flex flex-wrap gap-2 pt-1">
-              {item.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-[var(--pub-border)] bg-[var(--pub-bg)] px-3 py-1 text-[11.5px] font-medium text-[var(--pub-secondary)]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </Link>
-        ))}
+        {/* Desktop Cursor-Following Floating Artwork Preview (Obys / Basement craft) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none hidden lg:block absolute z-20 h-[196px] w-[290px] overflow-hidden rounded-[16px] border border-white/20 bg-[#141416] shadow-2xl transition-opacity duration-200 ${
+            hoveredIdx !== null ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            left: 0,
+            top: 0,
+            transform: `translate3d(${cursor.x + 28}px, ${cursor.y - 98}px, 0) rotate(${cursor.tilt}deg)`,
+            transition: "transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
+          }}
+        >
+          {STUDIO_DISCIPLINES.map((item, idx) => (
+            <img
+              key={item.id}
+              src={item.image}
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                hoveredIdx === idx ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -13,7 +13,6 @@ const NAV_LINKS = [
   { href: "/portofolio", label: "Portofolio" },
   { href: "/artikel", label: "Artikel" },
   { href: "/ai", label: "Efika AI" },
-  { href: "/login", label: "Portal Klien" },
 ];
 
 export function PublicNavbar() {

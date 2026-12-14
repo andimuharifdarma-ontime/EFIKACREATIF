@@ -35,10 +35,8 @@ export function StudioFaqSection() {
     <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-          <span className="inline-flex rounded-full border border-[var(--pub-border)] px-3 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
-            FAQ Studio
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+          <p className="text-[12.5px] font-semibold text-[#ff4632]">Tanya Jawab</p>
+          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
             Pertanyaan yang paling sering ditanyakan klien.
           </h2>
           <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">

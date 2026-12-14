@@ -23,11 +23,9 @@ export function ProcessBentoSection() {
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20 space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-2 max-w-2xl">
-          <span className="inline-flex rounded-full border border-[var(--pub-border)] px-3 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
-            Alur Kerja Studio
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[var(--pub-ink)]">
+        <div className="space-y-1.5 max-w-2xl">
+          <p className="text-[12.5px] font-semibold text-[#ff4632]">Alur Kerja Studio</p>
+          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--pub-ink)]">
             Transparan dari diskusi hingga serah terima.
           </h2>
         </div>
