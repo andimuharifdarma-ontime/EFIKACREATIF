@@ -6,7 +6,7 @@ import { ModalBlur } from "@/components/ui/ModalBlur";
 import { Button } from "@/components/ui/Button";
 import { FieldGroup, Input, Select } from "@/components/ui/Input";
 import type { MeetingCategory, ProjectRecord } from "@/lib/domain/types";
-import { updateDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState } from "@/lib/data/demo-store";
 
 interface BookingMeetingModalProps {
   open: boolean;
@@ -19,70 +19,71 @@ export function BookingMeetingModal({
   onClose,
   projects,
 }: BookingMeetingModalProps) {
-  const [projectCode, setProjectCode] = useState(projects[0]?.code ?? "PRJ-KS-02");
+  const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
   const [category, setCategory] = useState<MeetingCategory>("review_desain");
-  const [title, setTitle] = useState("Review Progress & Diskusi Revisi");
-  const [dateStr, setDateStr] = useState("2026-12-17");
+  const [title, setTitle] = useState("");
+  const [dateStr, setDateStr] = useState(() =>
+    new Date(Date.now() + 2 * 86400_000).toISOString().slice(0, 10),
+  );
   const [timeStr, setTimeStr] = useState("14:00");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const project = projects.find((p) => p.code === projectCode) ?? projects[0];
-    if (!project) return;
+    const project = projects.find((p) => p.id === projectId) ?? projects[0];
+    if (!project) {
+      setError("Belum ada proyek aktif untuk menjadwalkan meeting.");
+      return;
+    }
 
-    const scheduledAt = `${dateStr}T${timeStr}:00+07:00`;
-    const slug = project.code.toLowerCase();
-    const nowIso = new Date().toISOString();
-
-    updateDemoState((prev) => ({
-      ...prev,
-      meetings: [
-        {
-          id: `meet-${Date.now()}`,
-          projectCode: project.code,
-          projectTitle: project.brandName,
-          clientName: project.clientName,
-          title: title.trim() || "Sesi Review Desain",
+    setSubmitting(true);
+    setError("");
+    try {
+      const scheduledAt = `${dateStr}T${timeStr}:00+07:00`;
+      const res = await fetch("/api/meetings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: project.id,
           category,
+          title: title.trim() || "Sesi Review Desain",
           scheduledAt,
-          meetUrl: `https://meet.google.com/efk-${slug}`,
-          status: "menunggu",
-          reminderH1Sent: false,
-        },
-        ...prev.meetings,
-      ],
-      auditLogs: [
-        {
-          id: `log-${Date.now()}`,
-          actorName: project.clientName,
-          role: "client",
-          action: `Mengajukan jadwal meeting (${dateStr} ${timeStr} WIB)`,
-          entityCode: project.code,
-          createdAt: nowIso,
-        },
-        ...prev.auditLogs,
-      ],
-    }));
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal mengirim pengajuan jadwal.");
+        setSubmitting(false);
+        return;
+      }
 
-    onClose();
-  };
+      await refreshWorkspaceState();
+      setTitle("");
+      onClose();
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <ModalBlur
       open={open}
       onClose={onClose}
       title="Ajukan Jadwal Meeting (WIB)"
-      subtitle="Tersinkronisasi otomatis ke kalender Admin (A-06) dengan pengingat Google Meet H-1."
+      subtitle="Admin akan mengonfirmasi jadwal dan mengirimkan tautan Google Meet Anda."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <FieldGroup label="Proyek Terkait" htmlFor="meet-project">
           <Select
             id="meet-project"
-            value={projectCode}
-            onChange={(e) => setProjectCode(e.target.value)}
+            value={projectId || projects[0]?.id || ""}
+            onChange={(e) => setProjectId(e.target.value)}
           >
             {projects.map((p) => (
-              <option key={p.id} value={p.code}>
+              <option key={p.id} value={p.id}>
                 {p.code} — {p.brandName}
               </option>
             ))}
@@ -104,6 +105,7 @@ export function BookingMeetingModal({
         <FieldGroup label="Judul Pertemuan" htmlFor="meet-title" required>
           <Input
             id="meet-title"
+            placeholder="Contoh: Review Progress & Diskusi Revisi"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -134,13 +136,15 @@ export function BookingMeetingModal({
           </FieldGroup>
         </div>
 
+        {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+
         <div className="flex justify-end gap-2.5 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit" variant="coral">
+          <Button type="submit" variant="coral" disabled={submitting}>
             <CalendarCheck className="h-4 w-4" strokeWidth={1.75} />
-            Kirim Jadwal Meeting
+            {submitting ? "Mengirim..." : "Kirim Jadwal Meeting"}
           </Button>
         </div>
       </form>

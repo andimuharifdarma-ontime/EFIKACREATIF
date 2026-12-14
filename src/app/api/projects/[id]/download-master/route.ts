@@ -1,104 +1,99 @@
 import { NextResponse } from "next/server";
-import { SEED_PROJECTS } from "@/lib/data/seed-projects-ops";
-import { canDownloadMasterFile } from "@/lib/domain/business-rules";
-import { getPrisma } from "@/lib/db/prisma";
 import { getCurrentSession } from "@/lib/auth/rbac";
-import { createPrivateDownloadUrl } from "@/lib/storage/files";
+import { getPrisma } from "@/lib/db/prisma";
+import { canDownloadMasterFile } from "@/lib/domain/business-rules";
+import { readStoredFile } from "@/lib/storage/files";
 
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const safeId = id.replace(/[^A-Za-z0-9-_]/g, "").slice(0, 48);
-  if (!safeId) {
-    return NextResponse.json({ error: "ID proyek tidak valid." }, { status: 400 });
-  }
-
+  const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
   const prisma = getPrisma();
-  if (prisma) {
-    const session = await getCurrentSession();
-    if (!session) {
-      return NextResponse.json(
-        { error: "UNAUTHORIZED", message: "Silakan login untuk mengunduh master file." },
-        { status: 401 },
-      );
-    }
 
-    const dbProject = await prisma.project.findFirst({
-      where: { OR: [{ id: safeId }, { code: safeId }] },
-    });
-    if (!dbProject) {
-      return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
-    }
-    if (session.role === "client" && dbProject.clientId !== session.userId) {
-      return NextResponse.json(
-        { error: "FORBIDDEN", message: "Anda tidak memiliki akses ke proyek ini." },
-        { status: 403 },
-      );
-    }
-
-    const gate = canDownloadMasterFile(dbProject);
-    if (!gate.allowed) {
-      return NextResponse.json(
-        {
-          error: "MASTER_FILE_LOCKED",
-          message: gate.reason,
-          progressPct: dbProject.progressPct,
-          paymentStatus: dbProject.paymentStatus,
-        },
-        { status: 403 },
-      );
-    }
-
-    if (dbProject.masterZipKey) {
-      const signedUrl = await createPrivateDownloadUrl(dbProject.masterZipKey, 300);
-      if (signedUrl) {
-        return NextResponse.redirect(signedUrl);
-      }
-    }
+  if (!prisma) {
+    return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
   }
 
-  const project = SEED_PROJECTS.find((p) => p.id === safeId || p.code === safeId);
+  const session = await getCurrentSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "UNAUTHORIZED", message: "Silakan login terlebih dahulu." },
+      { status: 401 },
+    );
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { OR: [{ id: safeId }, { code: safeId }] },
+    include: {
+      files: {
+        where: { isMaster: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+
   if (!project) {
     return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
   }
 
-  const gate = canDownloadMasterFile(project);
-  if (!gate.allowed) {
+  const isStaff =
+    session.role === "admin" ||
+    session.role === "designer" ||
+    session.role === "creative_director";
+
+  if (!isStaff && project.clientId !== session.userId) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "Anda tidak memiliki akses ke berkas proyek ini." },
+      { status: 403 },
+    );
+  }
+
+  if (!canDownloadMasterFile(project).allowed) {
     return NextResponse.json(
       {
         error: "MASTER_FILE_LOCKED",
-        message: gate.reason,
-        progressPct: project.progressPct,
+        message:
+          "Akses Master File (.ZIP) terkunci hingga pelunasan 100% terverifikasi oleh Admin Efika Creative.",
         paymentStatus: project.paymentStatus,
       },
       { status: 403 },
     );
   }
 
-  const manifest = [
-    `EFIKA CREATIVE — PAKET SERAH TERIMA MASTER FILE`,
-    `================================================`,
-    `Kode Proyek : ${project.code}`,
-    `Judul       : ${project.title}`,
-    `Brand Klien : ${project.brandName}`,
-    `Status      : 100% SELESAI & LUNAS TERVERIFIKASI`,
-    ``,
-    `Tautan Aset Resmi:`,
-    `- Figma Design System : ${project.figmaMasterUrl ?? "-"}`,
-    `- Google Drive Final  : ${project.driveFinalUrl ?? "-"}`,
-    ``,
-    `Terima kasih telah mempercayakan perjalanan brand Anda bersama Efika Creative.`,
-  ].join("\n");
+  const masterFile = project.files[0];
+  if (masterFile?.fileUrl) {
+    return NextResponse.json({
+      unlocked: true,
+      projectCode: project.code,
+      downloadUrl: masterFile.fileUrl,
+      fileName: masterFile.fileName || `${project.code}-master.zip`,
+      figmaUrl: project.figmaMasterUrl,
+      driveUrl: project.driveFinalUrl,
+    });
+  }
 
-  return new NextResponse(manifest, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${project.code}_Master_Delivery_Package.txt"`,
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
+  if (project.masterZipKey) {
+    const stored = await readStoredFile(project.masterZipKey);
+    if (stored?.redirectUrl) {
+      return NextResponse.json({
+        unlocked: true,
+        projectCode: project.code,
+        downloadUrl: stored.redirectUrl,
+        figmaUrl: project.figmaMasterUrl,
+        driveUrl: project.driveFinalUrl,
+      });
+    }
+  }
+
+  return NextResponse.json({
+    unlocked: true,
+    projectCode: project.code,
+    figmaUrl: project.figmaMasterUrl,
+    driveUrl: project.driveFinalUrl,
+    message:
+      "Pelunasan 100% terverifikasi. Berkas master siap diunduh segera setelah Tim Desain mengunggah arsip final.",
   });
 }

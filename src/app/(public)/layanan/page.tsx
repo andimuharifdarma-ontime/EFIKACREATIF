@@ -3,17 +3,15 @@ import { ServiceCatalogGrid } from "@/features/public-site/components/ServiceCat
 export default function ServicesPage() {
   return (
     <div className="bg-[var(--pub-bg)] text-[var(--pub-ink)]">
-      <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-16 sm:px-8 lg:px-[80px] lg:pt-[48px] lg:pb-[64px] space-y-7">
-        <div className="space-y-2.5">
-          <span className="inline-flex items-center rounded-[6px] bg-[#fff1ee] px-2.5 py-1 text-[11.5px] font-semibold text-[#ff4632]">
-            Katalog Jasa Desain · Tanpa Login
-          </span>
-          <h1 className="text-3xl sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--pub-ink)]">
-            Jelajahi Layanan &amp; Patokan Harga Dasar
+      <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-16 sm:px-8 lg:px-[72px] lg:pt-[52px] lg:pb-[72px] space-y-8">
+        <div className="max-w-3xl space-y-2.5">
+          <p className="text-[12.5px] font-semibold text-[#ff4632]">Layanan Studio</p>
+          <h1 className="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--pub-ink)]">
+            Layanan Desain &amp; Ruang Lingkup Kerja
           </h1>
-          <p className="max-w-3xl text-[15px] leading-[1.55] text-[var(--pub-secondary)]">
-            Temukan cakupan kerja, estimasi durasi, dan patokan harga acuan sebelum memulai
-            diskusi bersama tim Efika Creative.
+          <p className="text-[15px] leading-[1.6] text-[var(--pub-secondary)]">
+            Temukan disiplin visual, estimasi durasi, dan ruang lingkup pengerjaan sebelum
+            memulai diskusi bersama tim Efika Creative.
           </p>
         </div>
 

@@ -15,14 +15,13 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useDemoState } from "@/lib/data/demo-store";
 import { getStatusBadgeProps } from "@/lib/domain/status-badges";
 import { formatDateTimeWib } from "@/lib/utils";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 import { BookingMeetingModal } from "@/features/client-portal/components/BookingMeetingModal";
 
 export default function ClientSchedulePage() {
   const { state } = useDemoState();
   const [bookingOpen, setBookingOpen] = useState(false);
 
-  const clientProjects = state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const clientProjects = state.projects;
   const projectCodes = new Set(clientProjects.map((p) => p.code));
   const meetings = state.meetings.filter((m) => projectCodes.has(m.projectCode));
   const logs = state.auditLogs.filter((l) => projectCodes.has(l.entityCode));

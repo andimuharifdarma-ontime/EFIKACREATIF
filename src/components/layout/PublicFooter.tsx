@@ -7,11 +7,11 @@ import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 const DIRECTORY = [
-  { num: "01", label: "Katalog Layanan", href: "/layanan" },
+  { num: "01", label: "Layanan Studio", href: "/layanan" },
   { num: "02", label: "Portofolio Karya", href: "/portofolio" },
-  { num: "03", label: "Artikel & Strategi", href: "/artikel" },
-  { num: "04", label: "Efika AI 24/7", href: "/ai" },
-  { num: "05", label: "Portal Klien & Tim", href: "/login" },
+  { num: "03", label: "Artikel & Wawasan", href: "/artikel" },
+  { num: "04", label: "Efika AI", href: "/ai" },
+  { num: "05", label: "Ajukan Brief", href: "/konsultasi" },
 ];
 
 export function PublicFooter() {
@@ -52,10 +52,9 @@ export function PublicFooter() {
       <div className="mx-auto max-w-[1440px] px-5 pt-16 pb-12 sm:px-8 lg:px-[72px] lg:pt-20 space-y-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7 space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[#ff8528]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff4632]" />
+            <p className="text-[12px] font-semibold tracking-wider uppercase text-[#ff8528]">
               Efika Creative Studio · Bandung
-            </span>
+            </p>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08]">
               Sedang menyiapkan cerita baru untuk brand Anda?
             </h2>
@@ -64,7 +63,7 @@ export function PublicFooter() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="efika-split-cta inline-flex items-center transition-transform"
+                className="efika-split-cta inline-flex items-center"
               >
                 <span className="inline-flex h-12 items-center rounded-full bg-[#faf8f5] px-6 text-[14px] font-bold text-[#111113]">
                   Mari Berdiskusi
@@ -83,19 +82,19 @@ export function PublicFooter() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-[20px] border border-white/12 bg-white/[0.04] p-5 backdrop-blur-md space-y-4">
+            <div className="rounded-[20px] border border-white/12 bg-white/[0.04] p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-xs font-semibold text-white/70">
                   <Clock className="h-3.5 w-3.5 text-[#ff8528]" strokeWidth={2} />
-                  Waktu Studio · Bandung (WIB / GMT+7)
+                  Waktu Studio · Bandung (WIB)
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-white/90">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-white/85">
                   <span
                     className={`h-2 w-2 rounded-full ${
                       studioOpen ? "bg-emerald-400" : "bg-[#ff8528]"
                     }`}
                   />
-                  {studioOpen ? "Studio Aktif" : "Efika AI 24/7 Siaga"}
+                  {studioOpen ? "Studio Aktif" : "Di Luar Jam Kerja"}
                 </span>
               </div>
 
@@ -107,7 +106,7 @@ export function PublicFooter() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
-                <span>WhatsApp Admin Resmi</span>
+                <span>WhatsApp Studio</span>
                 <a
                   href={waUrl}
                   target="_blank"
@@ -126,7 +125,7 @@ export function PublicFooter() {
             <EfikaLogo variant="dark" size="md" />
             <p className="max-w-sm text-sm leading-relaxed text-white/60">
               Good Journey is By Design. Studio desain visual, identitas merek, kemasan retail,
-              dan animasi 2D dengan alur SOP transparan untuk bisnis bertumbuh.
+              dan animasi 2D untuk bisnis bertumbuh di Indonesia.
             </p>
           </div>
 
@@ -143,16 +142,16 @@ export function PublicFooter() {
                   </span>
                   <span>{item.label}</span>
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-40 group-hover:opacity-100 group-hover:text-[#ff4632] transition-all" />
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-40 group-hover:opacity-100 group-hover:text-[#ff4632] transition-[opacity,color]" />
               </Link>
             ))}
           </div>
 
           <div className="md:col-span-3 space-y-3 text-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/45">
-              Kanal &amp; Akses
+              Kontak &amp; Akses
             </p>
-            <div className="flex flex-col gap-2 text-white/75">
+            <div className="flex flex-col gap-2.5 text-white/75">
               <a
                 href={waUrl}
                 target="_blank"
@@ -161,14 +160,8 @@ export function PublicFooter() {
               >
                 WhatsApp Konsultasi ↗
               </a>
-              <Link href="/deal/efk-kopi-senja-2026" className="hover:text-[#ff4632] transition-colors">
-                Demo Tautan Deal 01B ↗
-              </Link>
-              <Link href="/client" className="hover:text-[#ff4632] transition-colors">
-                Portal Klien ↗
-              </Link>
-              <Link href="/studio" className="hover:text-[#ff4632] transition-colors">
-                Portal Tim Desain ↗
+              <Link href="/login" className="hover:text-[#ff4632] transition-colors">
+                Masuk Ruang Kerja (Login) →
               </Link>
             </div>
           </div>

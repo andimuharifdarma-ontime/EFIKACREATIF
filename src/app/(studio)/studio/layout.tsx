@@ -39,8 +39,12 @@ export default function StudioLayout({ children }: { children: ReactNode }) {
     <WorkspaceShell
       roleTheme="studio"
       roleLabel="Studio · Tim Desain"
-      userName="Ihsan Nuruddin"
-      userMeta="Creative Director (Akses Plotting PIC)"
+      userName={state.me?.fullName || "Tim Desain Efika"}
+      userMeta={
+        state.me?.role === "creative_director"
+          ? "Creative Director (Akses Plotting PIC)"
+          : state.me?.email || "Studio Desain"
+      }
       navItems={navItems}
     >
       {children}

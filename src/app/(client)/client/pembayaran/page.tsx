@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useDemoState } from "@/lib/data/demo-store";
 import type { ProjectRecord } from "@/lib/domain/types";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 import { ProjectPaymentCard } from "@/features/client-portal/components/ProjectPaymentCard";
 import { MasterFileLockedModal } from "@/features/client-portal/components/MasterFileLockedModal";
 import { UploadPelunasanModal } from "@/features/client-portal/components/UploadPelunasanModal";
@@ -13,7 +12,7 @@ export default function ClientPaymentsPage() {
   const [lockedProject, setLockedProject] = useState<ProjectRecord | null>(null);
   const [payProject, setPayProject] = useState<ProjectRecord | null>(null);
 
-  const clientProjects = state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const clientProjects = state.projects;
 
   return (
     <div className="space-y-6">

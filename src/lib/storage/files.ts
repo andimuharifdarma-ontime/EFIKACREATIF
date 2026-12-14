@@ -1,8 +1,31 @@
+import { randomUUID } from "crypto";
+import { mkdir, readFile, writeFile } from "fs/promises";
+import path from "path";
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { appEnv, isS3StorageConfigured } from "@/lib/env";
 
 let cachedClient: S3Client | null = null;
+
+const LOCAL_UPLOAD_ROOT = path.join(process.cwd(), "storage", "uploads");
+
+export const ALLOWED_UPLOAD_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+  "application/zip",
+  "application/x-zip-compressed",
+]);
+
+export const PUBLIC_UPLOAD_CATEGORIES = new Set([
+  "portfolio_cover",
+  "article_cover",
+  "service_cover",
+  "qris",
+]);
+
+export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
 
 function getS3Client(): S3Client | null {
   if (!isS3StorageConfigured()) return null;
@@ -19,10 +42,71 @@ function getS3Client(): S3Client | null {
   return cachedClient;
 }
 
-/**
- * Generates a short-lived presigned download URL for private S3 / Cloudflare R2 objects
- * (such as Master .ZIP files or Payment Proofs).
- */
+export function sanitizeFilename(name: string): string {
+  const base = path.basename(name).replace(/[^a-zA-Z0-9._-]/g, "_");
+  return base.slice(0, 120) || "upload.bin";
+}
+
+export function sanitizeCategory(category: string): string {
+  const clean = category.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  return clean || "general";
+}
+
+export async function storeUploadedBuffer(params: {
+  buffer: Buffer;
+  originalName: string;
+  mimeType: string;
+  category: string;
+}): Promise<{ storageKey: string }> {
+  const safeCat = sanitizeCategory(params.category);
+  const safeName = sanitizeFilename(params.originalName);
+  const storageKey = `${safeCat}/${randomUUID()}-${safeName}`;
+
+  const s3 = getS3Client();
+  if (s3) {
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: appEnv.s3Bucket,
+        Key: storageKey,
+        Body: params.buffer,
+        ContentType: params.mimeType,
+      }),
+    );
+    return { storageKey };
+  }
+
+  const absTarget = path.resolve(LOCAL_UPLOAD_ROOT, storageKey);
+  if (!absTarget.startsWith(LOCAL_UPLOAD_ROOT)) {
+    throw new Error("Invalid storage path.");
+  }
+  await mkdir(path.dirname(absTarget), { recursive: true });
+  await writeFile(absTarget, params.buffer);
+  return { storageKey };
+}
+
+export async function readStoredFile(
+  storageKey: string,
+): Promise<{ buffer?: Buffer; redirectUrl?: string } | null> {
+  const s3 = getS3Client();
+  if (s3) {
+    const command = new GetObjectCommand({
+      Bucket: appEnv.s3Bucket,
+      Key: storageKey,
+    });
+    const redirectUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
+    return { redirectUrl };
+  }
+
+  const absTarget = path.resolve(LOCAL_UPLOAD_ROOT, storageKey);
+  if (!absTarget.startsWith(LOCAL_UPLOAD_ROOT)) return null;
+  try {
+    const buffer = await readFile(absTarget);
+    return { buffer };
+  } catch {
+    return null;
+  }
+}
+
 export async function createPrivateDownloadUrl(
   objectKey: string,
   expiresInSeconds = 300,
@@ -33,25 +117,6 @@ export async function createPrivateDownloadUrl(
   const command = new GetObjectCommand({
     Bucket: appEnv.s3Bucket,
     Key: objectKey,
-  });
-  return getSignedUrl(client, command, { expiresIn: expiresInSeconds });
-}
-
-/**
- * Generates a short-lived presigned upload URL for private S3 / Cloudflare R2 objects.
- */
-export async function createPrivateUploadUrl(
-  objectKey: string,
-  contentType: string,
-  expiresInSeconds = 300,
-): Promise<string | null> {
-  const client = getS3Client();
-  if (!client) return null;
-
-  const command = new PutObjectCommand({
-    Bucket: appEnv.s3Bucket,
-    Key: objectKey,
-    ContentType: contentType,
   });
   return getSignedUrl(client, command, { expiresIn: expiresInSeconds });
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { CreateStaffModal } from "@/features/admin-ops/components/CreateStaffModal";
 import { ResetPasswordModal } from "@/features/admin-ops/components/ResetPasswordModal";
 import { useDemoState } from "@/lib/data/demo-store";
 import type { UserProfile } from "@/lib/domain/types";
@@ -22,6 +23,7 @@ export default function AdminAccountsPage() {
   const { state } = useDemoState();
   const [tab, setTab] = useState<(typeof ROLE_TABS)[number]["id"]>("all");
   const [targetUser, setTargetUser] = useState<UserProfile | null>(null);
+  const [createStaffOpen, setCreateStaffOpen] = useState(false);
 
   const filtered = state.profiles.filter((u) => {
     if (tab === "all") return true;
@@ -31,17 +33,24 @@ export default function AdminAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-09 · Kelola Akun &amp; Bantuan Reset Password (FR-07 · NFR-03)
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
-          Manajemen Akun Klien Auto-DP, Tim Desain &amp; Admin
-        </h1>
-        <p className="mt-1 text-sm text-efika-secondary">
-          Akun klien terbuat otomatis pasca-verifikasi DP 50%. Gunakan tombol{" "}
-          <strong>Reset Password</strong> bila klien lupa email atau meminta bantuan via WhatsApp.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
+            Kelola Akun &amp; Bantuan Reset Password
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
+            Manajemen Akun Pengguna
+          </h1>
+          <p className="mt-1 text-sm text-efika-secondary">
+            Akun klien terbuat otomatis pasca-verifikasi DP 50%. Gunakan tombol{" "}
+            <strong>Reset Password</strong> bila pengguna membutuhkan bantuan akses.
+          </p>
+        </div>
+
+        <Button variant="blue" size="sm" onClick={() => setCreateStaffOpen(true)}>
+          <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+          Tambah Staff Internal
+        </Button>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -105,12 +114,12 @@ export default function AdminAccountsPage() {
         <ShieldCheck className="h-4 w-4 text-status-success shrink-0 mt-0.5" strokeWidth={1.75} />
         <p>
           <strong>Prinsip Zero-Knowledge Password:</strong> Saat Admin menerbitkan Password
-          Sementara, sistem mengaktifkan <code>must_change_password = true</code> sehingga pengguna
-          wajib menggantinya dengan password pribadi di halaman <code>/ganti-password</code>.
+          Sementara, pengguna wajib langsung membuat kata sandi pribadi baru pada login pertama.
         </p>
       </Card>
 
       <ResetPasswordModal profile={targetUser} onClose={() => setTargetUser(null)} />
+      <CreateStaffModal open={createStaffOpen} onClose={() => setCreateStaffOpen(false)} />
     </div>
   );
 }

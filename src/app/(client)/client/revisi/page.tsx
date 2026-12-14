@@ -16,7 +16,6 @@ import { canDownloadMasterFile } from "@/lib/domain/business-rules";
 import { getStatusBadgeProps } from "@/lib/domain/status-badges";
 import { formatDateTimeWib } from "@/lib/utils";
 import type { ProjectRecord } from "@/lib/domain/types";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 import { RequestRevisionModal } from "@/features/client-portal/components/RequestRevisionModal";
 import { MasterFileLockedModal } from "@/features/client-portal/components/MasterFileLockedModal";
 
@@ -25,7 +24,7 @@ export default function ClientRevisionsPage() {
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [lockedProject, setLockedProject] = useState<ProjectRecord | null>(null);
 
-  const clientProjects = state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const clientProjects = state.projects;
   const clientProjectIds = new Set(clientProjects.map((p) => p.id));
   const files = state.projectFiles.filter((f) => clientProjectIds.has(f.projectId));
   const revisions = state.revisions.filter((r) => clientProjectIds.has(r.projectId));

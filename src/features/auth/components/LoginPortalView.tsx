@@ -3,16 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { AuthTopHeader } from "./AuthTopHeader";
-
-const DEMO_ACCOUNTS = [
-  { label: "Klien (Andi)", email: "andi@kopisenja.id", route: "/client" },
-  { label: "Klien Baru (D-05)", email: "siti@dapoerrasa.id", route: "/ganti-password" },
-  { label: "Admin (Bagus)", email: "admin@efikacreative.id", route: "/admin" },
-  { label: "Studio (Raka/Ihsan)", email: "raka@efikacreative.id", route: "/studio" },
-];
 
 export function LoginPortalView({
   initialEmail,
@@ -22,8 +15,9 @@ export function LoginPortalView({
   firstLogin?: boolean;
 }) {
   const router = useRouter();
-  const [email, setEmail] = useState(initialEmail || "andi@kopisenja.id");
-  const [password, setPassword] = useState(firstLogin ? "EFK-8492-TMP" : "EFK-8492-TMP");
+  const [email, setEmail] = useState(initialEmail || "");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -39,7 +33,7 @@ export function LoginPortalView({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Email atau password tidak sesuai.");
+        setError(data.error || "Email atau kata sandi tidak sesuai.");
         setLoading(false);
         return;
       }
@@ -48,8 +42,9 @@ export function LoginPortalView({
         return;
       }
       router.push(data.redirectTo || "/client");
+      router.refresh();
     } catch {
-      setError("Gagal menghubungi server login.");
+      setError("Gagal menghubungi server autentikasi.");
       setLoading(false);
     }
   }
@@ -59,48 +54,37 @@ export function LoginPortalView({
       <AuthTopHeader />
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-5 py-12 sm:px-8 lg:px-[80px]">
-        <div className="grid w-full max-w-[1116px] grid-cols-1 gap-9 lg:grid-cols-2 lg:items-center">
-          <div className="rounded-[20px] bg-[#1c1c1e] p-8 sm:p-9 text-white space-y-[18px]">
+        <div className="grid w-full max-w-[1040px] grid-cols-1 gap-9 lg:grid-cols-2 lg:items-center">
+          <div className="rounded-[20px] bg-[#1c1c1e] p-8 sm:p-10 text-white space-y-5">
             <EfikaLogo variant="dark" size="sm" />
             <h1 className="text-2xl sm:text-[32px] font-bold leading-[1.15] tracking-[-0.02em]">
-              Masuk ke Portal Klien Efika Creative.
+              Masuk ke Ruang Kerja Efika Creative.
             </h1>
-            <p className="text-[14px] leading-[1.55] text-[#a8a29e]">
-              Gunakan email terdaftar dan Password Sementara (EFK-8492-TMP) yang otomatis
-              dibuat setelah DP 50% terverifikasi.
+            <p className="text-[14px] leading-[1.6] text-[#a8a29e]">
+              Portal terpadu untuk Klien, Admin Operasional, dan Tim Desain. Sistem akan
+              mengarahkan Anda otomatis sesuai peran akun yang terdaftar.
             </p>
-            <div className="rounded-[12px] bg-[#27272a] p-3.5 space-y-1.5">
-              <p className="text-[13px] font-bold text-[#ff8528]">Login Pertama Kali?</p>
-              <p className="text-[12.5px] leading-[1.45] text-[#a8a29e]">
-                Setelah login dengan Password Sementara, Anda akan otomatis diarahkan membuat
-                password pribadi baru.
+            <div className="rounded-[12px] border border-white/10 bg-[#27272a] p-4 space-y-1.5">
+              <p className="text-[13px] font-semibold text-[#ff8528]">
+                Akses Klien Aktif Otomatis Pasca-DP
               </p>
-            </div>
-
-            <div className="border-t border-white/10 pt-4 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#a8a29e]">
-                Akses Cepat Demo Multi-Peran
+              <p className="text-[12.5px] leading-[1.5] text-[#a8a29e]">
+                Gunakan email terdaftar dan Password Sementara dari kuitansi DP 50%. Pada login
+                pertama, Anda akan diminta membuat kata sandi pribadi baru.
               </p>
-              <div className="flex flex-wrap gap-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => router.push(acc.route)}
-                    className="rounded-[8px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-white/12 transition-colors cursor-pointer"
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-[20px] border border-[#e4ddd6] bg-white p-8 sm:p-9 space-y-4"
+            className="rounded-[20px] border border-[#e4ddd6] bg-white p-8 sm:p-10 space-y-4"
           >
-            <h2 className="text-[24px] font-bold text-[#1c1c1e]">Login Akun Anda</h2>
+            <div className="space-y-1">
+              <h2 className="text-[24px] font-bold text-[#1c1c1e]">Masuk Akun</h2>
+              <p className="text-[13.5px] text-[#57534e]">
+                Masukkan email dan kata sandi akun Efika Creative Anda.
+              </p>
+            </div>
 
             <label className="block space-y-1.5">
               <span className="block text-[13px] font-semibold text-[#1c1c1e]">
@@ -110,6 +94,8 @@ export function LoginPortalView({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@perusahaan.id"
+                autoComplete="email"
                 required
                 className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-3 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
               />
@@ -118,7 +104,7 @@ export function LoginPortalView({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label htmlFor="login-pw" className="text-[13px] font-semibold text-[#1c1c1e]">
-                  Kata Sandi / Password Sementara
+                  Kata Sandi
                 </label>
                 <Link
                   href="/lupa-password"
@@ -127,14 +113,26 @@ export function LoginPortalView({
                   Lupa Kata Sandi?
                 </Link>
               </div>
-              <input
-                id="login-pw"
-                type="text"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-3 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  id="login-pw"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  autoComplete="current-password"
+                  required
+                  className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-3 pr-11 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a847d] hover:text-[#1c1c1e] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
@@ -142,7 +140,7 @@ export function LoginPortalView({
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27] disabled:opacity-60 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] hover:bg-[#e53a27] disabled:opacity-60 cursor-pointer"
             >
               <span>
                 {loading
@@ -156,9 +154,9 @@ export function LoginPortalView({
 
             <Link
               href="/lupa-password"
-              className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6] transition-colors"
             >
-              <span>Lupa Password? Reset via Email / WA</span>
+              <span>Lupa Kata Sandi? Reset Mandiri</span>
               <KeyRound className="h-[15px] w-[15px]" strokeWidth={1.85} />
             </Link>
           </form>

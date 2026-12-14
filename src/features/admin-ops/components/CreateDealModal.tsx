@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { FieldGroup, Input, Select, Textarea } from "@/components/ui/Input";
 import { ModalBlur } from "@/components/ui/ModalBlur";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState } from "@/lib/data/demo-store";
 import type { QuotationRecord } from "@/lib/domain/types";
 import { appEnv } from "@/lib/env";
 import { buildDealLinkWaMessage, buildWhatsAppUrl, formatRupiah } from "@/lib/utils";
@@ -27,68 +27,76 @@ interface CreateDealModalProps {
 }
 
 export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModalProps) {
-  const { state, update } = useDemoState();
-  const [clientName, setClientName] = useState(defaultClient?.clientName ?? "Rina Kusuma");
-  const [brandName, setBrandName] = useState(defaultClient?.brandName ?? "Sari Rempah Organik");
-  const [clientEmail, setClientEmail] = useState(defaultClient?.clientEmail ?? "rina@sarirempah.id");
-  const [clientWa, setClientWa] = useState(defaultClient?.clientWa ?? "+62 812-8877-1122");
+  const [clientName, setClientName] = useState(defaultClient?.clientName ?? "");
+  const [brandName, setBrandName] = useState(defaultClient?.brandName ?? "");
+  const [clientEmail, setClientEmail] = useState(defaultClient?.clientEmail ?? "");
+  const [clientWa, setClientWa] = useState(defaultClient?.clientWa ?? "");
   const [serviceTitle, setServiceTitle] = useState(
     defaultClient?.serviceTitle ?? "Visual Brand Identity",
   );
-  const [totalAmount, setTotalAmount] = useState("5500000");
-  const [ndaEnabled, setNdaEnabled] = useState(false);
-  const [scopeBrief, setScopeBrief] = useState(
-    defaultClient?.scopeBrief ??
-      "Rebranding logo & 3 desain kemasan botol siap cetak sesuai hasil diskusi WhatsApp.",
-  );
+  const [totalAmount, setTotalAmount] = useState("");
+  const [scopeBrief, setScopeBrief] = useState(defaultClient?.scopeBrief ?? "");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [createdQt, setCreatedQt] = useState<QuotationRecord | null>(null);
   const [copied, setCopied] = useState(false);
 
-  function handleCreate(e: React.FormEvent) {
+  async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    const num = Number(totalAmount.replace(/\D/g, "")) || 5500000;
-    const code = `QT-2026-0${43 + state.quotations.length}`;
-    const newQt: QuotationRecord = {
-      id: `qt-${Date.now()}`,
-      code,
-      dealToken: code,
-      leadId: defaultClient?.leadId,
-      clientName,
-      brandName,
-      clientEmail,
-      clientWa,
-      serviceTitle,
-      scopeBrief,
-      deliverables: [
-        "Brief Final Sesuai Hasil Diskusi",
-        "Draft Preview View-Only Figma & Drive",
-        "Maksimal 3x Putaran Revisi Terstruktur",
-        "Master File .ZIP Terbuka Pasca-Lunas 100%",
-      ],
-      totalAmount: num,
-      dpAmount: Math.round(num * 0.5),
-      ndaEnabled,
-      status: "sent",
-      expiresAt: new Date(Date.now() + 14 * 86400_000).toISOString(),
-    };
+    const num = Number(totalAmount.replace(/\D/g, ""));
+    if (!num || num <= 0) {
+      setError("Masukkan nominal kesepakatan yang valid.");
+      return;
+    }
 
-    update((prev) => ({
-      ...prev,
-      quotations: [newQt, ...prev.quotations],
-      leads: prev.leads.map((l) =>
-        l.id === defaultClient?.leadId ? { ...l, status: "deal" } : l,
-      ),
-    }));
-    setCreatedQt(newQt);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/deals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId: defaultClient?.leadId,
+          clientName,
+          brandName,
+          clientEmail,
+          clientWa,
+          serviceTitle,
+          scopeBrief,
+          totalAmount: num,
+          deliverables: [
+            "Brief Final Sesuai Hasil Diskusi",
+            "Draft Preview View-Only Figma & Drive",
+            "Putaran Revisi Terstruktur via Portal Klien",
+            "Master File .ZIP Terbuka Pasca-Lunas 100%",
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal membuat tautan penawaran.");
+        setSubmitting(false);
+        return;
+      }
+
+      setCreatedQt(data.quotation as QuotationRecord);
+      await refreshWorkspaceState();
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleResetAndClose() {
     setCreatedQt(null);
+    setError("");
     onClose();
   }
 
   if (createdQt) {
-    const dealUrl = `${appEnv.appUrl}/deal/${createdQt.dealToken}`;
+    const origin = typeof window !== "undefined" ? window.location.origin : appEnv.appUrl;
+    const dealUrl = `${origin}/deal/${createdQt.dealToken}`;
     const waUrl = buildWhatsAppUrl(
       buildDealLinkWaMessage({
         clientName: createdQt.clientName,
@@ -104,9 +112,9 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
       <ModalBlur
         open={open}
         onClose={handleResetAndClose}
-        badge={<StatusBadge label="Tautan Khusus 01B Siap Dikirim" tone="success" />}
-        title={`Penawaran ${createdQt.code} Berhasil Dibuat!`}
-        subtitle="Akun Portal Klien akan otomatis dibuat sistem saat bukti pembayaran DP 50% diverifikasi sah."
+        badge={<StatusBadge label="Tautan Penawaran Siap Dikirim" tone="success" />}
+        title={`Penawaran ${createdQt.code} Berhasil Dibuat`}
+        subtitle="Akun Portal Klien akan otomatis dibuat sistem saat pembayaran DP 50% diverifikasi sah."
         footer={
           <div className="flex w-full flex-wrap items-center justify-between gap-2.5">
             <Link
@@ -114,7 +122,7 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
               onClick={handleResetAndClose}
               className="inline-flex min-h-10 items-center rounded-xl border border-efika-border bg-white px-4 text-xs font-semibold text-efika-ink hover:bg-efika-linen-soft"
             >
-              Kelola di A-05
+              Kelola di Penawaran &amp; Bayar
             </Link>
             <a
               href={waUrl}
@@ -130,9 +138,7 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
       >
         <div className="space-y-4">
           <div className="rounded-2xl border border-efika-border bg-efika-canvas p-4 space-y-2">
-            <p className="text-xs font-semibold text-efika-muted">
-              Tautan Khusus Terpisah (`Page 01B`):
-            </p>
+            <p className="text-xs font-semibold text-efika-muted">Tautan Khusus Penawaran:</p>
             <div className="flex items-center justify-between gap-2 rounded-xl border border-efika-border bg-white px-3 py-2">
               <span className="truncate text-xs font-semibold text-efika-blue">{dealUrl}</span>
               <button
@@ -156,7 +162,6 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
               <strong>{createdQt.brandName}</strong> · Total{" "}
               <strong className="tabular-nums">{formatRupiah(createdQt.totalAmount)}</strong> · DP
               50%: <strong className="tabular-nums">{formatRupiah(createdQt.dpAmount)}</strong>.
-              Admin tidak perlu membuat password klien secara manual.
             </p>
           </div>
         </div>
@@ -168,17 +173,17 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
     <ModalBlur
       open={open}
       onClose={handleResetAndClose}
-      badge={<StatusBadge label="Input Deal Hasil Diskusi · Tanpa Buat Password Manual" tone="blue" />}
+      badge={<StatusBadge label="Penawaran & Tautan Khusus" tone="blue" />}
       title="Input Brief Deal & Generate Tautan Khusus"
-      subtitle="Input hasil kesepakatan meeting/WA agar klien tidak perlu mengisi form ulang."
+      subtitle="Buat quotation resmi dan tautan SOP/DP untuk klien tanpa perlu membuat password secara manual."
       footer={
         <>
           <Button variant="outline" size="sm" onClick={handleResetAndClose}>
             Batal
           </Button>
-          <Button type="submit" form="create-deal-form" variant="blue" size="sm">
+          <Button type="submit" form="create-deal-form" variant="blue" size="sm" disabled={submitting}>
             <Link2 className="h-4 w-4" strokeWidth={1.75} />
-            Generate Quotation &amp; Tautan Khusus
+            {submitting ? "Memproses..." : "Generate Quotation & Tautan"}
           </Button>
         </>
       }
@@ -186,19 +191,44 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
       <form id="create-deal-form" onSubmit={handleCreate} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <FieldGroup label="Nama Klien / PIC" htmlFor="cd-name" required>
-            <Input id="cd-name" value={clientName} onChange={(e) => setClientName(e.target.value)} required />
+            <Input
+              id="cd-name"
+              placeholder="Nama lengkap PIC"
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              required
+            />
           </FieldGroup>
           <FieldGroup label="Nama Brand" htmlFor="cd-brand" required>
-            <Input id="cd-brand" value={brandName} onChange={(e) => setBrandName(e.target.value)} required />
+            <Input
+              id="cd-brand"
+              placeholder="Nama brand klien"
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              required
+            />
           </FieldGroup>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <FieldGroup label="Email Klien (Untuk Auto-Akun)" htmlFor="cd-email" required>
-            <Input id="cd-email" type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} required />
+            <Input
+              id="cd-email"
+              type="email"
+              placeholder="klien@perusahaan.id"
+              value={clientEmail}
+              onChange={(e) => setClientEmail(e.target.value)}
+              required
+            />
           </FieldGroup>
           <FieldGroup label="WhatsApp Klien" htmlFor="cd-wa" required>
-            <Input id="cd-wa" value={clientWa} onChange={(e) => setClientWa(e.target.value)} required />
+            <Input
+              id="cd-wa"
+              placeholder="+62 812-xxxx-xxxx"
+              value={clientWa}
+              onChange={(e) => setClientWa(e.target.value)}
+              required
+            />
           </FieldGroup>
         </div>
 
@@ -211,23 +241,28 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
             </Select>
           </FieldGroup>
           <FieldGroup label="Nilai Kesepakatan (Rp)" htmlFor="cd-total" required>
-            <Input id="cd-total" type="number" value={totalAmount} onChange={(e) => setTotalAmount(e.target.value)} required />
+            <Input
+              id="cd-total"
+              type="number"
+              placeholder="5500000"
+              value={totalAmount}
+              onChange={(e) => setTotalAmount(e.target.value)}
+              required
+            />
           </FieldGroup>
         </div>
 
         <FieldGroup label="Brief Final Hasil Diskusi" htmlFor="cd-brief" required>
-          <Textarea id="cd-brief" value={scopeBrief} onChange={(e) => setScopeBrief(e.target.value)} required />
+          <Textarea
+            id="cd-brief"
+            placeholder="Ringkas ruang lingkup, deliverable, dan catatan kesepakatan."
+            value={scopeBrief}
+            onChange={(e) => setScopeBrief(e.target.value)}
+            required
+          />
         </FieldGroup>
 
-        <label className="flex items-center gap-2.5 text-xs font-medium text-efika-ink cursor-pointer">
-          <input
-            type="checkbox"
-            checked={ndaEnabled}
-            onChange={(e) => setNdaEnabled(e.target.checked)}
-            className="h-4 w-4 accent-efika-blue"
-          />
-          Aktifkan default Opsi NDA (Karya bersifat privat &amp; terkunci dari portofolio publik)
-        </label>
+        {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
       </form>
     </ModalBlur>
   );

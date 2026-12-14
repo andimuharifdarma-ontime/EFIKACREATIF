@@ -8,54 +8,79 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { FieldGroup, Input } from "@/components/ui/Input";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 
 function ResetPasswordInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const email = params.get("email") || "andi@kopisenja.id";
+  const identifier = params.get("identifier") || params.get("email") || "";
 
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  function handleReset(e: React.FormEvent) {
+  async function handleReset(e: React.FormEvent) {
     e.preventDefault();
     if (otp.trim().length !== 6) {
-      setError("Masukkan 6 digit kode verifikasi yang dikirim ke email Anda.");
+      setError("Masukkan 6 digit kode verifikasi.");
       return;
     }
     if (newPassword.length < 8 || newPassword !== confirmPassword) {
-      setError("Password minimal 8 karakter dan konfirmasi harus sama.");
+      setError("Password minimal 8 karakter (huruf besar & angka) dan konfirmasi harus sama.");
       return;
     }
-    router.push(`/login?email=${encodeURIComponent(email)}`);
+
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier,
+          otp: otp.trim(),
+          newPassword,
+          confirmPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal memperbarui kata sandi.");
+        setSubmitting(false);
+        return;
+      }
+
+      router.push(`/login?email=${encodeURIComponent(identifier)}`);
+    } catch {
+      setError("Gagal menghubungi server.");
+      setSubmitting(false);
+    }
   }
 
   return (
     <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-4 sm:p-6">
       <Card className="w-full max-w-[480px] p-7 sm:p-8 space-y-6">
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <EfikaLogo variant="light" size="sm" />
-          <StatusBadge label="Verifikasi Email · D-07" tone="success" />
           <h1 className="text-2xl font-bold tracking-tight text-efika-ink">
             Verifikasi Kode &amp; Password Baru
           </h1>
           <p className="text-sm text-efika-secondary">
-            Kode 6-digit sudah dikirim ke <strong className="text-efika-ink">{email}</strong>.
+            Masukkan kode 6-digit untuk akun{" "}
+            <strong className="text-efika-ink">{identifier || "Anda"}</strong>.
           </p>
         </div>
 
         <form onSubmit={handleReset} className="space-y-4">
-          <FieldGroup label="Kode Verifikasi Email (6 Digit)" htmlFor="otp-code" required>
+          <FieldGroup label="Kode Verifikasi (6 Digit)" htmlFor="otp-code" required>
             <Input
               id="otp-code"
               inputMode="numeric"
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-              placeholder="Contoh: 482910"
+              placeholder="000000"
               className="text-center tracking-[0.4em] font-bold tabular-nums text-lg"
             />
           </FieldGroup>
@@ -66,7 +91,7 @@ function ResetPasswordInner() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
+              placeholder="Min. 8 karakter, huruf besar & angka"
             />
           </FieldGroup>
 
@@ -86,15 +111,15 @@ function ResetPasswordInner() {
             </p>
           )}
 
-          <Button type="submit" variant="coral" className="w-full">
+          <Button type="submit" variant="coral" className="w-full" disabled={submitting}>
             <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
-            Simpan Password Baru &amp; Login
+            {submitting ? "Menyimpan..." : "Simpan Password Baru & Login"}
           </Button>
         </form>
 
         <p className="text-center text-xs text-efika-muted">
           <Link href="/lupa-password" className="hover:underline">
-            Kirim ulang kode ke email
+            Kirim ulang kode verifikasi
           </Link>
         </p>
       </Card>

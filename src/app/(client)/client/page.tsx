@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useDemoState } from "@/lib/data/demo-store";
 import { canDownloadMasterFile } from "@/lib/domain/business-rules";
 import { buildWhatsAppUrl, formatDateId } from "@/lib/utils";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 import { ClientSpotlightCard } from "@/features/client-portal/components/ClientSpotlightCard";
 import { RequestRevisionModal } from "@/features/client-portal/components/RequestRevisionModal";
 import { BookingMeetingModal } from "@/features/client-portal/components/BookingMeetingModal";
@@ -28,9 +27,7 @@ export default function ClientOverviewPage() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [lockedProject, setLockedProject] = useState<ProjectRecord | null>(null);
 
-  const clientProjects = simulateEmpty
-    ? []
-    : state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const clientProjects = simulateEmpty ? [] : state.projects;
   const activeProjects = clientProjects.filter((p) => p.status !== "selesai");
   const spotlight = activeProjects[0] ?? clientProjects[0] ?? null;
   const doneProjects = clientProjects.filter((p) => canDownloadMasterFile(p).allowed);
@@ -39,7 +36,7 @@ export default function ClientOverviewPage() {
   ).length;
 
   const waUrl = buildWhatsAppUrl(
-    "Halo Admin Efika Creative, saya Andi Pratama ingin menanyakan update proyek saya di Portal Klien.",
+    `Halo Admin Efika Creative, saya ${state.me?.fullName || "Klien"} ingin menanyakan update proyek saya di Portal Klien.`,
   );
 
   return (

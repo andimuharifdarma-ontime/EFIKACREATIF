@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type {
+  ArticleItem,
   AuditLogItem,
   IncentiveRecord,
   LeadRecord,
@@ -12,23 +13,13 @@ import type {
   ProjectRecord,
   QuotationRecord,
   RevisionItem,
+  ServiceItem,
   UserProfile,
 } from "@/lib/domain/types";
-import { SEED_PORTFOLIOS } from "./seed-catalog";
-import {
-  SEED_AUDIT_LOGS,
-  SEED_INCENTIVES,
-  SEED_LEADS,
-  SEED_MEETINGS,
-  SEED_PAYMENTS,
-  SEED_PROFILES,
-  SEED_PROJECT_FILES,
-  SEED_PROJECTS,
-  SEED_QUOTATIONS,
-  SEED_REVISIONS,
-} from "./seed-workspace";
+import type { StudioSettingDto } from "@/lib/db/workspace-mapper";
 
 export interface DemoAppState {
+  me: UserProfile | null;
   profiles: UserProfile[];
   leads: LeadRecord[];
   quotations: QuotationRecord[];
@@ -39,78 +30,97 @@ export interface DemoAppState {
   meetings: MeetingRecord[];
   incentives: IncentiveRecord[];
   portfolios: PortfolioItem[];
+  services: ServiceItem[];
+  articles: ArticleItem[];
+  settings: StudioSettingDto | null;
   auditLogs: AuditLogItem[];
+  loaded: boolean;
 }
 
-const STORAGE_KEY = "efika_creative_demo_state_v1";
-
-function createInitialState(): DemoAppState {
+function createEmptyState(): DemoAppState {
   return {
-    profiles: SEED_PROFILES,
-    leads: SEED_LEADS,
-    quotations: SEED_QUOTATIONS,
-    projects: SEED_PROJECTS,
-    payments: SEED_PAYMENTS,
-    projectFiles: SEED_PROJECT_FILES,
-    revisions: SEED_REVISIONS,
-    meetings: SEED_MEETINGS,
-    incentives: SEED_INCENTIVES,
-    portfolios: SEED_PORTFOLIOS,
-    auditLogs: SEED_AUDIT_LOGS,
+    me: null,
+    profiles: [],
+    leads: [],
+    quotations: [],
+    projects: [],
+    payments: [],
+    projectFiles: [],
+    revisions: [],
+    meetings: [],
+    incentives: [],
+    portfolios: [],
+    services: [],
+    articles: [],
+    settings: null,
+    auditLogs: [],
+    loaded: false,
   };
 }
 
-let memoryState: DemoAppState = createInitialState();
+let memoryState: DemoAppState = createEmptyState();
 const listeners = new Set<() => void>();
+let inflightFetch: Promise<void> | null = null;
 
-function loadPersistedState(): DemoAppState {
-  if (typeof window === "undefined") return memoryState;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return memoryState;
-    const parsed = JSON.parse(raw) as Partial<DemoAppState>;
-    memoryState = { ...createInitialState(), ...parsed };
-  } catch {
-    memoryState = createInitialState();
-  }
-  return memoryState;
+function notify() {
+  listeners.forEach((fn) => fn());
+}
+
+export async function refreshWorkspaceState(): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (inflightFetch) return inflightFetch;
+
+  inflightFetch = (async () => {
+    try {
+      const res = await fetch("/api/workspace", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as Partial<DemoAppState>;
+        memoryState = { ...createEmptyState(), ...data, loaded: true };
+      } else {
+        memoryState = { ...createEmptyState(), loaded: true };
+      }
+    } catch {
+      memoryState = { ...memoryState, loaded: true };
+    } finally {
+      inflightFetch = null;
+      notify();
+    }
+  })();
+
+  return inflightFetch;
 }
 
 export function updateDemoState(updater: (prev: DemoAppState) => DemoAppState): void {
   memoryState = updater(memoryState);
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryState));
-    } catch {
-      // ignore storage quota errors
-    }
-  }
-  listeners.forEach((fn) => fn());
+  notify();
 }
 
 export function resetDemoState(): void {
-  memoryState = createInitialState();
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem(STORAGE_KEY);
-  }
-  listeners.forEach((fn) => fn());
+  memoryState = createEmptyState();
+  notify();
 }
 
 export function useDemoState(): {
   state: DemoAppState;
   update: typeof updateDemoState;
+  refresh: typeof refreshWorkspaceState;
   reset: typeof resetDemoState;
 } {
   const [state, setState] = useState<DemoAppState>(() => memoryState);
 
   useEffect(() => {
-    setState(loadPersistedState());
     const onChange = () => setState(memoryState);
     listeners.add(onChange);
+    void refreshWorkspaceState();
     return () => {
       listeners.delete(onChange);
     };
   }, []);
 
-  return { state, update: updateDemoState, reset: resetDemoState };
+  return {
+    state,
+    update: updateDemoState,
+    refresh: refreshWorkspaceState,
+    reset: resetDemoState,
+  };
 }

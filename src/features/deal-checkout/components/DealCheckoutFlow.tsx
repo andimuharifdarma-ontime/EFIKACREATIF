@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock, MessageCircle } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
-import { useDemoState } from "@/lib/data/demo-store";
-import type { PaymentMethod } from "@/lib/domain/types";
+import type { UploadedFileResult } from "@/components/ui/FileUploadField";
+import type { PaymentMethod, QuotationRecord } from "@/lib/domain/types";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
 import { DealStepSop } from "./DealStepSop";
 import { DealStepPayment } from "./DealStepPayment";
@@ -15,70 +15,143 @@ interface DealCheckoutFlowProps {
 }
 
 export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
-  const { state, update } = useDemoState();
-  const quotation =
-    state.quotations.find(
-      (q) => q.dealToken.toLowerCase() === token.toLowerCase() || q.code === token,
-    ) ?? state.quotations[0];
+  const [quotation, setQuotation] = useState<QuotationRecord | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
-  const [step, setStep] = useState<1 | 2 | 3>(quotation.status === "verified" ? 3 : 1);
-  const [sopChecked, setSopChecked] = useState(Boolean(quotation.sopAcceptedAt));
-  const [ndaEnabled, setNdaEnabled] = useState(quotation.ndaEnabled);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [sopChecked, setSopChecked] = useState(false);
+  const [ndaEnabled, setNdaEnabled] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("transfer");
-  const [proofName, setProofName] = useState("");
+  const [proof, setProof] = useState<UploadedFileResult | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const tempPassword = "EFK-8492-TMP";
-  const waConfirmUrl = buildWhatsAppUrl(
-    `Halo Admin Efika Creative, saya ${quotation.clientName} (${quotation.brandName}) sudah meninjau Tautan Khusus Penawaran ${quotation.code}, menyetujui SOP, dan mengunggah bukti DP 50% (${formatRupiah(quotation.dpAmount)}). Mohon bantu verifikasinya ya, terima kasih!`,
-  );
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/deals/${encodeURIComponent(token)}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          if (active) setNotFound(true);
+          return;
+        }
+        const data = await res.json();
+        if (!active) return;
+        const qt = data.quotation as QuotationRecord;
+        setQuotation(qt);
+        setSopChecked(Boolean(qt.sopAcceptedAt));
+        setNdaEnabled(qt.ndaEnabled);
+        if (qt.status === "verified" || qt.status === "dp_submitted") setStep(3);
+        else if (qt.status === "sop_accepted") setStep(2);
+      } catch {
+        if (active) setNotFound(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
-  function handleConfirmSop() {
-    if (!sopChecked) return;
-    update((prev) => ({
-      ...prev,
-      quotations: prev.quotations.map((q) =>
-        q.id === quotation.id
-          ? { ...q, sopAcceptedAt: new Date().toISOString(), ndaEnabled, status: "sop_accepted" }
-          : q,
-      ),
-    }));
-    setStep(2);
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-6">
+        <p className="text-sm text-efika-secondary">Memuat tautan penawaran...</p>
+      </div>
+    );
   }
 
-  function handleSubmitDp() {
-    const trxCode = `TRX-0${93 + state.payments.length}`;
-    update((prev) => ({
-      ...prev,
-      quotations: prev.quotations.map((q) =>
-        q.id === quotation.id ? { ...q, status: "dp_submitted", ndaEnabled } : q,
-      ),
-      payments: [
-        {
-          id: `pay-${Date.now()}`,
-          code: trxCode,
-          quotationCode: quotation.code,
-          clientName: quotation.clientName,
-          brandName: quotation.brandName,
-          clientEmail: quotation.clientEmail,
-          termType: "dp",
+  if (notFound || !quotation) {
+    return (
+      <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-6">
+        <div className="max-w-md rounded-2xl border border-efika-border bg-white p-8 text-center space-y-3">
+          <EfikaLogo variant="light" size="sm" />
+          <h1 className="text-xl font-bold text-efika-ink">Tautan Penawaran Tidak Ditemukan</h1>
+          <p className="text-sm text-efika-secondary">
+            Periksa kembali tautan yang dikirimkan Admin Efika Creative atau hubungi tim kami via
+            WhatsApp untuk meminta tautan terbaru.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const waConfirmUrl = buildWhatsAppUrl(
+    `Halo Admin Efika Creative, saya ${quotation.clientName} (${quotation.brandName}) sudah meninjau Penawaran ${quotation.code}, menyetujui SOP, dan mengunggah konfirmasi DP 50% (${formatRupiah(quotation.dpAmount)}). Mohon bantu verifikasinya.`,
+  );
+
+  async function handleConfirmSop() {
+    if (!sopChecked || !quotation) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/deals/${encodeURIComponent(quotation.dealToken)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "accept_sop",
+          ndaEnabled,
+          signerName: quotation.clientName,
+        }),
+      });
+      if (!res.ok) {
+        setError("Gagal menyimpan persetujuan SOP.");
+        return;
+      }
+      setQuotation((prev) =>
+        prev
+          ? { ...prev, sopAcceptedAt: new Date().toISOString(), ndaEnabled, status: "sop_accepted" }
+          : prev,
+      );
+      setStep(2);
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleSubmitDp() {
+    if (!quotation) return;
+    if (method !== "tunai_onsite" && !proof) {
+      setError("Mohon unggah bukti transfer atau resi QRIS terlebih dahulu.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/deals/${encodeURIComponent(quotation.dealToken)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit_dp",
           method,
-          source: "deal_link_01b",
-          amount: quotation.dpAmount,
-          status: "pending",
-          proofFileName: proofName || "bukti_dp_50_terunggah.jpg",
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.payments,
-      ],
-    }));
-    setStep(3);
+          proofUrl: proof?.url,
+          proofFileName: proof?.fileName,
+        }),
+      });
+      if (!res.ok) {
+        setError("Gagal mengirim bukti pembayaran DP.");
+        return;
+      }
+      setQuotation((prev) => (prev ? { ...prev, status: "dp_submitted", ndaEnabled } : prev));
+      setStep(3);
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleCopyCredentials() {
-    navigator.clipboard?.writeText(
-      `Email: ${quotation.clientEmail}\nPassword Sementara: ${tempPassword}`,
-    );
+    if (!quotation) return;
+    navigator.clipboard?.writeText(`Email Login: ${quotation.clientEmail}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -91,7 +164,7 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
             <EfikaLogo variant="light" size="sm" />
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-efika-border bg-efika-canvas px-3 py-1 text-xs font-medium text-efika-secondary">
               <Lock className="h-3 w-3 text-efika-coral" strokeWidth={2} />
-              pay.efikacreative.id/deal/{quotation.code}
+              Penawaran Resmi · {quotation.code}
             </span>
           </div>
           <div className="flex items-center gap-2.5">
@@ -115,7 +188,7 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-efika-coral">
-              Tautan Khusus Penawaran, SOP &amp; DP 50% (Terpisah)
+              Konfirmasi Penawaran, SOP &amp; Pembayaran DP 50%
             </p>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-efika-ink">
               {quotation.brandName} — {quotation.code}
@@ -123,26 +196,30 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
           </div>
           <div className="flex items-center gap-2">
             {[
-              { id: 1 as const, label: "D-01 SOP & NDA" },
-              { id: 2 as const, label: "D-02 Bayar DP 50%" },
-              { id: 3 as const, label: "D-03 Kuitansi & Akun" },
+              { id: 1 as const, label: "1. SOP & NDA" },
+              { id: 2 as const, label: "2. Bayar DP 50%" },
+              { id: 3 as const, label: "3. Konfirmasi & Kuitansi" },
             ].map((s) => (
-              <button
+              <span
                 key={s.id}
-                type="button"
-                onClick={() => setStep(s.id)}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer",
+                  "rounded-full px-3.5 py-1.5 text-xs font-semibold border",
                   step === s.id
                     ? "border-efika-coral bg-efika-coral text-white"
-                    : "border-efika-border bg-white text-efika-secondary hover:text-efika-ink",
+                    : "border-efika-border bg-white text-efika-secondary",
                 )}
               >
                 {s.label}
-              </button>
+              </span>
             ))}
           </div>
         </div>
+
+        {error && (
+          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700">
+            {error}
+          </p>
+        )}
 
         {step === 1 && (
           <DealStepSop
@@ -151,25 +228,26 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
             ndaEnabled={ndaEnabled}
             onSopChange={setSopChecked}
             onNdaChange={setNdaEnabled}
-            onConfirm={handleConfirmSop}
+            onConfirm={() => void handleConfirmSop()}
           />
         )}
         {step === 2 && (
           <DealStepPayment
             quotation={quotation}
             method={method}
-            proofName={proofName}
+            proof={proof}
+            submitting={submitting}
             onMethodChange={setMethod}
-            onProofChange={setProofName}
+            onProofChange={setProof}
             onBack={() => setStep(1)}
-            onSubmit={handleSubmitDp}
+            onSubmit={() => void handleSubmitDp()}
           />
         )}
         {step === 3 && (
           <DealStepReceipt
             quotation={quotation}
             ndaEnabled={ndaEnabled}
-            tempPassword={tempPassword}
+            tempPassword="Dikirim via WA setelah DP diverifikasi Admin"
             waConfirmUrl={waConfirmUrl}
             copied={copied}
             onCopy={handleCopyCredentials}

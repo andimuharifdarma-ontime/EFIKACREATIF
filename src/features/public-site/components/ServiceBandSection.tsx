@@ -119,7 +119,7 @@ export function ServiceBandSection() {
                     {item.focus}
                   </span>
                   <span
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       isHovered
                         ? "border-[#ff4632] bg-[#ff4632] text-white rotate-12"
                         : "border-[var(--pub-border)] text-[var(--pub-ink)]"
@@ -152,7 +152,7 @@ export function ServiceBandSection() {
             left: 0,
             top: 0,
             transform: `translate3d(${cursor.x + 28}px, ${cursor.y - 98}px, 0) rotate(${cursor.tilt}deg)`,
-            transition: "transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
+            transition: "transform 140ms var(--ease-out), opacity 180ms ease",
           }}
         >
           {STUDIO_DISCIPLINES.map((item, idx) => (

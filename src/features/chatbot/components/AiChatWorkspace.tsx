@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Send, Sparkles } from "lucide-react";
 import type { PortfolioItem } from "@/lib/domain/types";
-import { SEED_PORTFOLIOS } from "@/lib/data/seed-catalog";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 interface ChatMessage {
@@ -25,18 +24,7 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: "m1",
     sender: "ai",
-    text: "Halo! Apa yang kamu butuhkan hari ini? Ceritakan jenis bisnis atau desain yang dicari, saya bantu rekomendasikan contoh karya dan estimasi waktunya.",
-  },
-  {
-    id: "m2",
-    sender: "user",
-    text: "Saya punya brand kopi UMKM, butuh rebranding logo dan kemasan pouch. Ada contoh karyanya?",
-  },
-  {
-    id: "m3",
-    sender: "ai",
-    text: "Untuk brand kopi F&B, paket Visual Brand Identity + Kemasan mulai Rp 4.500.000 (estimasi 14–21 hari kerja). Berikut 2 studi kasus relevan:",
-    recommendations: SEED_PORTFOLIOS.slice(0, 2),
+    text: "Halo! Apa yang kamu butuhkan hari ini? Ceritakan jenis bisnis, kebutuhan desain, atau pertanyaan soal alur kerja studio — saya siap membantu.",
   },
 ];
 

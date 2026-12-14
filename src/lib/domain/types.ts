@@ -105,6 +105,8 @@ export interface LeadRecord {
   targetDuration: string;
   budgetRange: string;
   briefSummary: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
   source: LeadSource;
   status: LeadStatus;
   createdAt: string;
@@ -144,6 +146,8 @@ export interface ProjectFileVersion {
   title: string;
   previewFigmaUrl: string;
   previewDriveUrl: string;
+  fileUrl?: string;
+  fileName?: string;
   isMaster: boolean;
   uploadedBy: string;
   uploadedAt: string;
@@ -157,6 +161,8 @@ export interface RevisionItem {
   versionLabel: string;
   clientName: string;
   notes: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
   status: RevisionStatus;
   designerReply?: string;
   createdAt: string;
@@ -201,6 +207,7 @@ export interface PaymentRecord {
   status: VerificationStatus;
   receiptNumber?: string;
   proofFileName?: string;
+  proofUrl?: string;
   createdAt: string;
 }
 

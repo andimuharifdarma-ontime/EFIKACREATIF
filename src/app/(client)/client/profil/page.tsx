@@ -4,42 +4,27 @@ import Link from "next/link";
 import { KeyRound, MessageCircle, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { updateDemoState, useDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import { buildWhatsAppUrl } from "@/lib/utils";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 
 export default function ClientProfilePage() {
   const { state } = useDemoState();
-  const profile = state.profiles.find((p) => p.id === DEMO_CLIENT_ID);
-  const clientProjects = state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const profile = state.me ?? state.profiles[0];
+  const clientProjects = state.projects;
 
-  const toggleNda = (projectId: string, currentValue: boolean) => {
-    const target = clientProjects.find((p) => p.id === projectId);
-    if (!target) return;
-    const nextValue = !currentValue;
-    updateDemoState((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === projectId ? { ...p, ndaEnabled: nextValue } : p,
-      ),
-      auditLogs: [
-        {
-          id: `log-${Date.now()}`,
-          actorName: profile?.fullName ?? "Andi Pratama",
-          role: "client",
-          action: nextValue
-            ? "Mengaktifkan Proteksi NDA (Terkunci dari Portofolio Publik)"
-            : "Menonaktifkan Proteksi NDA proyek",
-          entityCode: target.code,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.auditLogs,
-      ],
-    }));
+  const toggleNda = async (projectId: string, currentValue: boolean) => {
+    const res = await fetch(`/api/projects/${projectId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ndaEnabled: !currentValue }),
+    });
+    if (res.ok) {
+      await refreshWorkspaceState();
+    }
   };
 
   const waUrl = buildWhatsAppUrl(
-    `Halo Admin Efika Creative, saya ${profile?.fullName ?? "Andi Pratama"} ingin berkonsultasi terkait akun Portal Klien saya.`,
+    `Halo Admin Efika Creative, saya ${profile?.fullName ?? "Klien"} ingin berkonsultasi terkait akun Portal Klien saya.`,
   );
 
   return (

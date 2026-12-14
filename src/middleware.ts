@@ -1,10 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 
-const STRICT_AUTH_ENABLED =
-  Boolean(process.env.DATABASE_URL?.startsWith("postgres")) &&
-  process.env.NEXT_PUBLIC_DEMO_MODE === "false";
-
 function applySecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -22,8 +18,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/studio") ||
     pathname.startsWith("/client");
+  const isChangePassword = pathname.startsWith("/ganti-password");
 
-  if (STRICT_AUTH_ENABLED && isProtectedPortal) {
+  if (isProtectedPortal || isChangePassword) {
     const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
     const session = await verifySessionToken(token);
 
@@ -33,7 +30,7 @@ export async function middleware(request: NextRequest) {
       return applySecurityHeaders(NextResponse.redirect(loginUrl));
     }
 
-    if (session.mustChangePassword) {
+    if (isProtectedPortal && session.mustChangePassword) {
       return applySecurityHeaders(
         NextResponse.redirect(new URL("/ganti-password", request.url)),
       );

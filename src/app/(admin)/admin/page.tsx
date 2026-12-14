@@ -17,6 +17,9 @@ export default function AdminDashboardPage() {
   const activeClients = state.profiles.filter((p) => p.role === "client" && p.isActive).length;
   const newLeads = state.leads.filter((l) => l.status === "baru" || l.status === "follow_up");
   const activeProjects = state.projects.filter((p) => p.status !== "selesai");
+  const urgentProjects = activeProjects.filter(
+    (p) => new Date(p.deadlineAt).getTime() - Date.now() <= 2 * 86400_000,
+  ).length;
   const pendingPayments = state.payments.filter((p) => p.status === "pending");
   const totalValue = state.projects.reduce((sum, p) => sum + p.totalValue, 0);
 
@@ -57,7 +60,11 @@ export default function AdminDashboardPage() {
         <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
           <p className="text-[12px] font-medium text-[#8a847d]">Proyek Berjalan</p>
           <p className="text-[24px] font-bold text-[#ff4632] tabular-nums">{activeProjects.length}</p>
-          <p className="text-[11.5px] text-[#57534e]">2 mendekati deadline H-2</p>
+          <p className="text-[11.5px] text-[#57534e]">
+            {urgentProjects > 0
+              ? `${urgentProjects} mendekati deadline H-2`
+              : "Belum ada tenggat mendesak"}
+          </p>
         </div>
         <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
           <p className="text-[12px] font-medium text-[#8a847d]">Verifikasi Transfer</p>
@@ -69,7 +76,7 @@ export default function AdminDashboardPage() {
           <p className="text-[22px] font-bold text-[#15803d] tabular-nums">
             {formatRupiah(totalValue)}
           </p>
-          <p className="text-[11.5px] text-[#57534e]">Desember 2026 terverifikasi</p>
+          <p className="text-[11.5px] text-[#57534e]">Total nilai proyek aktif</p>
         </div>
       </div>
 
@@ -85,6 +92,11 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="space-y-3">
+            {pendingPayments.length === 0 && newLeads.length === 0 && (
+              <p className="rounded-[12px] border border-dashed border-[#e4ddd6] bg-[#faf8f5] p-5 text-center text-[13px] text-[#8a847d]">
+                Belum ada antrean pembayaran atau lead baru hari ini.
+              </p>
+            )}
             {pendingPayments.slice(0, 2).map((pay) => (
               <div
                 key={pay.id}
@@ -153,6 +165,11 @@ export default function AdminDashboardPage() {
             </Link>
           </div>
           <div className="space-y-2.5">
+            {state.projects.length === 0 && (
+              <p className="rounded-[12px] border border-dashed border-[#e4ddd6] bg-[#faf8f5] p-5 text-center text-[13px] text-[#8a847d]">
+                Belum ada proyek berjalan. Klik tombol di kanan atas untuk membuat penawaran baru.
+              </p>
+            )}
             {state.projects.slice(0, 4).map((prj) => (
               <Link
                 key={prj.id}

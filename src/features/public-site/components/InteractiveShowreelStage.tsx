@@ -14,7 +14,7 @@ const SHOWCASE_CHAPTERS = [
     year: "2026",
     caption: "Tipografi hangat dan proporsi kemasan yang langsung menonjol di rak specialty coffee.",
     image: "/images/figma/hero-showreel-kopi-senja.png",
-    href: "/portofolio/kopi-senja-roastery",
+    href: "/portofolio",
   },
   {
     id: "bloom-botanical",
@@ -24,7 +24,7 @@ const SHOWCASE_CHAPTERS = [
     year: "2026",
     caption: "Palet botani tenang dengan ruang napas lega untuk lini perawatan kulit modern.",
     image: "/images/figma/pf-bloom-skincare.png",
-    href: "/portofolio/bloom-skincare-essentials",
+    href: "/portofolio",
   },
   {
     id: "dapoer-rasa",
@@ -34,7 +34,7 @@ const SHOWCASE_CHAPTERS = [
     year: "2025",
     caption: "Sistem kode warna varian rasa yang tegas dan akrab bagi konsumen ritel Indonesia.",
     image: "/images/figma/pf-dapoer-rasa.png",
-    href: "/portofolio/dapoer-rasa-nusantara",
+    href: "/portofolio",
   },
   {
     id: "nutrify-2d",
@@ -44,7 +44,7 @@ const SHOWCASE_CHAPTERS = [
     year: "2026",
     caption: "Narasi karakter ekspresif yang menyederhanakan cerita nutrisi jadi konten memikat.",
     image: "/images/figma/pf-nutrify-2d.png",
-    href: "/portofolio/nutrify-2d-campaign",
+    href: "/portofolio",
   },
 ];
 
@@ -94,8 +94,10 @@ export function InteractiveShowreelStage() {
               key={chapter.id}
               aria-hidden={!isCurrent}
               className={cn(
-                "absolute inset-0 transition-all duration-700 ease-out",
-                isCurrent ? "opacity-100 scale-100 z-10" : "opacity-0 scale-[1.03] z-0",
+                "absolute inset-0 transition-[opacity,transform,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                isCurrent
+                  ? "opacity-100 scale-100 blur-0 z-10"
+                  : "opacity-0 scale-[1.02] blur-[2px] z-0",
               )}
             >
               <div
@@ -182,7 +184,7 @@ export function InteractiveShowreelStage() {
                   aria-selected={isCurrent}
                   onClick={() => setActiveIdx(idx)}
                   className={cn(
-                    "group relative overflow-hidden rounded-[12px] border px-3 py-2.5 text-left backdrop-blur-md transition-all cursor-pointer",
+                    "group relative overflow-hidden rounded-[12px] border px-3 py-2.5 text-left backdrop-blur-md transition-[background-color,border-color,color] duration-200 cursor-pointer",
                     isCurrent
                       ? "border-white/35 bg-white/18 text-white"
                       : "border-white/12 bg-black/40 text-white/70 hover:bg-black/55 hover:text-white",

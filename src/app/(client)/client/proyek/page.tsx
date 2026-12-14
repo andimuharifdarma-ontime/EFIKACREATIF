@@ -11,7 +11,6 @@ import { canDownloadMasterFile } from "@/lib/domain/business-rules";
 import { getStatusBadgeProps } from "@/lib/domain/status-badges";
 import { formatDateId, formatRupiah } from "@/lib/utils";
 import type { ProjectStatus } from "@/lib/domain/types";
-import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 
 const FILTERS: { value: "all" | ProjectStatus; label: string }[] = [
   { value: "all", label: "Semua" },
@@ -24,7 +23,7 @@ export default function ClientProjectsPage() {
   const { state } = useDemoState();
   const [filter, setFilter] = useState<"all" | ProjectStatus>("all");
 
-  const clientProjects = state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
+  const clientProjects = state.projects;
   const visible =
     filter === "all"
       ? clientProjects

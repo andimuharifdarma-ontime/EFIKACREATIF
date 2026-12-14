@@ -5,8 +5,7 @@ import { Copy, KeyRound, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ModalBlur } from "@/components/ui/ModalBlur";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useDemoState } from "@/lib/data/demo-store";
-import { generateTempPassword } from "@/lib/domain/business-rules";
+import { refreshWorkspaceState } from "@/lib/data/demo-store";
 import type { UserProfile } from "@/lib/domain/types";
 import { buildTempPasswordWaMessage, buildWhatsAppUrl } from "@/lib/utils";
 
@@ -16,28 +15,37 @@ interface ResetPasswordModalProps {
 }
 
 export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps) {
-  const { update } = useDemoState();
   const [issuedPassword, setIssuedPassword] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   if (!profile) return null;
 
-  function handleIssue() {
+  async function handleIssue() {
     if (!profile) return;
-    const tempPw = generateTempPassword("EFK");
-    update((prev) => ({
-      ...prev,
-      profiles: prev.profiles.map((u) =>
-        u.id === profile.id
-          ? {
-              ...u,
-              mustChangePassword: true,
-              accountStatusLabel: "Aktif · Wajib Ganti PW Awal",
-            }
-          : u,
-      ),
-    }));
-    setIssuedPassword(tempPw);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_password", userId: profile.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menerbitkan password sementara.");
+        setSubmitting(false);
+        return;
+      }
+
+      setIssuedPassword(data.tempPassword);
+      await refreshWorkspaceState();
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const waUrl = issuedPassword
@@ -55,11 +63,12 @@ export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps
       open={Boolean(profile)}
       onClose={() => {
         setIssuedPassword(null);
+        setError("");
         onClose();
       }}
-      badge={<StatusBadge label="Bantuan Reset Password Admin · A-09" tone="blue" />}
+      badge={<StatusBadge label="Bantuan Reset Password Admin" tone="blue" />}
       title={`Reset Password Sementara — ${profile.fullName}`}
-      subtitle="Aman: saat pengguna login memakai password sementara ini, sistem wajib mengarahkan ke halaman D-05 Buat Password Baru."
+      subtitle="Saat pengguna masuk dengan password sementara ini, sistem mewajibkan pembuatan kata sandi pribadi baru."
       footer={
         issuedPassword ? (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -73,7 +82,7 @@ export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps
               }}
             >
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-              {copied ? "Tersalin!" : "Salin Password"}
+              {copied ? "Tersalin" : "Salin Password"}
             </Button>
             <a
               href={waUrl}
@@ -90,9 +99,9 @@ export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps
             <Button variant="outline" size="sm" onClick={onClose}>
               Batal
             </Button>
-            <Button variant="blue" size="sm" onClick={handleIssue}>
+            <Button variant="blue" size="sm" disabled={submitting} onClick={() => void handleIssue()}>
               <KeyRound className="h-4 w-4" strokeWidth={1.75} />
-              Terbitkan Password Sementara (1× Pakai)
+              {submitting ? "Menerbitkan..." : "Terbitkan Password Sementara (1× Pakai)"}
             </Button>
           </>
         )
@@ -107,21 +116,23 @@ export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps
             {issuedPassword}
           </p>
           <p className="text-xs text-efika-secondary">
-            Flag <code>must_change_password = true</code> aktif. Admin tidak pernah mengetahui
-            password pribadi baru klien.
+            Pengguna wajib mengganti kata sandi saat login pertama kali.
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-efika-border bg-efika-canvas p-4 text-xs text-efika-secondary space-y-1.5">
-          <p>
-            <strong>Nama:</strong> {profile.fullName} ({profile.companyName ?? "Efika Internal"})
-          </p>
-          <p>
-            <strong>Email Login:</strong> {profile.email}
-          </p>
-          <p>
-            <strong>WhatsApp:</strong> {profile.phoneWa}
-          </p>
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-efika-border bg-efika-canvas p-4 text-xs text-efika-secondary space-y-1.5">
+            <p>
+              <strong>Nama:</strong> {profile.fullName} ({profile.companyName ?? "Efika Internal"})
+            </p>
+            <p>
+              <strong>Email Login:</strong> {profile.email}
+            </p>
+            <p>
+              <strong>WhatsApp:</strong> {profile.phoneWa}
+            </p>
+          </div>
+          {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
         </div>
       )}
     </ModalBlur>

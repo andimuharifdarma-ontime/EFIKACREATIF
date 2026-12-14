@@ -39,8 +39,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     <WorkspaceShell
       roleTheme="admin"
       roleLabel="Admin · Operasional"
-      userName="Bagus Vilio"
-      userMeta="Marketing & Project Manager"
+      userName={state.me?.fullName || "Admin Efika Creative"}
+      userMeta={state.me?.email || "Operasional Studio"}
       navItems={navItems}
     >
       {children}

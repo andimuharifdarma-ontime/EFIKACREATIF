@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FieldGroup, Select, Textarea } from "@/components/ui/Input";
+import { FieldGroup, Select } from "@/components/ui/Input";
 import { ModalBlur } from "@/components/ui/ModalBlur";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import type { ProjectRecord } from "@/lib/domain/types";
 
 interface PlotPicModalProps {
@@ -14,50 +14,51 @@ interface PlotPicModalProps {
   onClose: () => void;
 }
 
-const DESIGNERS = ["Raka Pratama", "Dina Lestari", "Fajar Hidayat"];
-
 export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
-  const { update } = useDemoState();
-  const [pic, setPic] = useState(project?.picDesignerName ?? "Raka Pratama");
-  const [support, setSupport] = useState(project?.supportDesigners[0] ?? "Dina Lestari");
-  const [note, setNote] = useState("");
+  const { state } = useDemoState();
+  const designers = state.profiles.filter(
+    (u) => u.role === "designer" || u.role === "creative_director",
+  );
+  const [picId, setPicId] = useState(designers[0]?.id ?? "");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   if (!project) return null;
+  const activePicId = picId || designers[0]?.id || "";
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!project) return;
-    update((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === project.id
-          ? {
-              ...p,
-              picDesignerName: pic,
-              supportDesigners: support && support !== pic ? [support] : [],
-            }
-          : p,
-      ),
-      auditLogs: [
-        {
-          id: `log-${Date.now()}`,
-          actorName: "Ihsan Nuruddin",
-          role: "creative_director",
-          action: `Menetapkan ${pic} sebagai PIC Utama${note ? ` (${note})` : ""}`,
-          entityCode: project.code,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.auditLogs,
-      ],
-    }));
-    onClose();
+    if (!project || !activePicId) return;
+
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/projects/${project.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ picDesignerId: activePicId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menyimpan plotting PIC.");
+        setSubmitting(false);
+        return;
+      }
+
+      await refreshWorkspaceState();
+      onClose();
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <ModalBlur
       open={Boolean(project)}
       onClose={onClose}
-      badge={<StatusBadge label="Wewenang Creative Director · Bang Ihsan" tone="orange" />}
+      badge={<StatusBadge label="Wewenang Creative Director" tone="orange" />}
       title={`Plotting PIC Desainer — ${project.code}`}
       subtitle={`${project.brandName} · ${project.title}`}
       footer={
@@ -67,9 +68,9 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
             <Button variant="outline" size="sm" onClick={onClose}>
               Batal
             </Button>
-            <Button type="submit" form="plot-pic-form" variant="orange" size="sm">
+            <Button type="submit" form="plot-pic-form" variant="orange" size="sm" disabled={submitting}>
               <Users className="h-4 w-4" strokeWidth={1.75} />
-              Simpan Plotting PIC
+              {submitting ? "Menyimpan..." : "Simpan Plotting PIC"}
             </Button>
           </div>
         </div>
@@ -77,34 +78,15 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
     >
       <form id="plot-pic-form" onSubmit={handleSave} className="space-y-4">
         <FieldGroup label="PIC Utama (Penanggung Jawab)" htmlFor="pic-main" required>
-          <Select id="pic-main" value={pic} onChange={(e) => setPic(e.target.value)}>
-            {DESIGNERS.map((d) => (
-              <option key={d} value={d}>
-                {d}
+          <Select id="pic-main" value={activePicId} onChange={(e) => setPicId(e.target.value)}>
+            {designers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.fullName} ({d.role === "creative_director" ? "Creative Director" : "Desainer"})
               </option>
             ))}
           </Select>
         </FieldGroup>
-
-        <FieldGroup label="Anggota Pendukung (Opsional)" htmlFor="pic-support">
-          <Select id="pic-support" value={support} onChange={(e) => setSupport(e.target.value)}>
-            <option value="">Tidak ada pendukung</option>
-            {DESIGNERS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </Select>
-        </FieldGroup>
-
-        <FieldGroup label="Arahan Khusus Creative Director" htmlFor="pic-note">
-          <Textarea
-            id="pic-note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Contoh: Fokuskan kontras label kemasan untuk rak supermarket."
-          />
-        </FieldGroup>
+        {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
       </form>
     </ModalBlur>
   );

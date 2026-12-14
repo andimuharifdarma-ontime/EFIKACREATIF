@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LogOut, Menu, X } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
+import { resetDemoState } from "@/lib/data/demo-store";
 import { cn } from "@/lib/utils";
 
 export interface WorkspaceNavItem {
@@ -60,8 +61,16 @@ export function WorkspaceShell({
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const theme = THEME_CONFIG[roleTheme];
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    resetDemoState();
+    router.push("/login");
+    router.refresh();
+  }
 
   const renderSidebarBody = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col justify-between p-5 gap-3">
@@ -123,14 +132,17 @@ export function WorkspaceShell({
           <p className="truncate text-[12.5px] font-bold text-white">{userName}</p>
           <p className="truncate text-[11px] text-[#a8a29e]">{userMeta}</p>
         </div>
-        <Link
-          href="/login"
-          onClick={onNavigate}
-          className="flex w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#2e2e32] bg-transparent px-3 py-2 text-[12px] font-semibold text-[#d6d3d1] hover:bg-white/6 hover:text-white transition-colors"
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            void handleLogout();
+          }}
+          className="flex w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#2e2e32] bg-transparent px-3 py-2 text-[12px] font-semibold text-[#d6d3d1] hover:bg-white/6 hover:text-white transition-colors cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Ganti Peran / Keluar
-        </Link>
+          Keluar
+        </button>
       </div>
     </div>
   );

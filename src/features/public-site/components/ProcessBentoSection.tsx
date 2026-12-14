@@ -5,7 +5,7 @@ const STEPS = [
     num: "01",
     title: "Obrolan & Arah Visual",
     description:
-      "Mulai dari cerita bisnis Anda — eksplorasi referensi bersama Efika AI atau ngobrol langsung dengan tim kami tanpa perlu membuat akun di awal.",
+      "Mulai dari cerita bisnis Anda — eksplorasi referensi bersama Efika AI atau ngobrol langsung dengan tim kami sebelum menentukan ruang lingkup.",
   },
   {
     num: "02",
@@ -23,7 +23,7 @@ const STEPS = [
 
 export function ProcessBentoSection() {
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24 space-y-10">
+    <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24 space-y-12">
       <ScrollReveal>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1.5 max-w-2xl">
@@ -39,18 +39,18 @@ export function ProcessBentoSection() {
         </div>
       </ScrollReveal>
 
-      <ScrollReveal variant="scale">
-        <div className="overflow-hidden rounded-[24px] border border-[var(--pub-border)] bg-[var(--pub-surface)] grid grid-cols-1 divide-y divide-[var(--pub-border)] md:grid-cols-3 md:divide-y-0 md:divide-x">
+      <ScrollReveal>
+        <div className="grid grid-cols-1 divide-y divide-[var(--pub-border)] border-y border-[var(--pub-border)] md:grid-cols-3 md:divide-y-0 md:divide-x">
           {STEPS.map((step) => (
             <div
               key={step.num}
-              className="flex flex-col justify-between gap-8 p-7 sm:p-8 transition-colors hover:bg-[var(--pub-surface-soft)]/50"
+              className="flex flex-col justify-between gap-8 py-8 md:px-8 first:md:pl-0 last:md:pr-0"
             >
-              <div className="flex items-start justify-between">
+              <div className="flex items-baseline justify-between">
                 <span className="text-5xl sm:text-6xl font-bold tracking-tighter text-[var(--pub-ink)]/14 tabular-nums leading-none">
                   {step.num}
                 </span>
-                <span className="rounded-full border border-[var(--pub-border)] px-2.5 py-1 text-[10.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
                   Tahap {step.num}
                 </span>
               </div>
@@ -59,7 +59,7 @@ export function ProcessBentoSection() {
                 <h3 className="text-[19px] font-bold tracking-tight text-[var(--pub-ink)]">
                   {step.title}
                 </h3>
-                <p className="text-[14px] leading-[1.6] text-[var(--pub-secondary)]">
+                <p className="text-[14px] leading-[1.65] text-[var(--pub-secondary)]">
                   {step.description}
                 </p>
               </div>

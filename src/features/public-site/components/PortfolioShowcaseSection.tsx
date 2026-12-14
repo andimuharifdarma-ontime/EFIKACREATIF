@@ -46,7 +46,7 @@ function MagneticPortfolioCard({
   return (
     <div className={cn(isOffsetCol && "efika-portfolio-offset md:mt-10")}>
       <ScrollReveal variant="scale">
-        <Link href={`/portofolio/${work.slug}`} className="group flex flex-col gap-3.5">
+        <Link href="/portofolio" className="group flex flex-col gap-3.5">
           <div
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => setHovered(false)}

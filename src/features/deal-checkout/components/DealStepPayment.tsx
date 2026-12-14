@@ -1,24 +1,29 @@
 "use client";
 
-import { ArrowRight, Upload } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import {
+  FileUploadField,
+  type UploadedFileResult,
+} from "@/components/ui/FileUploadField";
 import type { PaymentMethod, QuotationRecord } from "@/lib/domain/types";
 import { cn, formatRupiah } from "@/lib/utils";
 
 interface DealStepPaymentProps {
   quotation: QuotationRecord;
   method: PaymentMethod;
-  proofName: string;
+  proof: UploadedFileResult | null;
+  submitting?: boolean;
   onMethodChange: (method: PaymentMethod) => void;
-  onProofChange: (name: string) => void;
+  onProofChange: (result: UploadedFileResult | null) => void;
   onBack: () => void;
   onSubmit: () => void;
 }
 
 const PAYMENT_OPTIONS: { id: PaymentMethod; title: string; detail: string }[] = [
-  { id: "transfer", title: "Transfer Bank BCA", detail: "8840-1293-44 a.n. Efika Creative" },
+  { id: "transfer", title: "Transfer Bank BCA", detail: "774-092-8810 a.n. Efika Creative Studio" },
   { id: "qris", title: "QRIS Efika Studio", detail: "Scan QRIS resmi tanpa biaya tambahan" },
   { id: "tunai_onsite", title: "Tunai / Cash Onsite", detail: "Dicatat langsung oleh Admin saat bertemu" },
 ];
@@ -26,7 +31,8 @@ const PAYMENT_OPTIONS: { id: PaymentMethod; title: string; detail: string }[] = 
 export function DealStepPayment({
   quotation,
   method,
-  proofName,
+  proof,
+  submitting,
   onMethodChange,
   onProofChange,
   onBack,
@@ -45,7 +51,7 @@ export function DealStepPayment({
           </h2>
         </div>
         <p className="text-xs text-efika-muted">
-          Verifikasi manual oleh Admin via web &amp; WhatsApp
+          Verifikasi manual oleh Admin Efika Creative
         </p>
       </div>
 
@@ -68,32 +74,24 @@ export function DealStepPayment({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-dashed border-efika-border-strong bg-efika-canvas p-5 space-y-3">
-        <label className="flex flex-col items-center justify-center gap-2 text-center cursor-pointer">
-          <Upload className="h-6 w-6 text-efika-coral" strokeWidth={1.75} />
-          <span className="text-sm font-semibold text-efika-ink">
-            {proofName
-              ? `File terpilih: ${proofName}`
-              : "Unggah Bukti Transfer / QRIS (JPG, PNG, PDF)"}
-          </span>
-          <span className="text-xs text-efika-muted">
-            Opsional untuk metode Tunai Onsite (Admin akan mencatat langsung)
-          </span>
-          <input
-            type="file"
-            accept="image/*,.pdf"
-            className="sr-only"
-            onChange={(e) => onProofChange(e.target.files?.[0]?.name ?? "")}
-          />
-        </label>
-      </div>
+      {method !== "tunai_onsite" && (
+        <FileUploadField
+          label="Unggah Bukti Transfer / Resi QRIS"
+          category="payment_proof"
+          dealToken={quotation.dealToken}
+          accept="image/png,image/jpeg,image/webp,application/pdf"
+          helperText="Format PNG, JPG, WEBP, atau PDF (maks. 25 MB)"
+          value={proof}
+          onUploaded={onProofChange}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="outline" onClick={onBack}>
           Kembali ke SOP
         </Button>
-        <Button variant="coral" onClick={onSubmit}>
-          Kirim Bukti Pembayaran DP 50%
+        <Button variant="coral" disabled={submitting} onClick={onSubmit}>
+          {submitting ? "Mengirim..." : "Kirim Konfirmasi DP 50%"}
           <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
         </Button>
       </div>
