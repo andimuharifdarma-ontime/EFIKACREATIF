@@ -3,44 +3,65 @@ const STEPS = [
     num: "01",
     title: "Konsultasi Bebas Login",
     description:
-      "Hubungi Admin via WhatsApp atau isi Form Mandiri tanpa wajib buat akun di awal.",
+      "Diskusi langsung via WhatsApp, Efika AI 24/7, atau isi Form Brief 2 menit tanpa wajib membuat akun di awal.",
   },
   {
     num: "02",
-    title: "Quotation PDF, SOP & DP",
+    title: "Tautan Deal SOP, NDA & DP 50%",
     description:
-      "Setelah deal, buka Tautan Khusus untuk setujui SOP/NDA, bayar DP 50%, & unduh Kuitansi.",
+      "Setelah sepakat, buka Tautan Khusus untuk menyetujui SOP, aktifkan opsi kerahasiaan NDA, bayar DP 50%, dan unduh Kuitansi PDF.",
   },
   {
     num: "03",
-    title: "Pantau di Client Portal",
+    title: "Pantau & Unduh Master .ZIP",
     description:
-      "Akun terima jadi dari Admin. Lacak milestone real-time, ajukan revisi, & unduh aset final .ZIP.",
+      "Akun Portal Klien aktif otomatis pasca-DP. Lacak 5 tahap milestone, kirim revisi langsung ke Tim Desain, dan unduh aset final pasca-lunas.",
   },
 ];
 
 export function ProcessBentoSection() {
   return (
-    <section className="w-full bg-[#f4ece6]">
-      <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-14 sm:px-8 lg:px-[80px] lg:pt-[48px] lg:pb-[56px] space-y-5">
-        <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.015em] text-[#1c1c1e]">
-          Alur Kerja Transparan (Tanpa Repot di Awal)
-        </h2>
+    <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20 space-y-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="space-y-2 max-w-2xl">
+          <span className="inline-flex rounded-full border border-[var(--pub-border)] px-3 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
+            Alur Kerja Studio
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[var(--pub-ink)]">
+            Transparan dari diskusi hingga serah terima.
+          </h2>
+        </div>
+        <p className="max-w-md text-[14px] leading-relaxed text-[var(--pub-secondary)]">
+          Dirancang supaya pemilik bisnis fokus ke pertumbuhan brand, sementara seluruh progres,
+          revisi, dan berkas tetap rapi terdokumentasi.
+        </p>
+      </div>
 
-        <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3">
-          {STEPS.map((step) => (
-            <div
-              key={step.num}
-              className="flex flex-col gap-2 rounded-[14px] border border-[#e4ddd6] bg-white p-[22px]"
-            >
-              <span className="text-[13px] font-bold text-[#ff4632]">{step.num}</span>
-              <h3 className="text-[16px] font-bold text-[#1c1c1e]">{step.title}</h3>
-              <p className="text-[13.5px] leading-[1.55] text-[#57534e]">
+      <div className="overflow-hidden rounded-[24px] border border-[var(--pub-border)] bg-[var(--pub-surface)] grid grid-cols-1 divide-y divide-[var(--pub-border)] md:grid-cols-3 md:divide-y-0 md:divide-x">
+        {STEPS.map((step) => (
+          <div
+            key={step.num}
+            className="flex flex-col justify-between gap-8 p-7 sm:p-8 transition-colors hover:bg-[var(--pub-surface-soft)]/50"
+          >
+            <div className="flex items-start justify-between">
+              <span className="text-5xl sm:text-6xl font-bold tracking-tighter text-[var(--pub-ink)]/14 tabular-nums leading-none">
+                {step.num}
+              </span>
+              <span className="rounded-full border border-[var(--pub-border)] px-2.5 py-1 text-[10.5px] font-semibold tracking-wider uppercase text-[var(--pub-muted)]">
+                Tahap {step.num}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-[19px] font-bold tracking-tight text-[var(--pub-ink)]">
+                {step.title}
+              </h3>
+              <p className="text-[14px] leading-[1.6] text-[var(--pub-secondary)]">
                 {step.description}
               </p>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );

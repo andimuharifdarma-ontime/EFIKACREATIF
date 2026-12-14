@@ -3,7 +3,7 @@
 @theme inline {
   --font-sans: var(--font-rethink-sans), "Rethink Sans", system-ui, -apple-system, sans-serif;
 
-  /* Official Efika Creative Brand Tokens (Figma v7.0 ACC) */
+  /* Official Efika Creative Brand Tokens */
   --color-efika-coral: #ff4632;
   --color-efika-coral-hover: #fb602e;
   --color-efika-coral-soft: #fff1ee;
@@ -37,6 +37,36 @@
 
 :root {
   color-scheme: light;
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Interactive Public Website Theme Tokens (Light Warm Linen default) */
+  --pub-bg: #faf8f5;
+  --pub-surface: #ffffff;
+  --pub-surface-soft: #f4ece6;
+  --pub-ink: #1c1c1e;
+  --pub-secondary: #57534e;
+  --pub-muted: #8a847d;
+  --pub-border: rgba(28, 28, 30, 0.1);
+  --pub-border-strong: rgba(28, 28, 30, 0.18);
+  --pub-glass: rgba(250, 248, 245, 0.82);
+  --pub-pill-bg: #1c1c1e;
+  --pub-pill-ink: #ffffff;
+}
+
+[data-public-theme="dark"] {
+  color-scheme: dark;
+  --pub-bg: #111113;
+  --pub-surface: #18181b;
+  --pub-surface-soft: #202024;
+  --pub-ink: #faf8f5;
+  --pub-secondary: #b4afa9;
+  --pub-muted: #8a847d;
+  --pub-border: rgba(255, 255, 255, 0.1);
+  --pub-border-strong: rgba(255, 255, 255, 0.18);
+  --pub-glass: rgba(17, 17, 19, 0.8);
+  --pub-pill-bg: #faf8f5;
+  --pub-pill-ink: #111113;
 }
 
 html {
@@ -55,15 +85,107 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp WCAG AA keyboard focus ring */
 :focus-visible {
   outline: 2px solid var(--color-efika-coral);
   outline-offset: 2px;
 }
 
-/* Modal dialog backdrop blur (modern native + fallback) */
 dialog::backdrop {
   background: rgba(28, 28, 30, 0.46);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+/* WOBL-inspired Word-by-Word Hero Blur Reveal */
+@keyframes efika-word-in {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.efika-hero-word {
+  display: inline-block;
+  animation: efika-word-in 0.72s var(--ease-smooth) both;
+}
+
+/* Continuous Edge-Masked Marquees (pause cleanly on hover) */
+@keyframes efika-marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes efika-marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.efika-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.efika-marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: efika-marquee-left 34s linear infinite;
+}
+
+.efika-marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: efika-marquee-right 38s linear infinite;
+}
+
+.efika-marquee-wrap:hover .efika-marquee-track-left,
+.efika-marquee-wrap:hover .efika-marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Split-Pill "Kissing" CTA spring motion */
+.efika-split-cta .efika-split-orb {
+  transition: transform 280ms var(--ease-back), background-color 180ms ease-out;
+}
+.efika-split-cta:hover .efika-split-orb {
+  transform: translateX(3px) rotate(12deg) scale(1.06);
+}
+.efika-split-cta:active {
+  transform: scale(0.97);
+}
+
+/* Smooth Zero-JS FAQ Grid Accordion */
+.efika-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 380ms var(--ease-smooth), opacity 280ms ease-out;
+}
+.efika-accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.efika-accordion-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .efika-hero-word,
+  .efika-marquee-track-left,
+  .efika-marquee-track-right {
+    animation: none !important;
+  }
 }
