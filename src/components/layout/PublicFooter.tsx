@@ -54,10 +54,10 @@ export function PublicFooter() {
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11.5px] font-semibold tracking-wider uppercase text-[#ff8528]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#ff4632]" />
-              Tanpa Basa-Basi · Respons Cepat
+              Efika Creative Studio · Bandung
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08]">
-              Punya ide brand yang siap melesat?
+              Sedang menyiapkan cerita baru untuk brand Anda?
             </h2>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
@@ -67,7 +67,7 @@ export function PublicFooter() {
                 className="efika-split-cta inline-flex items-center transition-transform"
               >
                 <span className="inline-flex h-12 items-center rounded-full bg-[#faf8f5] px-6 text-[14px] font-bold text-[#111113]">
-                  Mari Wujudkan
+                  Mari Berdiskusi
                 </span>
                 <span className="efika-split-orb -ml-1 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#ff4632] text-white">
                   <ArrowUpRight className="h-4.5 w-4.5" strokeWidth={2.2} />
@@ -77,7 +77,7 @@ export function PublicFooter() {
                 href="/konsultasi"
                 className="inline-flex h-12 items-center rounded-full border border-white/15 bg-white/5 px-5 text-[13.5px] font-semibold text-white hover:bg-white/10 transition-colors"
               >
-                Isi Form Brief 2 Menit
+                Kirim Brief Singkat
               </Link>
             </div>
           </div>

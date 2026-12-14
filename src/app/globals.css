@@ -182,10 +182,168 @@ dialog::backdrop {
   overflow: hidden;
 }
 
+/* Interactive Showreel chapter progress indicator */
+@keyframes efika-chapter-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.efika-chapter-bar {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .efika-chapter-bar[data-active="true"] {
+    animation: efika-chapter-progress 5.5s linear forwards;
+  }
+  .efika-chapter-bar[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+/* Native CSS Scroll-Driven Choreography (Compositor Thread, Progressive Enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes efika-reveal-up {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 44px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes efika-reveal-scale {
+      from {
+        opacity: 0.25;
+        transform: translate3d(0, 32px, 0) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes efika-stage-expand {
+      entry 0% {
+        transform: scale(0.96);
+      }
+      cover 35%,
+      cover 75% {
+        transform: scale(1);
+      }
+      exit 100% {
+        transform: scale(0.97);
+      }
+    }
+
+    @keyframes efika-img-parallax {
+      from {
+        transform: translate3d(0, -6%, 0) scale(1.13);
+      }
+      to {
+        transform: translate3d(0, 6%, 0) scale(1.13);
+      }
+    }
+
+    @keyframes efika-drift-left {
+      from {
+        transform: translate3d(4%, 0, 0);
+      }
+      to {
+        transform: translate3d(-10%, 0, 0);
+      }
+    }
+
+    @keyframes efika-drift-right {
+      from {
+        transform: translate3d(-10%, 0, 0);
+      }
+      to {
+        transform: translate3d(4%, 0, 0);
+      }
+    }
+
+    @keyframes efika-col-offset {
+      from {
+        transform: translate3d(0, 42px, 0);
+      }
+      to {
+        transform: translate3d(0, -24px, 0);
+      }
+    }
+
+    .efika-scroll-up {
+      animation: efika-reveal-up auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    .efika-scroll-scale {
+      animation: efika-reveal-scale auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .efika-scroll-stage {
+      animation: efika-stage-expand auto linear both;
+      animation-timeline: view();
+    }
+
+    .efika-scroll-img-parallax {
+      animation: efika-img-parallax auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .efika-scroll-drift-left {
+      animation: efika-drift-left auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .efika-scroll-drift-right {
+      animation: efika-drift-right auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    @media (min-width: 768px) {
+      .efika-portfolio-offset {
+        animation: efika-col-offset auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+}
+
+/* IntersectionObserver fallback classes when CSS scroll-driven animations aren't supported */
+.efika-io-hidden {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition: opacity 700ms var(--ease-smooth), transform 700ms var(--ease-smooth);
+}
+.efika-io-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .efika-hero-word,
   .efika-marquee-track-left,
   .efika-marquee-track-right {
     animation: none !important;
+  }
+  .efika-io-hidden {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

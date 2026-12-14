@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ScrollReveal } from "./ScrollReveal";
 
 const FEATURED_WORKS = [
   {
@@ -31,84 +33,103 @@ const FEATURED_WORKS = [
   },
 ];
 
-function MagneticPortfolioCard({ work }: { work: (typeof FEATURED_WORKS)[number] }) {
+function MagneticPortfolioCard({
+  work,
+  isOffsetCol,
+}: {
+  work: (typeof FEATURED_WORKS)[number];
+  isOffsetCol: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   return (
-    <Link href={`/portofolio/${work.slug}`} className="group flex flex-col gap-3.5">
-      <div
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-        }}
-        className="relative h-[260px] sm:h-[360px] w-full overflow-hidden rounded-[20px] border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] lg:cursor-none"
-      >
-        <img
-          src={work.image}
-          alt={work.title}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-        />
+    <div className={cn(isOffsetCol && "efika-portfolio-offset md:mt-10")}>
+      <ScrollReveal variant="scale">
+        <Link href={`/portofolio/${work.slug}`} className="group flex flex-col gap-3.5">
+          <div
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
+            onPointerMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            }}
+            className="relative h-[280px] sm:h-[380px] w-full overflow-hidden rounded-[22px] border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] lg:cursor-none"
+          >
+            <img
+              src={work.image}
+              alt={work.title}
+              className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
 
-        {/* Custom Magnetic Cursor Badge (follows pointer cleanly on desktop) */}
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute z-20 rounded-full bg-[#ff4632] px-4 py-2 text-[12.5px] font-semibold text-white shadow-xl transition-opacity duration-150 ${
-            hovered ? "opacity-100" : "opacity-0"
-          }`}
-          style={{
-            left: 0,
-            top: 0,
-            transform: `translate3d(${pos.x - 58}px, ${pos.y - 20}px, 0) scale(${hovered ? 1 : 0.85})`,
-            transition: "transform 90ms ease-out, opacity 150ms ease",
-          }}
-        >
-          <span>Lihat Kasus</span>
-          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-        </span>
-      </div>
+            {/* Custom Magnetic Cursor Badge */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute z-20 rounded-full bg-[#ff4632] px-4 py-2 text-[12.5px] font-semibold text-white shadow-xl transition-opacity duration-150 ${
+                hovered ? "opacity-100" : "opacity-0"
+              }`}
+              style={{
+                left: 0,
+                top: 0,
+                transform: `translate3d(${pos.x - 58}px, ${pos.y - 20}px, 0) scale(${hovered ? 1 : 0.85})`,
+                transition: "transform 90ms ease-out, opacity 150ms ease",
+              }}
+            >
+              <span>Lihat Kasus</span>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+            </span>
+          </div>
 
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div className="min-w-0 space-y-0.5">
-          <h3 className="truncate text-[19px] font-bold text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
-            {work.title}
-          </h3>
-          <p className="truncate text-[13px] text-[var(--pub-muted)]">{work.subtitle}</p>
-        </div>
-        <ArrowUpRight
-          className="h-[18px] w-[18px] shrink-0 text-[#ff4632] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          strokeWidth={2}
-        />
-      </div>
-    </Link>
+          <div className="flex items-center justify-between gap-3 px-0.5">
+            <div className="min-w-0 space-y-0.5">
+              <h3 className="truncate text-[19px] font-bold text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
+                {work.title}
+              </h3>
+              <p className="truncate text-[13px] text-[var(--pub-muted)]">{work.subtitle}</p>
+            </div>
+            <ArrowUpRight
+              className="h-[18px] w-[18px] shrink-0 text-[#ff4632] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              strokeWidth={2}
+            />
+          </div>
+        </Link>
+      </ScrollReveal>
+    </div>
   );
 }
 
 export function PortfolioShowcaseSection() {
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-[780px] space-y-1.5">
-          <p className="text-[12.5px] font-semibold text-[#ff4632]">Karya Pilihan Studio</p>
-          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
-            Portofolio lintas industri F&amp;B, Kecantikan, hingga Edukasi.
-          </h2>
+    <section
+      id="karya"
+      className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24 space-y-10"
+    >
+      <ScrollReveal>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-[780px] space-y-1.5">
+            <p className="text-[12.5px] font-semibold text-[#ff4632]">Karya Pilihan Studio</p>
+            <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+              Portofolio lintas industri F&amp;B, Kecantikan, hingga Edukasi.
+            </h2>
+          </div>
+
+          <Link
+            href="/portofolio"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
+          >
+            <span>Lihat Semua Karya</span>
+            <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+          </Link>
         </div>
+      </ScrollReveal>
 
-        <Link
-          href="/portofolio"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
-        >
-          <span>Eksplorasi 48 Karya</span>
-          <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
-        {FEATURED_WORKS.map((work) => (
-          <MagneticPortfolioCard key={work.slug} work={work} />
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:items-start">
+        {FEATURED_WORKS.map((work, idx) => (
+          <MagneticPortfolioCard
+            key={work.slug}
+            work={work}
+            isOffsetCol={idx % 2 === 1}
+          />
         ))}
       </div>
     </section>

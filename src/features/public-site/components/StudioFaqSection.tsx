@@ -4,27 +4,28 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ScrollReveal } from "./ScrollReveal";
 
 const FAQ_ITEMS = [
   {
-    q: "Apakah saya harus mendaftar akun dulu untuk melihat harga & konsultasi?",
-    a: "Tidak perlu. Seluruh website publik Efika Creative 100% bebas login. Akun Portal Klien baru dibuat otomatis oleh sistem tepat setelah kesepakatan deal dan verifikasi DP 50%.",
+    q: "Apakah saya perlu membuat akun dulu untuk eksplorasi karya & mulai berdiskusi?",
+    a: "Tidak perlu. Seluruh halaman publik Efika Creative bebas diakses tanpa login. Akses Portal Klien baru disiapkan otomatis ketika proyek resmi berjalan.",
   },
   {
-    q: "Bagaimana skema pembayaran & perlindungan keamanan berkas master?",
-    a: "Pembayaran dilakukan bertahap: DP 50% di awal setelah persetujuan SOP, dan pelunasan 50% saat desain selesai 100%. Selama masa pengerjaan Anda dapat meninjau draft lewat Preview View-Only Figma/Drive, dan berkas Master (.ZIP, AI, PDF CMYK) terbuka otomatis pasca-lunas.",
+    q: "Bagaimana alur pengerjaan & serah terima berkas desain di Efika?",
+    a: "Setiap tahap pengerjaan bisa Anda tinjau lewat preview langsung sebelum difinalisasi. Setelah seluruh detail disetujui dan tahap akhir tuntas, seluruh berkas master siap cetak & digital diserahkan lengkap dalam satu arsip rapi.",
   },
   {
     q: "Apakah proyek yang belum rilis bisa dilindungi dengan NDA?",
-    a: "Bisa. Anda cukup mencentang Opsi NDA (NFR-06) di Tautan Khusus penawaran atau di menu Profil Portal Klien. Sistem otomatis mengunci karya tersebut agar tidak pernah dipublikasikan ke Portofolio Publik.",
+    a: "Bisa. Anda cukup mengaktifkan opsi kerahasiaan NDA saat kesepakatan proyek atau dari pengaturan ruang kerja klien. Sistem otomatis menjaga karya Anda agar tetap privat dan tidak dipublikasikan.",
   },
   {
     q: "Bagaimana alur pengajuan revisi agar tidak tercecer di chat?",
-    a: "Di Portal Klien (menu File & Revisi), catatan revisi Anda langsung terhubung ke Portal Tim Desain tanpa melalui perantara Admin, sehingga eksekusi jauh lebih cepat dan riwayat versi terdokumentasi rapi.",
+    a: "Di ruang kerja klien, catatan revisi Anda langsung terhubung ke tim desainer yang menangani proyek tersebut, sehingga konteks desain terjaga dan riwayat versi terdokumentasi rapi.",
   },
   {
-    q: "Berapa lama estimasi pengerjaan logo, kemasan, atau animasi 2D?",
-    a: "Paket Konten Media Sosial rata-rata 7–10 hari kerja, Desain Kemasan 10–14 hari kerja, Visual Brand Identity 14–21 hari kerja, dan Animasi 2D Explainer 14–18 hari kerja.",
+    q: "Di mana saya bisa melihat detail cakupan layanan dan estimasi pengerjaan?",
+    a: "Anda bisa membuka halaman Layanan untuk melihat rincian tiap disiplin desain, atau berbincang dengan Efika AI 24/7 untuk menyesuaikan rekomendasi dengan kebutuhan brand Anda.",
   },
 ];
 
@@ -32,29 +33,29 @@ export function StudioFaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20">
+    <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <ScrollReveal className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
           <p className="text-[12.5px] font-semibold text-[#ff4632]">Tanya Jawab</p>
-          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
-            Pertanyaan yang paling sering ditanyakan klien.
+          <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+            Hal yang sering ditanyakan sebelum mulai berkolaborasi.
           </h2>
           <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">
-            Masih ada detail khusus seputar brief, tenggat, atau paket bundling? Tanya langsung
-            Efika AI 24/7 atau hubungi tim kami.
+            Masih ada pertanyaan seputar proses kreatif, tenggat, atau kebutuhan khusus brand
+            Anda? Tanya Efika AI kapan saja.
           </p>
           <div className="pt-2">
             <Link
               href="/ai"
               className="group inline-flex items-center gap-2 text-[14px] font-semibold text-[#ff4632] hover:underline"
             >
-              <span>Tanya Efika AI 24/7</span>
+              <span>Tanya Efika AI</span>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
 
-        <div className="lg:col-span-7 border-t border-[var(--pub-border)]">
+        <ScrollReveal className="lg:col-span-7 border-t border-[var(--pub-border)]">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
@@ -88,7 +89,7 @@ export function StudioFaqSection() {
               </div>
             );
           })}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Film, Layers, PenTool } from "lucide-react";
+import { ScrollReveal } from "./ScrollReveal";
 
 const STUDIO_DISCIPLINES = [
   {
@@ -10,8 +11,8 @@ const STUDIO_DISCIPLINES = [
     num: "01",
     title: "Visual Brand Identity",
     description:
-      "Logo utama & turunan, panduan warna resmi, tipografi, dan Brand Guidelines siap cetak.",
-    meta: "Mulai Rp 4.500.000 · 14–21 Hari Kerja",
+      "Membangun karakter merek yang konsisten — mulai dari logo, palet warna, tipografi, hingga buku panduan merek.",
+    focus: "Sistem Logo · Tipografi · Brand Book",
     image: "/images/figma/svc-brand-identity.png",
     icon: Layers,
     href: "/layanan#visual-brand-identity",
@@ -21,8 +22,8 @@ const STUDIO_DISCIPLINES = [
     num: "02",
     title: "Graphic & Packaging Design",
     description:
-      "Desain kemasan retail CMYK, konten media sosial, poster promosi, hingga collateral bisnis.",
-    meta: "Mulai Rp 1.800.000 · 7–14 Hari Kerja",
+      "Merancang kemasan yang nyaman digenggam, mudah dikenali di rak ritel, serta materi komunikasi visual harian.",
+    focus: "Kemasan Cetak · Visual Ritel · Collateral",
     image: "/images/figma/svc-graphic-packaging.png",
     icon: PenTool,
     href: "/layanan#desain-kemasan-retail",
@@ -32,8 +33,8 @@ const STUDIO_DISCIPLINES = [
     num: "03",
     title: "2D Animation & Motion",
     description:
-      "Video explainer produk, bumper sosial media, dan animasi karakter kampanye digital.",
-    meta: "Mulai Rp 3.500.000 · 10–18 Hari Kerja",
+      "Menghidupkan cerita produk lewat ilustrasi bergerak, karakter ekspresif, dan video explainer yang mudah dicerna.",
+    focus: "Explainer · Karakter · Motion Brand",
     image: "/images/figma/svc-2d-animation.png",
     icon: Film,
     href: "/layanan#2d-animation",
@@ -58,23 +59,25 @@ export function ServiceBandSection() {
   }
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-[72px] lg:py-20 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-[740px] space-y-1.5">
-          <p className="text-[12.5px] font-semibold text-[#ff4632]">Layanan Inti Studio</p>
-          <h2 className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
-            Tiga disiplin visual yang dirancang strategis.
-          </h2>
-        </div>
+    <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24 space-y-10">
+      <ScrollReveal>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-[740px] space-y-1.5">
+            <p className="text-[12.5px] font-semibold text-[#ff4632]">Bidang Garapan Studio</p>
+            <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+              Tiga disiplin visual yang kami kerjakan dengan teliti.
+            </h2>
+          </div>
 
-        <Link
-          href="/layanan"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
-        >
-          <span>Lihat Katalog &amp; Harga Dasar</span>
-          <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
-        </Link>
-      </div>
+          <Link
+            href="/layanan"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
+          >
+            <span>Eksplorasi Layanan</span>
+            <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+          </Link>
+        </div>
+      </ScrollReveal>
 
       <div
         ref={listRef}
@@ -86,59 +89,60 @@ export function ServiceBandSection() {
           const Icon = item.icon;
           const isHovered = hoveredIdx === idx;
           return (
-            <Link
-              key={item.id}
-              href={item.href}
-              onPointerEnter={() => setHoveredIdx(idx)}
-              className="group flex flex-col justify-between gap-5 border-b border-[var(--pub-border)] py-6 transition-colors hover:bg-[var(--pub-surface-soft)]/50 sm:px-3 lg:flex-row lg:items-center lg:py-8"
-            >
-              <div className="flex items-start gap-5 max-w-[760px] transition-transform duration-300 ease-out group-hover:translate-x-2">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--pub-surface-soft)] text-[#ff4632] border border-[var(--pub-border)]">
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                </span>
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-[13px] font-bold text-[#ff4632] tabular-nums">
-                      {item.num}
-                    </span>
-                    <h3 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
-                      {item.title}
-                    </h3>
+            <ScrollReveal key={item.id} delayMs={idx * 70}>
+              <Link
+                href={item.href}
+                onPointerEnter={() => setHoveredIdx(idx)}
+                className="group flex flex-col justify-between gap-5 border-b border-[var(--pub-border)] py-7 transition-colors hover:bg-[var(--pub-surface-soft)]/50 sm:px-3 lg:flex-row lg:items-center lg:py-9"
+              >
+                <div className="flex items-start gap-5 max-w-[740px] transition-transform duration-300 ease-out group-hover:translate-x-2">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--pub-surface-soft)] text-[#ff4632] border border-[var(--pub-border)]">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                  </span>
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-[13px] font-bold text-[#ff4632] tabular-nums">
+                        {item.num}
+                      </span>
+                      <h3 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">
+                      {item.description}
+                    </p>
                   </div>
-                  <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">
-                    {item.description}
-                  </p>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between gap-4 lg:justify-end">
-                <span className="text-[13px] font-semibold text-[#ff4632] tabular-nums">
-                  {item.meta}
-                </span>
-                <span
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
-                    isHovered
-                      ? "border-[#ff4632] bg-[#ff4632] text-white rotate-12"
-                      : "border-[var(--pub-border)] text-[var(--pub-ink)]"
-                  }`}
-                >
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-                </span>
-              </div>
+                <div className="flex items-center justify-between gap-4 lg:justify-end">
+                  <span className="text-[13px] font-medium text-[var(--pub-muted)] group-hover:text-[var(--pub-ink)] transition-colors">
+                    {item.focus}
+                  </span>
+                  <span
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                      isHovered
+                        ? "border-[#ff4632] bg-[#ff4632] text-white rotate-12"
+                        : "border-[var(--pub-border)] text-[var(--pub-ink)]"
+                    }`}
+                  >
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                  </span>
+                </div>
 
-              {/* Mobile inline thumbnail */}
-              <div className="h-[160px] w-full overflow-hidden rounded-[14px] bg-[var(--pub-surface-soft)] lg:hidden">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </Link>
+                {/* Mobile inline thumbnail */}
+                <div className="h-[170px] w-full overflow-hidden rounded-[14px] bg-[var(--pub-surface-soft)] lg:hidden">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </Link>
+            </ScrollReveal>
           );
         })}
 
-        {/* Desktop Cursor-Following Floating Artwork Preview (Obys / Basement craft) */}
+        {/* Desktop Cursor-Following Floating Artwork Preview */}
         <div
           aria-hidden="true"
           className={`pointer-events-none hidden lg:block absolute z-20 h-[196px] w-[290px] overflow-hidden rounded-[16px] border border-white/20 bg-[#141416] shadow-2xl transition-opacity duration-200 ${
