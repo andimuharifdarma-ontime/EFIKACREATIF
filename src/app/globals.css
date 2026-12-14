@@ -261,24 +261,6 @@ dialog::backdrop {
       }
     }
 
-    @keyframes efika-drift-left {
-      from {
-        transform: translate3d(4%, 0, 0);
-      }
-      to {
-        transform: translate3d(-10%, 0, 0);
-      }
-    }
-
-    @keyframes efika-drift-right {
-      from {
-        transform: translate3d(-10%, 0, 0);
-      }
-      to {
-        transform: translate3d(4%, 0, 0);
-      }
-    }
-
     @keyframes efika-col-offset {
       from {
         transform: translate3d(0, 42px, 0);
@@ -307,18 +289,6 @@ dialog::backdrop {
 
     .efika-scroll-img-parallax {
       animation: efika-img-parallax auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-
-    .efika-scroll-drift-left {
-      animation: efika-drift-left auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-
-    .efika-scroll-drift-right {
-      animation: efika-drift-right auto linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
