@@ -1,50 +1,58 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, MessageCircle, Send, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Send, Sparkles } from "lucide-react";
 import type { PortfolioItem } from "@/lib/domain/types";
+import { SEED_PORTFOLIOS } from "@/lib/data/seed-catalog";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 interface ChatMessage {
   id: string;
-  role: "assistant" | "user";
+  sender: "ai" | "user";
   text: string;
   recommendations?: PortfolioItem[];
 }
 
-const QUICK_PROMPTS = [
-  "Saya ingin rebranding logo & kemasan kopi UMKM, estimasi berapa?",
-  "Bagaimana alur pembayaran DP 50%, SOP, dan pelunasan di Efika?",
-  "Contoh karya desain kemasan skincare atau F&B yang pernah dibuat?",
-  "Apakah Efika melayani video animasi 2D untuk produk kesehatan?",
+const FAQ_PROMPTS = [
+  "Berapa lama pengerjaan logo & brand book?",
+  "Bagaimana sistem pembayaran DP & pelunasan?",
+  "Apakah bisa minta NDA agar karya tidak dipublikasi?",
+  "Tampilkan contoh desain F&B dan Pendidikan",
 ];
 
-interface AiChatWorkspaceProps {
-  initialQuery?: string;
-}
+const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    id: "m1",
+    sender: "ai",
+    text: "Halo! Apa yang kamu butuhkan hari ini? Ceritakan jenis bisnis atau desain yang dicari, saya bantu rekomendasikan contoh karya dan estimasi waktunya.",
+  },
+  {
+    id: "m2",
+    sender: "user",
+    text: "Saya punya brand kopi UMKM, butuh rebranding logo dan kemasan pouch. Ada contoh karyanya?",
+  },
+  {
+    id: "m3",
+    sender: "ai",
+    text: "Untuk brand kopi F&B, paket Visual Brand Identity + Kemasan mulai Rp 4.500.000 (estimasi 14–21 hari kerja). Berikut 2 studi kasus relevan:",
+    recommendations: SEED_PORTFOLIOS.slice(0, 2),
+  },
+];
 
-export function AiChatWorkspace({ initialQuery }: AiChatWorkspaceProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Halo! Saya Efika AI, asisten konsultasi 24/7 Efika Creative. Apa yang kamu butuhkan hari ini? Tanyakan estimasi paket, contoh portofolio sesuai industri, atau alur kerja studio kami.",
-    },
-  ]);
-  const [input, setInput] = useState(initialQuery ?? "");
+export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const didRunInitial = useRef(false);
 
-  async function sendMessage(text: string) {
+  async function sendQuestion(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
     setMessages((prev) => [
       ...prev,
-      { id: `u-${Date.now()}`, role: "user", text: trimmed },
+      { id: `u-${Date.now()}`, sender: "user", text: trimmed },
     ]);
     setInput("");
     setLoading(true);
@@ -55,16 +63,13 @@ export function AiChatWorkspace({ initialQuery }: AiChatWorkspaceProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed }),
       });
-      const data = (await res.json()) as {
-        reply: string;
-        recommendations?: PortfolioItem[];
-      };
+      const data = await res.json();
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
-          role: "assistant",
-          text: data.reply,
+          sender: "ai",
+          text: data.reply || "Terima kasih! Silakan lanjut diskusi detail via WA Admin.",
           recommendations: data.recommendations,
         },
       ]);
@@ -72,9 +77,9 @@ export function AiChatWorkspace({ initialQuery }: AiChatWorkspaceProps) {
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
-          role: "assistant",
-          text: "Koneksi sempat terputus. Silakan coba lagi atau lanjut langsung ke WhatsApp Admin kami.",
+          id: `e-${Date.now()}`,
+          sender: "ai",
+          text: "Koneksi Efika AI sedang sibuk. Anda bisa langsung lanjut diskusi bersama Admin via WhatsApp.",
         },
       ]);
     } finally {
@@ -83,144 +88,158 @@ export function AiChatWorkspace({ initialQuery }: AiChatWorkspaceProps) {
   }
 
   useEffect(() => {
-    if (initialQuery?.trim()) {
-      void sendMessage(initialQuery);
+    if (initialQuery && !didRunInitial.current) {
+      didRunInitial.current = true;
+      void sendQuestion(initialQuery);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialQuery]);
 
-  const lastUserMsg = [...messages].reverse().find((m) => m.role === "user")?.text;
-  const escalationWaUrl = buildWhatsAppUrl(
-    `Halo Admin Efika Creative, saya baru saja berkonsultasi dengan Efika AI mengenai: "${lastUserMsg ?? "kebutuhan desain brand kami"}". Boleh lanjut diskusi langsung?`,
+  const waUrl = buildWhatsAppUrl(
+    "Halo Admin Efika Creative, saya baru saja berkonsultasi dengan Efika AI mengenai kebutuhan desain visual. Boleh lanjut diskusi langsung?",
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <Card className="lg:col-span-8 p-0 overflow-hidden flex flex-col min-h-[540px]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-efika-border bg-white px-6 py-4">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="lg:col-span-8 rounded-[18px] border border-[#e4ddd6] bg-white p-6 sm:p-7 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-efika-coral-soft text-efika-coral">
-              <Sparkles className="h-4.5 w-4.5" strokeWidth={1.75} />
+            <span className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-[#fff1ee] text-[#ff4632]">
+              <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.85} />
             </span>
             <div>
-              <p className="text-sm font-bold text-efika-ink">Efika AI Assistant</p>
-              <p className="text-xs text-efika-muted">Didukung Google Gemini API · Rekomendasi Karya</p>
+              <h1 className="text-[16px] font-bold text-[#1c1c1e]">
+                Efika AI Assistant (Gemini API · 24/7)
+              </h1>
+              <p className="text-[12.5px] text-[#8a847d]">
+                Tanya FAQ layanan, estimasi harga, atau minta rekomendasi portofolio.
+              </p>
             </div>
           </div>
-          <StatusBadge label="Online 24/7" tone="success" />
+          <span className="rounded-[6px] bg-[#ecfdf3] px-2.5 py-1 text-[11.5px] font-semibold text-[#15803d]">
+            Online 24/7
+          </span>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto bg-efika-canvas/60 p-5 sm:p-6">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={msg.role === "user" ? "flex justify-end" : "flex flex-col gap-3"}
-            >
-              <div
-                className={
-                  msg.role === "user"
-                    ? "max-w-[85%] rounded-2xl rounded-br-md bg-efika-raisin px-4 py-3 text-sm text-white leading-relaxed"
-                    : "max-w-[90%] rounded-2xl rounded-bl-md border border-efika-border bg-white px-4 py-3.5 text-sm text-efika-ink leading-relaxed whitespace-pre-line"
-                }
-              >
-                {msg.text}
-              </div>
+        <div className="h-px w-full bg-[#e4ddd6]" />
 
-              {msg.recommendations && msg.recommendations.length > 0 && (
-                <div className="grid gap-3 sm:grid-cols-2 max-w-[90%]">
-                  {msg.recommendations.map((pf) => (
-                    <Link
-                      key={pf.id}
-                      href={`/portofolio/${pf.slug}`}
-                      className="rounded-xl border border-efika-border bg-white p-3.5 hover:border-efika-coral transition-colors"
-                    >
-                      <p className="text-[11px] font-semibold text-efika-coral">
-                        {pf.industry} · {pf.year}
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-efika-ink">
-                        {pf.clientBrand}
-                      </p>
-                      <p className="mt-1 text-xs text-efika-secondary line-clamp-2">
-                        {pf.summary}
-                      </p>
-                    </Link>
-                  ))}
+        <div className="space-y-4">
+          {messages.map((msg) =>
+            msg.sender === "user" ? (
+              <div key={msg.id} className="flex justify-end">
+                <div className="max-w-[480px] rounded-[14px] bg-[#1c1c1e] p-3.5 text-[14px] leading-[1.5] text-white">
+                  {msg.text}
                 </div>
-              )}
-            </div>
-          ))}
-          {loading && (
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-efika-border bg-white px-4 py-2.5 text-xs text-efika-muted">
-              Efika AI sedang menyiapkan jawaban &amp; rekomendasi karya...
-            </div>
+              </div>
+            ) : (
+              <div
+                key={msg.id}
+                className="rounded-[14px] border border-[#e4ddd6] bg-[#faf8f5] p-4 space-y-3"
+              >
+                <p className="text-[11.5px] font-bold text-[#ff4632]">
+                  {msg.recommendations
+                    ? "Efika AI · Rekomendasi Portofolio Otomatis"
+                    : "Efika AI"}
+                </p>
+                <p className="whitespace-pre-line text-[14px] leading-[1.55] text-[#1c1c1e]">
+                  {msg.text}
+                </p>
+
+                {msg.recommendations && msg.recommendations.length > 0 && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {msg.recommendations.map((rec) => (
+                      <Link
+                        key={rec.id}
+                        href={`/portofolio/${rec.slug}`}
+                        className="flex items-center gap-3 rounded-[12px] border border-[#e4ddd6] bg-white p-2.5 hover:border-[#ff4632] transition-colors"
+                      >
+                        <img
+                          src={rec.imageUrl}
+                          alt={rec.clientBrand}
+                          className="h-16 w-16 shrink-0 rounded-[8px] object-cover"
+                        />
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="truncate text-[14px] font-bold text-[#1c1c1e]">
+                            {rec.clientBrand}
+                          </p>
+                          <p className="truncate text-[12px] text-[#8a847d]">
+                            {rec.tagLabel}
+                          </p>
+                          <p className="text-[12px] font-semibold text-[#ff4632]">
+                            Buka Studi Kasus
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ),
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#e4ddd6] bg-[#fff1ee] p-3.5">
+          <p className="text-[13px] font-semibold text-[#1c1c1e]">
+            Butuh diskusi harga khusus atau jadwal meeting langsung?
+          </p>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27]"
+          >
+            <span>Lanjut ke WhatsApp Admin</span>
+            <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={2} />
+          </a>
         </div>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void sendMessage(input);
+            void sendQuestion(input);
           }}
-          className="flex items-center gap-2 border-t border-efika-border bg-white p-3.5"
+          className="flex items-center gap-2 rounded-[12px] border border-[#e4ddd6] bg-[#faf8f5] p-2.5"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tulis pertanyaan seputar layanan, harga, atau contoh karya..."
-            aria-label="Ketik pesan ke Efika AI"
-            className="min-h-11 flex-1 rounded-xl border border-efika-border bg-efika-canvas px-4 text-sm text-efika-ink placeholder:text-efika-muted focus:border-efika-coral focus:outline-none"
+            placeholder="Ketik pertanyaan Anda tentang layanan, harga, atau SOP..."
+            className="flex-1 bg-transparent px-2 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:outline-none"
           />
-          <Button type="submit" variant="coral" size="md" loading={loading}>
-            <Send className="h-4 w-4" strokeWidth={1.75} />
-            Kirim
-          </Button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[#1c1c1e] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#2f2f33] disabled:opacity-50 cursor-pointer"
+          >
+            <span>{loading ? "..." : "Kirim"}</span>
+            <Send className="h-[15px] w-[15px]" strokeWidth={2} />
+          </button>
         </form>
-      </Card>
-
-      <div className="lg:col-span-4 space-y-5">
-        <Card className="space-y-3">
-          <h2 className="text-sm font-bold text-efika-ink">Pertanyaan Populer</h2>
-          <div className="flex flex-col gap-2">
-            {QUICK_PROMPTS.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => void sendMessage(q)}
-                className="rounded-xl border border-efika-border bg-efika-canvas px-3.5 py-2.5 text-left text-xs font-medium text-efika-secondary hover:border-efika-coral hover:text-efika-ink transition-colors cursor-pointer"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </Card>
-
-        <Card tone="warm" className="space-y-3.5">
-          <h2 className="text-base font-bold text-efika-ink">
-            Butuh Negosiasi Harga atau Diskusi Khusus?
-          </h2>
-          <p className="text-xs text-efika-secondary leading-relaxed">
-            Lanjutkan percakapan langsung dengan Admin Efika Creative via WhatsApp — konteks
-            konsultasi AI Anda otomatis ikut terlampir.
-          </p>
-          <a
-            href={escalationWaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 text-sm font-semibold text-white hover:bg-[#166534] transition-colors"
-          >
-            <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-            Eskalasi ke WhatsApp Admin
-          </a>
-          <Link
-            href="/konsultasi"
-            className="flex min-h-10 w-full items-center justify-center gap-1 rounded-xl border border-efika-border bg-white text-xs font-semibold text-efika-ink hover:bg-efika-canvas"
-          >
-            Atau Isi Form Brief Mandiri
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Link>
-        </Card>
       </div>
+
+      <aside className="lg:col-span-4 rounded-[16px] border border-[#e4ddd6] bg-white p-5 space-y-3.5">
+        <h2 className="text-[16px] font-bold text-[#1c1c1e]">Pertanyaan Populer (FAQ)</h2>
+        <div className="space-y-2.5">
+          {FAQ_PROMPTS.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => void sendQuestion(q)}
+              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] p-3 text-left text-[13px] leading-[1.45] text-[#57534e] hover:border-[#ff4632] hover:text-[#1c1c1e] transition-colors cursor-pointer"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+        <div className="h-px w-full bg-[#e4ddd6]" />
+        <Link
+          href="/konsultasi"
+          className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
+        >
+          <span>Isi Form Konsultasi Singkat</span>
+          <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+        </Link>
+      </aside>
     </div>
   );
 }

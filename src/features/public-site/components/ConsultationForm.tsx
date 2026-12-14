@@ -1,88 +1,91 @@
 "use client";
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { ArrowRight, MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { FieldGroup, Input, Select, Textarea } from "@/components/ui/Input";
-import { useDemoState } from "@/lib/data/demo-store";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, ArrowUpRight, Upload } from "lucide-react";
+import { updateDemoState } from "@/lib/data/demo-store";
 import {
   buildConsultationWaMessage,
   buildWhatsAppUrl,
+  cn,
   type ConsultationBriefPayload,
 } from "@/lib/utils";
 import { BriefSubmittedModal } from "./BriefSubmittedModal";
+import { ConsultationEstimateCard } from "./ConsultationEstimateCard";
 
-const consultationSchema = z.object({
-  picName: z.string().min(2, "Masukkan nama lengkap Anda (minimal 2 huruf)."),
-  brandName: z.string().min(2, "Masukkan nama brand atau bisnis Anda."),
-  email: z.string().email("Format email belum valid (contoh: nama@brand.id)."),
-  phoneWa: z.string().min(9, "Masukkan nomor WhatsApp aktif yang bisa dihubungi."),
-  serviceCategory: z.string().min(1, "Pilih kategori layanan yang dibutuhkan."),
-  targetDuration: z.string().min(1, "Pilih estimasi durasi pengerjaan."),
-  budgetRange: z.string().min(1, "Pilih kisaran anggaran proyek."),
-  briefSummary: z
-    .string()
-    .min(15, "Ceritakan singkat kebutuhan desain Anda (minimal 15 karakter)."),
-});
+const SERVICE_PILLS = [
+  { label: "Visual Brand Identity", price: "Rp 4.500.000" },
+  { label: "Kemasan Retail", price: "Rp 2.800.000" },
+  { label: "Media Sosial", price: "Rp 1.800.000" },
+  { label: "Animasi 2D", price: "Rp 3.500.000" },
+];
 
-interface ConsultationFormProps {
-  defaultService?: string;
-}
+const DURATION_PILLS = [
+  "2 - 3 Minggu",
+  "1 Bulan",
+  "Fleksibel",
+  "Ajukan Diskusi / Meeting",
+];
 
-export function ConsultationForm({ defaultService }: ConsultationFormProps) {
-  const { state, update } = useDemoState();
-  const [modalOpen, setModalOpen] = useState(false);
-  const [submittedCode, setSubmittedCode] = useState("LD-044");
-  const [submittedPayload, setSubmittedPayload] =
-    useState<ConsultationBriefPayload | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors, isSubmitting },
-  } = useForm<ConsultationBriefPayload>({
-    resolver: zodResolver(consultationSchema),
-    defaultValues: {
-      picName: "",
-      brandName: "",
-      email: "",
-      phoneWa: "",
-      serviceCategory: defaultService || "Visual Brand Identity",
-      targetDuration: "2 - 3 Minggu",
-      budgetRange: "Rp 4.500.000 - Rp 6.000.000",
-      briefSummary: "",
-    },
-  });
-
-  const liveValues = watch();
-  const directWaUrl = buildWhatsAppUrl(
-    liveValues.brandName
-      ? buildConsultationWaMessage(liveValues)
-      : "Halo Admin Efika Creative, saya ingin berdiskusi langsung mengenai kebutuhan desain brand saya.",
+export function ConsultationForm({ initialService }: { initialService?: string }) {
+  const [picName, setPicName] = useState("");
+  const [brandName, setBrandName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phoneWa, setPhoneWa] = useState("");
+  const [serviceCategory, setServiceCategory] = useState(
+    SERVICE_PILLS.find((s) => initialService?.includes(s.label))?.label ??
+      SERVICE_PILLS[0].label,
   );
+  const [targetDuration, setTargetDuration] = useState(DURATION_PILLS[0]);
+  const [budgetRange, setBudgetRange] = useState("Rp 4.500.000 - Rp 6.000.000");
+  const [briefSummary, setBriefSummary] = useState("");
+  const [attachmentName, setAttachmentName] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState<{
+    leadCode: string;
+    payload: ConsultationBriefPayload;
+  } | null>(null);
 
-  function onSubmit(values: ConsultationBriefPayload) {
-    const nextNum = 44 + state.leads.length;
-    const code = `LD-0${nextNum}`;
-    update((prev) => ({
+  const selectedPrice =
+    SERVICE_PILLS.find((s) => s.label === serviceCategory)?.price ?? "Rp 4.500.000";
+
+  const currentPayload: ConsultationBriefPayload = {
+    picName: picName || "Calon Klien",
+    brandName: brandName || "Brand Anda",
+    email: email || "-",
+    phoneWa: phoneWa || "-",
+    serviceCategory,
+    targetDuration,
+    budgetRange,
+    briefSummary: briefSummary || "Ingin berdiskusi kebutuhan desain visual.",
+  };
+
+  const waUrl = buildWhatsAppUrl(buildConsultationWaMessage(currentPayload));
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!picName.trim() || !brandName.trim() || !email.trim() || !phoneWa.trim()) {
+      setError("Mohon lengkapi nama PIC, nama brand, email, dan nomor WhatsApp aktif.");
+      return;
+    }
+    const leadCode = `LD-2026-${Math.floor(100 + Math.random() * 899)}`;
+    const payload: ConsultationBriefPayload = {
+      picName: picName.trim(),
+      brandName: brandName.trim(),
+      email: email.trim(),
+      phoneWa: phoneWa.trim(),
+      serviceCategory,
+      targetDuration,
+      budgetRange: budgetRange.trim(),
+      briefSummary: briefSummary.trim() || "Pengajuan brief dari form publik.",
+    };
+
+    updateDemoState((prev) => ({
       ...prev,
       leads: [
         {
           id: `lead-${Date.now()}`,
-          code,
-          picName: values.picName,
-          brandName: values.brandName,
-          email: values.email,
-          phoneWa: values.phoneWa,
-          serviceCategory: values.serviceCategory,
-          targetDuration: values.targetDuration,
-          budgetRange: values.budgetRange,
-          briefSummary: values.briefSummary,
+          code: leadCode,
+          ...payload,
           source: "web_form",
           status: "baru",
           createdAt: new Date().toISOString(),
@@ -90,94 +93,195 @@ export function ConsultationForm({ defaultService }: ConsultationFormProps) {
         ...prev.leads,
       ],
     }));
-    setSubmittedCode(code);
-    setSubmittedPayload(values);
-    setModalOpen(true);
+
+    setError("");
+    setSubmitted({ leadCode, payload });
   }
 
   return (
     <>
-      <Card className="p-6 sm:p-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FieldGroup label="Nama Lengkap / PIC" htmlFor="picName" required error={errors.picName?.message}>
-              <Input id="picName" placeholder="Contoh: Andi Pratama" {...register("picName")} />
-            </FieldGroup>
-            <FieldGroup label="Nama Brand / Bisnis" htmlFor="brandName" required error={errors.brandName?.message}>
-              <Input id="brandName" placeholder="Contoh: Kopi Senja Roastery" {...register("brandName")} />
-            </FieldGroup>
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-8 rounded-[16px] border border-[#e4ddd6] bg-white p-6 sm:p-7 space-y-[18px]"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+                Nama Lengkap / PIC
+              </span>
+              <input
+                type="text"
+                value={picName}
+                onChange={(e) => setPicName(e.target.value)}
+                placeholder="Andi Pratama"
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+                required
+              />
+            </label>
+            <label className="space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+                Nama Brand / Bisnis
+              </span>
+              <input
+                type="text"
+                value={brandName}
+                onChange={(e) => setBrandName(e.target.value)}
+                placeholder="Kopi Senja Roastery"
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+                required
+              />
+            </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FieldGroup label="Email Aktif" htmlFor="email" required error={errors.email?.message}>
-              <Input id="email" type="email" placeholder="nama@brand.id" {...register("email")} />
-            </FieldGroup>
-            <FieldGroup label="Nomor WhatsApp" htmlFor="phoneWa" required error={errors.phoneWa?.message}>
-              <Input id="phoneWa" type="tel" placeholder="+62 812-3456-7890" {...register("phoneWa")} />
-            </FieldGroup>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+                Email Aktif (Untuk Tautan Penawaran)
+              </span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="andi@kopisenja.id"
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+                required
+              />
+            </label>
+            <label className="space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+                Nomor WhatsApp
+              </span>
+              <input
+                type="tel"
+                value={phoneWa}
+                onChange={(e) => setPhoneWa(e.target.value)}
+                placeholder="+62 812-3456-7890"
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+                required
+              />
+            </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FieldGroup label="Kategori Layanan" htmlFor="serviceCategory" required error={errors.serviceCategory?.message}>
-              <Select id="serviceCategory" {...register("serviceCategory")}>
-                <option value="Visual Brand Identity">Visual Brand Identity</option>
-                <option value="Graphic Design & Kemasan">Graphic Design &amp; Kemasan</option>
-                <option value="2D Animation & Motion">2D Animation &amp; Motion</option>
-              </Select>
-            </FieldGroup>
-            <FieldGroup label="Target Durasi" htmlFor="targetDuration" required error={errors.targetDuration?.message}>
-              <Select id="targetDuration" {...register("targetDuration")}>
-                <option value="1 - 2 Minggu">1 - 2 Minggu</option>
-                <option value="2 - 3 Minggu">2 - 3 Minggu</option>
-                <option value="3 - 4 Minggu">3 - 4 Minggu</option>
-              </Select>
-            </FieldGroup>
-            <FieldGroup label="Estimasi Anggaran" htmlFor="budgetRange" required error={errors.budgetRange?.message}>
-              <Select id="budgetRange" {...register("budgetRange")}>
-                <option value="Rp 2.500.000 - Rp 4.000.000">Rp 2,5 jt – Rp 4 jt</option>
-                <option value="Rp 4.500.000 - Rp 6.000.000">Rp 4,5 jt – Rp 6 jt</option>
-                <option value="Rp 6.000.000 - Rp 10.000.000+">Rp 6 jt – Rp 10 jt+</option>
-              </Select>
-            </FieldGroup>
+          <div className="space-y-2">
+            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Kategori Layanan yang Dibutuhkan
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {SERVICE_PILLS.map((pill) => (
+                <button
+                  key={pill.label}
+                  type="button"
+                  onClick={() => setServiceCategory(pill.label)}
+                  className={cn(
+                    "rounded-full px-3.5 py-2 text-[12.5px] transition-colors cursor-pointer",
+                    serviceCategory === pill.label
+                      ? "bg-[#1c1c1e] font-semibold text-white"
+                      : "border border-[#e4ddd6] bg-white font-medium text-[#57534e] hover:text-[#1c1c1e]",
+                  )}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <FieldGroup
-            label="Ringkasan Kebutuhan / Brief Singkat"
-            htmlFor="briefSummary"
-            required
-            error={errors.briefSummary?.message}
-            hint="Cukup ceritakan produk Anda, gaya visual yang disukai, dan deliverable utama."
-          >
-            <Textarea
-              id="briefSummary"
-              placeholder="Contoh: Ingin rebranding logo & kemasan pouch 250g/1kg bernuansa hangat editorial agar mudah dikenali di rak retail modern."
-              {...register("briefSummary")}
+          <div className="space-y-2">
+            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Target Durasi Pengerjaan
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {DURATION_PILLS.map((dur) => (
+                <button
+                  key={dur}
+                  type="button"
+                  onClick={() => setTargetDuration(dur)}
+                  className={cn(
+                    "rounded-full px-3.5 py-2 text-[12.5px] transition-colors cursor-pointer",
+                    targetDuration === dur
+                      ? "bg-[#1c1c1e] font-semibold text-white"
+                      : "border border-[#e4ddd6] bg-white font-medium text-[#57534e] hover:text-[#1c1c1e]",
+                  )}
+                >
+                  {dur}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="block space-y-1.5">
+            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Target Anggaran (Estimasi)
+            </span>
+            <input
+              type="text"
+              value={budgetRange}
+              onChange={(e) => setBudgetRange(e.target.value)}
+              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
             />
-          </FieldGroup>
+          </label>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-efika-border pt-5">
+          <label className="block space-y-1.5">
+            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Ringkasan Brief &amp; Referensi Gaya Visual
+            </span>
+            <textarea
+              rows={3}
+              value={briefSummary}
+              onChange={(e) => setBriefSummary(e.target.value)}
+              placeholder="Ingin rebranding logo, kemasan pouch 250g & 1kg, nuansa hangat editorial yang mudah dikenali di rak retail modern."
+              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+            />
+          </label>
+
+          <label className="flex items-center gap-3 rounded-[12px] border border-[#e4ddd6] bg-[#f4ece6] p-4 cursor-pointer">
+            <Upload className="h-[18px] w-[18px] shrink-0 text-[#ff4632]" strokeWidth={1.85} />
+            <span className="text-[13px] font-medium text-[#57534e]">
+              {attachmentName
+                ? `Lampiran terpilih: ${attachmentName}`
+                : "Lampiran Referensi (Opsional · PDF / PNG / Link Moodboard)"}
+            </span>
+            <input
+              type="file"
+              className="sr-only"
+              onChange={(e) => setAttachmentName(e.target.files?.[0]?.name ?? "")}
+            />
+          </label>
+
+          {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27] cursor-pointer"
+            >
+              <span>Kirim Pengajuan Brief</span>
+              <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+            </button>
             <a
-              href={directWaUrl}
+              href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-efika-border bg-white px-4 text-sm font-semibold text-efika-ink hover:bg-efika-linen-soft"
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
             >
-              <MessageCircle className="h-4 w-4 text-[#15803D]" strokeWidth={1.75} />
-              Lebih Suka Diskusi Langsung via WA
+              <span>Lebih Suka Diskusi via WA</span>
+              <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={2} />
             </a>
-            <Button type="submit" variant="coral" size="md" loading={isSubmitting}>
-              Kirim Pengajuan Brief
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </Button>
           </div>
         </form>
-      </Card>
+
+        <ConsultationEstimateCard
+          serviceCategory={serviceCategory}
+          targetDuration={targetDuration}
+          selectedPrice={selectedPrice}
+        />
+      </div>
 
       <BriefSubmittedModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        leadCode={submittedCode}
-        payload={submittedPayload}
+        open={Boolean(submitted)}
+        onClose={() => setSubmitted(null)}
+        leadCode={submitted?.leadCode ?? ""}
+        payload={submitted?.payload ?? null}
       />
     </>
   );

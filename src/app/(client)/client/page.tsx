@@ -3,20 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  CalendarClock,
-  CheckCircle2,
+  ArrowUpRight,
+  Calendar,
+  Download,
   FolderKanban,
-  MessageSquarePlus,
   Sparkles,
 } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useDemoState } from "@/lib/data/demo-store";
 import { canDownloadMasterFile } from "@/lib/domain/business-rules";
-import { getStatusBadgeProps } from "@/lib/domain/status-badges";
-import { formatDateTimeWib } from "@/lib/utils";
+import { buildWhatsAppUrl, formatDateId } from "@/lib/utils";
 import { DEMO_CLIENT_ID } from "@/features/client-portal/constants";
 import { ClientSpotlightCard } from "@/features/client-portal/components/ClientSpotlightCard";
 import { RequestRevisionModal } from "@/features/client-portal/components/RequestRevisionModal";
@@ -36,40 +33,52 @@ export default function ClientOverviewPage() {
     : state.projects.filter((p) => p.clientId === DEMO_CLIENT_ID);
   const activeProjects = clientProjects.filter((p) => p.status !== "selesai");
   const spotlight = activeProjects[0] ?? clientProjects[0] ?? null;
-  const openRevisions = state.revisions.filter(
-    (r) => clientProjects.some((p) => p.id === r.projectId) && r.status !== "selesai",
+  const doneProjects = clientProjects.filter((p) => canDownloadMasterFile(p).allowed);
+  const reviewCount = clientProjects.filter(
+    (p) => p.status === "revisi" || p.status === "menunggu_review",
+  ).length;
+
+  const waUrl = buildWhatsAppUrl(
+    "Halo Admin Efika Creative, saya Andi Pratama ingin menanyakan update proyek saya di Portal Klien.",
   );
-  const unlockedProjects = clientProjects.filter((p) => canDownloadMasterFile(p).allowed);
-  const unpaidCount = clientProjects.filter((p) => p.paymentStatus !== "paid_full").length;
-  const nextMeeting = state.meetings.find((m) => m.clientName === "Andi Pratama");
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-            C-01 · Workspace Klien Efika Creative
-          </p>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-efika-ink">
-            Halo, Andi Pratama
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.015em] text-[#1c1c1e]">
+            Selamat datang kembali, Andi Pratama
           </h1>
-          <p className="mt-1 text-sm text-efika-secondary">
-            Pantau progres desain, tinjau preview Figma/Drive, dan kelola serah terima file final Anda.
+          <p className="text-[14px] text-[#57534e]">
+            Pantau progres pengerjaan proyek Anda secara real-time tanpa perlu konfirmasi berulang.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="ghost" size="sm" onClick={() => setSimulateEmpty((v) => !v)}>
-            {simulateEmpty ? "Kembali ke Data Aktif" : "Simulasi C-09 Kosong"}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setBookingOpen(true)}>
-            <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
-            Booking Meeting
-          </Button>
-          <Button variant="coral" size="sm" onClick={() => setRevisionOpen(true)}>
-            <MessageSquarePlus className="h-4 w-4" strokeWidth={1.75} />
-            Ajukan Revisi
-          </Button>
+          <button
+            type="button"
+            onClick={() => setSimulateEmpty((v) => !v)}
+            className="rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3 py-2 text-[12px] font-semibold text-[#8a847d] hover:text-[#1c1c1e] cursor-pointer"
+          >
+            {simulateEmpty ? "Kembali ke Data Aktif" : "State Klien Baru (C-09)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setBookingOpen(true)}
+            className="inline-flex items-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6] cursor-pointer"
+          >
+            <span>Ajukan Meeting</span>
+            <Calendar className="h-[15px] w-[15px]" strokeWidth={1.85} />
+          </button>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff4632] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#e53a27]"
+          >
+            <span>Hubungi Admin WA</span>
+            <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={2} />
+          </a>
         </div>
       </div>
 
@@ -94,87 +103,85 @@ export default function ClientOverviewPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card className="p-4">
-              <p className="text-xs text-efika-muted">Proyek Aktif</p>
-              <p className="mt-1.5 text-2xl font-bold text-efika-ink tabular-nums">
-                {activeProjects.length}
-              </p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-efika-muted">Revisi Berjalan</p>
-              <p className="mt-1.5 text-2xl font-bold text-efika-coral tabular-nums">
-                {openRevisions.length}
-              </p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-efika-muted">Menunggu Pelunasan</p>
-              <p className="mt-1.5 text-2xl font-bold text-efika-ink tabular-nums">
-                {unpaidCount}
-              </p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-efika-muted">Master File Terbuka</p>
-              <p className="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">
-                {unlockedProjects.length}
-              </p>
-            </Card>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
+              <p className="text-[12.5px] font-medium text-[#8a847d]">Total Proyek</p>
+              <p className="text-[28px] font-bold text-[#1c1c1e] tabular-nums">{clientProjects.length}</p>
+              <p className="text-[12px] text-[#57534e]">Seluruh inisiatif desain Anda</p>
+            </div>
+            <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
+              <p className="text-[12.5px] font-medium text-[#8a847d]">Sedang Dikerjakan</p>
+              <p className="text-[28px] font-bold text-[#ff4632] tabular-nums">{activeProjects.length}</p>
+              <p className="text-[12px] text-[#57534e]">Aktif di studio Efika Creative</p>
+            </div>
+            <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
+              <p className="text-[12.5px] font-medium text-[#8a847d]">Menunggu Persetujuan</p>
+              <p className="text-[28px] font-bold text-[#b45309] tabular-nums">{reviewCount}</p>
+              <p className="text-[12px] text-[#57534e]">Draft v2 Kopi Senja siap ditinjau</p>
+            </div>
+            <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
+              <p className="text-[12.5px] font-medium text-[#8a847d]">Proyek Selesai</p>
+              <p className="text-[28px] font-bold text-[#15803d] tabular-nums">{doneProjects.length}</p>
+              <p className="text-[12px] text-[#57534e]">Lunas 100% · Master .ZIP siap unduh</p>
+            </div>
           </div>
 
-          {spotlight && (
-            <ClientSpotlightCard project={spotlight} onInspectLock={setLockedProject} />
-          )}
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-efika-ink">Jadwal Meeting Terdekat</h3>
-                <Link href="/client/jadwal" className="text-xs font-semibold text-efika-coral hover:underline">
-                  Lihat semua
-                </Link>
-              </div>
-              {nextMeeting ? (
-                <div className="rounded-xl border border-efika-border bg-efika-canvas p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-sm text-efika-ink">{nextMeeting.title}</p>
-                    <StatusBadge {...getStatusBadgeProps(nextMeeting.status)} />
-                  </div>
-                  <p className="text-xs text-efika-secondary">
-                    {nextMeeting.projectCode} · {formatDateTimeWib(nextMeeting.scheduledAt)}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm text-efika-muted">Belum ada jadwal meeting mendatang.</p>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-8">
+              {spotlight && (
+                <ClientSpotlightCard project={spotlight} onInspectLock={setLockedProject} />
               )}
-            </Card>
+            </div>
 
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-efika-ink">Siap Diunduh (Lunas 100%)</h3>
-                <Link href="/client/pembayaran" className="text-xs font-semibold text-efika-coral hover:underline">
-                  Buka Serah Terima
-                </Link>
-              </div>
-              {unlockedProjects.map((done) => (
-                <div
-                  key={done.id}
-                  className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-efika-ink truncate">
-                      {done.code} · {done.brandName}
-                    </p>
-                    <p className="text-xs text-emerald-800 flex items-center gap-1 mt-0.5">
-                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      Master .ZIP, Figma &amp; Drive Final Terbuka
-                    </p>
-                  </div>
-                  <Link href="/client/pembayaran">
-                    <Button variant="dark" size="sm">Unduh</Button>
-                  </Link>
+            <div className="lg:col-span-4 space-y-[18px]">
+              <div className="rounded-[16px] border border-[#e4ddd6] bg-white p-5 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[16px] font-bold text-[#1c1c1e]">
+                    Mendekati Deadline ({activeProjects.length})
+                  </h3>
+                  <span className="rounded-[6px] bg-[#fef2f2] px-2.5 py-1 text-[11.5px] font-semibold text-[#dc2626]">
+                    Perlu Tinjauan
+                  </span>
                 </div>
-              ))}
-            </Card>
+                <div className="space-y-2.5">
+                  {activeProjects.map((prj) => (
+                    <Link
+                      key={prj.id}
+                      href={`/client/proyek/${prj.id}`}
+                      className="block rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] p-3 hover:border-[#ff4632] transition-colors"
+                    >
+                      <p className="text-[13.5px] font-bold text-[#1c1c1e]">
+                        {prj.brandName} ({prj.code})
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-[#57534e]">
+                        Deadline: {formatDateId(prj.deadlineAt)} · Progres {prj.progressPct}%
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {doneProjects[0] && (
+                <div className="rounded-[16px] border border-[#e4ddd6] bg-white p-5 space-y-3">
+                  <span className="inline-flex rounded-[6px] bg-[#ecfdf3] px-2.5 py-1 text-[11.5px] font-semibold text-[#15803d]">
+                    Arsip Proyek Selesai · Lunas 100%
+                  </span>
+                  <h3 className="text-[15px] font-bold text-[#1c1c1e]">
+                    {doneProjects[0].title}
+                  </h3>
+                  <p className="text-[12.5px] leading-[1.45] text-[#57534e]">
+                    Selesai 100% &amp; Pelunasan terverifikasi. Seluruh aset cetak dan vektor siap diunduh.
+                  </p>
+                  <a
+                    href={`/api/projects/${doneProjects[0].id}/download-master`}
+                    className="inline-flex items-center gap-2 rounded-[10px] bg-[#15803d] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#166534]"
+                  >
+                    <span>Unduh Aset Final (.ZIP)</span>
+                    <Download className="h-[15px] w-[15px]" strokeWidth={2} />
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}

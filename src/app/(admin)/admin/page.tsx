@@ -3,168 +3,184 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card, KpiCard } from "@/components/ui/Card";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { CreateDealModal } from "@/features/admin-ops/components/CreateDealModal";
 import { useDemoState } from "@/lib/data/demo-store";
 import { formatRupiah } from "@/lib/utils";
+import { CreateDealModal } from "@/features/admin-ops/components/CreateDealModal";
+import { VerifyPaymentModal } from "@/features/admin-ops/components/VerifyPaymentModal";
+import type { PaymentRecord } from "@/lib/domain/types";
 
-export default function AdminOverviewPage() {
+export default function AdminDashboardPage() {
   const { state } = useDemoState();
   const [dealModalOpen, setDealModalOpen] = useState(false);
+  const [verifyPayment, setVerifyPayment] = useState<PaymentRecord | null>(null);
 
-  const verifiedRevenue = state.payments
-    .filter((p) => p.status === "verified")
-    .reduce((acc, p) => acc + p.amount, 0);
+  const activeClients = state.profiles.filter((p) => p.role === "client" && p.isActive).length;
+  const newLeads = state.leads.filter((l) => l.status === "baru" || l.status === "follow_up");
+  const activeProjects = state.projects.filter((p) => p.status !== "selesai");
   const pendingPayments = state.payments.filter((p) => p.status === "pending");
-  const activeProjects = state.projects.filter((p) => p.status !== "selesai").length;
+  const totalValue = state.projects.reduce((sum, p) => sum + p.totalValue, 0);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-            A-01 · Executive Operations Dashboard
-          </p>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-efika-ink">
-            Ringkasan Operasional Efika Creative
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.015em] text-[#1c1c1e]">
+            Ringkasan Operasional Studio
           </h1>
+          <p className="text-[13.5px] text-[#57534e]">
+            Fokus inti Admin: Lead masuk, Database Klien, Proyek berjalan &amp; Verifikasi
+            Pembayaran (tanpa clutter revisi desainer).
+          </p>
         </div>
-        <Button variant="blue" onClick={() => setDealModalOpen(true)}>
-          <Plus className="h-4 w-4" strokeWidth={2} />
-          Input Deal &amp; Tautan Khusus
-        </Button>
+
+        <button
+          type="button"
+          onClick={() => setDealModalOpen(true)}
+          className="inline-flex items-center gap-2 rounded-[10px] bg-[#0056f3] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0044c2] cursor-pointer"
+        >
+          <span>+ Input Proyek / Akun Klien</span>
+          <Plus className="h-[15px] w-[15px]" strokeWidth={2} />
+        </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          label="Revenue Terverifikasi"
-          value={formatRupiah(verifiedRevenue)}
-          hint="DP & Pelunasan Sah"
-          accent="blue"
-        />
-        <KpiCard
-          label="Proyek Aktif Studio"
-          value={activeProjects}
-          hint="Tersinkron ke Tim Desain"
-          accent="default"
-        />
-        <KpiCard
-          label="Menunggu Verifikasi Bayar"
-          value={pendingPayments.length}
-          hint="DP 01B & Pelunasan Klien"
-          accent="coral"
-        />
-        <KpiCard
-          label="Lead Masuk Aktif"
-          value={state.leads.filter((l) => l.status !== "batal").length}
-          hint="Web Form · WA · AI"
-          accent="success"
-        />
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
+          <p className="text-[12px] font-medium text-[#8a847d]">Klien Aktif</p>
+          <p className="text-[24px] font-bold text-[#1c1c1e] tabular-nums">{activeClients}</p>
+          <p className="text-[11.5px] text-[#57534e]">Akun Terima Jadi aktif</p>
+        </div>
+        <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
+          <p className="text-[12px] font-medium text-[#8a847d]">Lead Baru</p>
+          <p className="text-[24px] font-bold text-[#0056f3] tabular-nums">{newLeads.length}</p>
+          <p className="text-[11.5px] text-[#57534e]">Dari WA &amp; Form Web</p>
+        </div>
+        <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
+          <p className="text-[12px] font-medium text-[#8a847d]">Proyek Berjalan</p>
+          <p className="text-[24px] font-bold text-[#ff4632] tabular-nums">{activeProjects.length}</p>
+          <p className="text-[11.5px] text-[#57534e]">2 mendekati deadline H-2</p>
+        </div>
+        <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
+          <p className="text-[12px] font-medium text-[#8a847d]">Verifikasi Transfer</p>
+          <p className="text-[24px] font-bold text-[#b45309] tabular-nums">{pendingPayments.length}</p>
+          <p className="text-[11.5px] text-[#57534e]">Perlu konfirmasi DP / Lunas</p>
+        </div>
+        <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1 col-span-2 sm:col-span-1">
+          <p className="text-[12px] font-medium text-[#8a847d]">Potensi Penawaran</p>
+          <p className="text-[22px] font-bold text-[#15803d] tabular-nums">
+            {formatRupiah(totalValue)}
+          </p>
+          <p className="text-[11.5px] text-[#57534e]">Desember 2026 terverifikasi</p>
+        </div>
       </div>
 
-      <Card className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-efika-ink">
-              Pipeline Konversi Studio (End-to-End)
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-7 rounded-[16px] border border-[#e4ddd6] bg-white p-[22px] space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[16px] font-bold text-[#1c1c1e]">
+              Antrean Prioritas Admin Hari Ini
             </h2>
-            <p className="text-xs text-efika-secondary">
-              Lead Masuk → Quotation 01B → DP 50% Sah (Auto-Akun) → Selesai &amp; Lunas 100%
-            </p>
+            <span className="rounded-[6px] bg-[#eef4ff] px-2.5 py-1 text-[11.5px] font-semibold text-[#0056f3]">
+              {pendingPayments.length + newLeads.length} Perlu Tindakan
+            </span>
           </div>
-          <StatusBadge label="Sinkron Real-Time" tone="blue" />
-        </div>
-        <div className="grid grid-cols-4 gap-2 h-3 rounded-full overflow-hidden bg-efika-canvas">
-          <div className="bg-efika-muted/50 rounded-l-full" />
-          <div className="bg-efika-blue" />
-          <div className="bg-efika-orange" />
-          <div className="bg-status-success rounded-r-full" />
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div>
-            <p className="text-efika-muted">Lead</p>
-            <p className="font-bold tabular-nums">{state.leads.length} calon klien</p>
-          </div>
-          <div>
-            <p className="text-efika-muted">Tautan Khusus 01B</p>
-            <p className="font-bold tabular-nums">{state.quotations.length} quotation</p>
-          </div>
-          <div>
-            <p className="text-efika-muted">Produksi Aktif</p>
-            <p className="font-bold tabular-nums">{activeProjects} proyek</p>
-          </div>
-          <div>
-            <p className="text-efika-muted">Lunas 100%</p>
-            <p className="font-bold tabular-nums text-status-success">
-              {state.projects.filter((p) => p.paymentStatus === "paid_full").length} proyek
-            </p>
-          </div>
-        </div>
-      </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-efika-ink">Antrean Verifikasi Pembayaran</h2>
-            <Link href="/admin/pembayaran" className="text-xs font-semibold text-efika-blue hover:underline inline-flex items-center gap-1">
-              Buka A-05 <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
           <div className="space-y-3">
-            {pendingPayments.map((pay) => (
+            {pendingPayments.slice(0, 2).map((pay) => (
               <div
                 key={pay.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-efika-border bg-efika-canvas p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#e4ddd6] bg-[#faf8f5] p-3.5"
               >
-                <div>
-                  <p className="text-sm font-bold text-efika-ink">
-                    {pay.code} · {pay.brandName}
+                <div className="space-y-1">
+                  <span className="inline-flex rounded-[6px] bg-[#fef7ec] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#b45309]">
+                    {pay.termType === "dp" ? "Verifikasi DP 50%" : "Pelunasan 50%"}
+                  </span>
+                  <p className="text-[14px] font-bold text-[#1c1c1e]">
+                    {pay.brandName} — {formatRupiah(pay.amount)}
                   </p>
-                  <p className="text-xs text-efika-secondary">
-                    {pay.termType === "dp" ? "DP 50% (Tautan Khusus 01B)" : "Pelunasan 50% (Portal Klien)"} ·{" "}
-                    <strong className="tabular-nums">{formatRupiah(pay.amount)}</strong>
+                  <p className="text-[12px] text-[#57534e]">
+                    {pay.termType === "dp"
+                      ? "Masuk dari Tautan Khusus 01B · Verifikasi sah → Auto-Create Akun Klien"
+                      : "Proyek 100% selesai · Verifikasi membuka akses Master .ZIP"}
                   </p>
                 </div>
-                <StatusBadge label="Menunggu Verifikasi" tone="warning" />
+                <button
+                  type="button"
+                  onClick={() => setVerifyPayment(pay)}
+                  className="rounded-[10px] border border-[#e4ddd6] bg-white px-4 py-2 text-[13px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6] cursor-pointer"
+                >
+                  Verifikasi
+                </button>
               </div>
             ))}
-          </div>
-        </Card>
 
-        <Card className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-efika-ink">Lead Terbaru Membutuhkan Tindak Lanjut</h2>
-            <Link href="/admin/leads" className="text-xs font-semibold text-efika-blue hover:underline inline-flex items-center gap-1">
-              Buka A-02 <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {state.leads.slice(0, 3).map((lead) => (
+            {newLeads.slice(0, 2).map((lead) => (
               <div
                 key={lead.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-efika-border bg-efika-canvas p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#e4ddd6] bg-[#faf8f5] p-3.5"
               >
-                <div>
-                  <p className="text-sm font-bold text-efika-ink">
-                    {lead.code} · {lead.brandName}
+                <div className="space-y-1">
+                  <span className="inline-flex rounded-[6px] bg-[#eef4ff] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#0056f3]">
+                    Lead Masuk ({lead.source === "whatsapp" ? "WA" : "Form Web"})
+                  </span>
+                  <p className="text-[14px] font-bold text-[#1c1c1e]">
+                    {lead.brandName} — {lead.serviceCategory}
                   </p>
-                  <p className="text-xs text-efika-secondary">
-                    {lead.picName} · {lead.serviceCategory}
+                  <p className="text-[12px] text-[#57534e]">
+                    PIC: {lead.picName} · Estimasi {lead.budgetRange}
                   </p>
                 </div>
-                <StatusBadge
-                  label={lead.status === "deal" ? "Deal" : lead.status === "follow_up" ? "Follow-up" : "Baru"}
-                  tone={lead.status === "deal" ? "success" : lead.status === "follow_up" ? "blue" : "coral"}
-                />
+                <button
+                  type="button"
+                  onClick={() => setDealModalOpen(true)}
+                  className="rounded-[10px] border border-[#e4ddd6] bg-white px-4 py-2 text-[13px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6] cursor-pointer"
+                >
+                  Generate Link 01B
+                </button>
               </div>
             ))}
           </div>
-        </Card>
+        </div>
+
+        <div className="lg:col-span-5 rounded-[16px] border border-[#e4ddd6] bg-white p-[22px] space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-bold text-[#1c1c1e]">Ringkasan Cepat Modul</h2>
+            <Link
+              href="/admin/pembayaran"
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0056f3] hover:underline"
+            >
+              Buka Pembayaran
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="space-y-2.5">
+            {state.projects.slice(0, 4).map((prj) => (
+              <Link
+                key={prj.id}
+                href="/admin/proyek"
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] p-3 hover:border-[#0056f3] transition-colors"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[13.5px] font-bold text-[#1c1c1e]">
+                    {prj.code} · {prj.brandName}
+                  </p>
+                  <p className="truncate text-[12px] text-[#57534e]">
+                    PIC: {prj.picDesignerName ?? "Belum di-plot CD"} · {prj.progressPct}%
+                  </p>
+                </div>
+                <span className="shrink-0 text-[12.5px] font-bold text-[#1c1c1e] tabular-nums">
+                  {formatRupiah(prj.totalValue)}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       <CreateDealModal open={dealModalOpen} onClose={() => setDealModalOpen(false)} />
+      <VerifyPaymentModal
+        payment={verifyPayment}
+        onClose={() => setVerifyPayment(null)}
+      />
     </div>
   );
 }

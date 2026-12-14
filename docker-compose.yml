@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: efika-creative-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: efika
+      POSTGRES_PASSWORD: efika_dev_password
+      POSTGRES_DB: efika_creative
+    volumes:
+      - efika_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U efika -d efika_creative"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  efika_pgdata:

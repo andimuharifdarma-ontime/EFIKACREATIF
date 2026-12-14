@@ -48,12 +48,15 @@ export interface ServiceItem {
   id: string;
   slug: string;
   code: string;
+  category: "Branding" | "Kemasan" | "Graphic Design" | "2D Animation" | "Digital Design";
   name: string;
   tagline: string;
   description: string;
   deliverables: string[];
   basePrice: number;
   estimatedDays: number;
+  durationLabel: string;
+  imageUrl: string;
   accentHex: string;
 }
 
@@ -65,11 +68,15 @@ export interface PortfolioItem {
   clientBrand: string;
   industry: "F&B" | "Fashion & Beauty" | "Pendidikan & Kesehatan" | "Teknologi";
   serviceCategory: string;
+  tagLabel: string;
+  paletteLabel: string;
   year: number;
   summary: string;
   challenge: string;
   solution: string;
   deliverables: string[];
+  imageUrl: string;
+  secondaryImageUrl?: string;
   accentHex: string;
   isPublished: boolean;
 }
@@ -84,6 +91,7 @@ export interface ArticleItem {
   readMinutes: number;
   publishedAt: string;
   authorName: string;
+  imageUrl: string;
 }
 
 export interface LeadRecord {

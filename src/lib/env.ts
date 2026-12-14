@@ -1,17 +1,32 @@
 export const appEnv = {
-  appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  adminWaPhone: process.env.NEXT_PUBLIC_ADMIN_WA_PHONE ?? "6281382670872",
-  adminWaDisplay: process.env.NEXT_PUBLIC_ADMIN_WA_DISPLAY ?? "+62 813-8267-0872",
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
-  geminiApiKey: process.env.GEMINI_API_KEY ?? "",
-  geminiModel: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
-  demoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",
-};
+  appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  adminWaPhone: process.env.NEXT_PUBLIC_ADMIN_WA_PHONE || "6281382670872",
+  adminWaDisplay: process.env.NEXT_PUBLIC_ADMIN_WA_DISPLAY || "+62 813-8267-0872",
+  databaseUrl: process.env.DATABASE_URL || "",
+  authSessionSecret:
+    process.env.AUTH_SESSION_SECRET ||
+    "efika-dev-only-session-secret-change-in-production-32bytes",
+  s3Endpoint: process.env.S3_ENDPOINT || "",
+  s3Region: process.env.S3_REGION || "auto",
+  s3Bucket: process.env.S3_BUCKET || "efika-creative-private",
+  s3AccessKeyId: process.env.S3_ACCESS_KEY_ID || "",
+  s3SecretAccessKey: process.env.S3_SECRET_ACCESS_KEY || "",
+  geminiApiKey: process.env.GEMINI_API_KEY || "",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  isDemoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",
+} as const;
 
-export function isSupabaseConfigured(): boolean {
-  return Boolean(appEnv.supabaseUrl && appEnv.supabaseAnonKey);
+export function isDatabaseConfigured(): boolean {
+  return Boolean(appEnv.databaseUrl && appEnv.databaseUrl.startsWith("postgres"));
+}
+
+export function isS3StorageConfigured(): boolean {
+  return Boolean(
+    appEnv.s3Endpoint &&
+      appEnv.s3Bucket &&
+      appEnv.s3AccessKeyId &&
+      appEnv.s3SecretAccessKey,
+  );
 }
 
 export function isGeminiConfigured(): boolean {

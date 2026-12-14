@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { SEED_PROJECTS } from "@/lib/data/seed-projects-ops";
 import { canDownloadMasterFile } from "@/lib/domain/business-rules";
-import { isSupabaseConfigured } from "@/lib/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPrisma } from "@/lib/db/prisma";
+import { getCurrentSession } from "@/lib/auth/rbac";
+import { createPrivateDownloadUrl } from "@/lib/storage/files";
 
 export async function GET(
   _request: Request,
@@ -14,20 +15,51 @@ export async function GET(
     return NextResponse.json({ error: "ID proyek tidak valid." }, { status: 400 });
   }
 
-  // Defense-in-depth: in Production mode (Supabase configured), enforce session auth
-  if (isSupabaseConfigured()) {
-    const supabase = await createSupabaseServerClient();
-    const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
-    if (!data.user) {
+  const prisma = getPrisma();
+  if (prisma) {
+    const session = await getCurrentSession();
+    if (!session) {
       return NextResponse.json(
         { error: "UNAUTHORIZED", message: "Silakan login untuk mengunduh master file." },
         { status: 401 },
       );
     }
+
+    const dbProject = await prisma.project.findFirst({
+      where: { OR: [{ id: safeId }, { code: safeId }] },
+    });
+    if (!dbProject) {
+      return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
+    }
+    if (session.role === "client" && dbProject.clientId !== session.userId) {
+      return NextResponse.json(
+        { error: "FORBIDDEN", message: "Anda tidak memiliki akses ke proyek ini." },
+        { status: 403 },
+      );
+    }
+
+    const gate = canDownloadMasterFile(dbProject);
+    if (!gate.allowed) {
+      return NextResponse.json(
+        {
+          error: "MASTER_FILE_LOCKED",
+          message: gate.reason,
+          progressPct: dbProject.progressPct,
+          paymentStatus: dbProject.paymentStatus,
+        },
+        { status: 403 },
+      );
+    }
+
+    if (dbProject.masterZipKey) {
+      const signedUrl = await createPrivateDownloadUrl(dbProject.masterZipKey, 300);
+      if (signedUrl) {
+        return NextResponse.redirect(signedUrl);
+      }
+    }
   }
 
   const project = SEED_PROJECTS.find((p) => p.id === safeId || p.code === safeId);
-
   if (!project) {
     return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
   }

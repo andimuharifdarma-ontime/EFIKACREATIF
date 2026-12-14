@@ -6,7 +6,7 @@ import { Sparkles } from "lucide-react";
 
 export function FloatingAiPill() {
   const pathname = usePathname();
-  if (pathname === "/ai") return null;
+  if (pathname === "/" || pathname === "/ai") return null;
 
   return (
     <Link

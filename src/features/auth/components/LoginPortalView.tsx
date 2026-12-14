@@ -2,182 +2,168 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
-import { FieldGroup, Input } from "@/components/ui/Input";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { AuthTopHeader } from "./AuthTopHeader";
 
-interface LoginPortalViewProps {
-  initialEmail?: string;
-  firstLogin?: boolean;
-}
+const DEMO_ACCOUNTS = [
+  { label: "Klien (Andi)", email: "andi@kopisenja.id", route: "/client" },
+  { label: "Klien Baru (D-05)", email: "siti@dapoerrasa.id", route: "/ganti-password" },
+  { label: "Admin (Bagus)", email: "admin@efikacreative.id", route: "/admin" },
+  { label: "Studio (Raka/Ihsan)", email: "raka@efikacreative.id", route: "/studio" },
+];
 
 export function LoginPortalView({
-  initialEmail = "",
-  firstLogin = false,
-}: LoginPortalViewProps) {
+  initialEmail,
+  firstLogin,
+}: {
+  initialEmail?: string;
+  firstLogin?: boolean;
+}) {
   const router = useRouter();
-  const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState(firstLogin ? "EFK-8492-TMP" : "");
+  const [email, setEmail] = useState(initialEmail || "andi@kopisenja.id");
+  const [password, setPassword] = useState(firstLogin ? "EFK-8492-TMP" : "EFK-8492-TMP");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    const normalized = email.trim().toLowerCase();
-    if (!normalized || !password.trim()) {
-      setError("Masukkan email dan kata sandi Anda.");
-      return;
-    }
-
-    if (password.trim().endsWith("-TMP") || firstLogin) {
-      router.push(`/ganti-password?email=${encodeURIComponent(normalized)}`);
-      return;
-    }
-
-    if (normalized.includes("admin")) {
-      router.push("/admin");
-    } else if (
-      normalized.includes("ihsan") ||
-      normalized.includes("raka") ||
-      normalized.includes("dina") ||
-      normalized.includes("studio")
-    ) {
-      router.push("/studio");
-    } else {
-      router.push("/client");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Email atau password tidak sesuai.");
+        setLoading(false);
+        return;
+      }
+      if (firstLogin || data.user?.mustChangePassword) {
+        router.push(`/ganti-password?email=${encodeURIComponent(email)}`);
+        return;
+      }
+      router.push(data.redirectTo || "/client");
+    } catch {
+      setError("Gagal menghubungi server login.");
+      setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-efika-canvas grid lg:grid-cols-12">
-      <div className="lg:col-span-5 bg-efika-raisin text-white p-8 sm:p-12 flex flex-col justify-between gap-10">
-        <div className="space-y-6">
-          <Link href="/">
-            <EfikaLogo variant="dark" size="md" />
-          </Link>
-          <StatusBadge label="Login Terpadu RBAC · 3 Peran" tone="coral" />
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
-            Satu pintu masuk untuk Klien, Admin, dan Tim Desain.
-          </h1>
-          <p className="text-sm text-white/75 leading-relaxed">
-            Akun Portal Klien dibuat otomatis setelah DP 50% diverifikasi Admin. Saat login
-            pertama menggunakan Password Sementara, Anda langsung diarahkan membuat password
-            pribadi baru.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+      <AuthTopHeader />
 
-        <div className="rounded-2xl border border-white/12 bg-white/5 p-5 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-efika-orange">
-            Akses Cepat Demo Presentasi (3 Peran)
-          </p>
-          <div className="grid gap-2">
-            <Link
-              href="/client"
-              className="flex items-center justify-between rounded-xl bg-efika-coral px-4 py-2.5 text-xs font-semibold text-white hover:bg-efika-coral-hover"
-            >
-              <span>Masuk sebagai Klien (Andi · Kopi Senja)</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-            </Link>
-            <Link
-              href="/admin"
-              className="flex items-center justify-between rounded-xl bg-efika-blue px-4 py-2.5 text-xs font-semibold text-white hover:bg-efika-blue-hover"
-            >
-              <span>Masuk sebagai Admin (Bagus · Operasional)</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-            </Link>
-            <Link
-              href="/studio"
-              className="flex items-center justify-between rounded-xl bg-efika-orange px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#ea741c]"
-            >
-              <span>Masuk sebagai Tim Desain (Bang Ihsan · CD)</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-10">
-        <Card className="w-full max-w-[460px] p-7 sm:p-8 space-y-6">
-          <div className="space-y-1.5">
-            <h2 className="text-2xl font-bold tracking-tight text-efika-ink">
-              Masuk ke Portal Efika
-            </h2>
-            <p className="text-sm text-efika-secondary">
-              {firstLogin
-                ? "Login pertama terdeteksi — masukkan Password Sementara untuk lanjut ke pembuatan password baru."
-                : "Gunakan email & kata sandi yang terdaftar di sistem Efika Creative."}
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-5 py-12 sm:px-8 lg:px-[80px]">
+        <div className="grid w-full max-w-[1116px] grid-cols-1 gap-9 lg:grid-cols-2 lg:items-center">
+          <div className="rounded-[20px] bg-[#1c1c1e] p-8 sm:p-9 text-white space-y-[18px]">
+            <EfikaLogo variant="dark" size="sm" />
+            <h1 className="text-2xl sm:text-[32px] font-bold leading-[1.15] tracking-[-0.02em]">
+              Masuk ke Portal Klien Efika Creative.
+            </h1>
+            <p className="text-[14px] leading-[1.55] text-[#a8a29e]">
+              Gunakan email terdaftar dan Password Sementara (EFK-8492-TMP) yang otomatis
+              dibuat setelah DP 50% terverifikasi.
             </p>
+            <div className="rounded-[12px] bg-[#27272a] p-3.5 space-y-1.5">
+              <p className="text-[13px] font-bold text-[#ff8528]">Login Pertama Kali?</p>
+              <p className="text-[12.5px] leading-[1.45] text-[#a8a29e]">
+                Setelah login dengan Password Sementara, Anda akan otomatis diarahkan membuat
+                password pribadi baru.
+              </p>
+            </div>
+
+            <div className="border-t border-white/10 pt-4 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#a8a29e]">
+                Akses Cepat Demo Multi-Peran
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => router.push(acc.route)}
+                    className="rounded-[8px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-white/12 transition-colors cursor-pointer"
+                  >
+                    {acc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <FieldGroup label="Email Terdaftar" htmlFor="login-email" required>
-              <Input
-                id="login-email"
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-[20px] border border-[#e4ddd6] bg-white p-8 sm:p-9 space-y-4"
+          >
+            <h2 className="text-[24px] font-bold text-[#1c1c1e]">Login Akun Anda</h2>
+
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+                Email Terdaftar
+              </span>
+              <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="andi@kopisenja.id"
+                required
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-3 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
               />
-            </FieldGroup>
+            </label>
 
-            <FieldGroup
-              label="Kata Sandi"
-              htmlFor="login-password"
-              required
-              hint="Password sementara berakhiran -TMP otomatis mengarahkan ke D-05 Buat Password Baru."
-            >
-              <Input
-                id="login-password"
-                type="password"
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-pw" className="text-[13px] font-semibold text-[#1c1c1e]">
+                  Kata Sandi / Password Sementara
+                </label>
+                <Link
+                  href="/lupa-password"
+                  className="text-[12.5px] font-semibold text-[#ff4632] hover:underline"
+                >
+                  Lupa Kata Sandi?
+                </Link>
+              </div>
+              <input
+                id="login-pw"
+                type="text"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                required
+                className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-3 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
               />
-            </FieldGroup>
-
-            {error && (
-              <p className="rounded-xl bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium text-status-danger">
-                {error}
-              </p>
-            )}
-
-            <div className="flex items-center justify-between text-xs">
-              <Link
-                href="/ganti-password?email=siti@nusantaratea.id"
-                className="inline-flex items-center gap-1 font-medium text-efika-secondary hover:text-efika-ink"
-              >
-                <KeyRound className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Demo Login Pertama (D-05)
-              </Link>
-              <Link
-                href="/lupa-password"
-                className="font-semibold text-efika-coral hover:underline"
-              >
-                Lupa Kata Sandi?
-              </Link>
             </div>
 
-            <Button type="submit" variant="coral" size="md" className="w-full">
-              Masuk Portal
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </Button>
-          </form>
+            {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
 
-          <div className="border-t border-efika-border pt-4 flex items-center justify-between text-xs text-efika-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-status-success" strokeWidth={1.75} />
-              Dilindungi RBAC &amp; HTTPS
-            </span>
-            <Link href="/" className="font-semibold text-efika-ink hover:underline">
-              ← Website Publik
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27] disabled:opacity-60 cursor-pointer"
+            >
+              <span>
+                {loading
+                  ? "Memverifikasi..."
+                  : firstLogin
+                    ? "Masuk & Buat Password Baru"
+                    : "Masuk ke Portal"}
+              </span>
+              <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+            </button>
+
+            <Link
+              href="/lupa-password"
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
+            >
+              <span>Lupa Password? Reset via Email / WA</span>
+              <KeyRound className="h-[15px] w-[15px]" strokeWidth={1.85} />
             </Link>
-          </div>
-        </Card>
-      </div>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }

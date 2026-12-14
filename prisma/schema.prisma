@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  client
+  admin
+  designer
+  creative_director
+}
+
+enum LeadStatus {
+  baru
+  follow_up
+  deal
+  batal
+}
+
+enum LeadSource {
+  web_form
+  whatsapp
+  ai_escalation
+}
+
+enum QuotationStatus {
+  draft
+  sent
+  sop_accepted
+  dp_submitted
+  verified
+  expired
+}
+
+enum ProjectStatus {
+  menunggu_dp
+  berjalan
+  menunggu_review
+  revisi
+  selesai
+}
+
+enum PaymentStage {
+  unpaid
+  dp_verified
+  full_submitted
+  paid_full
+}
+
+enum PaymentTerm {
+  dp
+  cicilan
+  pelunasan
+}
+
+enum PaymentMethod {
+  transfer
+  qris
+  tunai_onsite
+}
+
+enum PaymentSource {
+  deal_link_01b
+  client_portal
+  admin_onsite
+}
+
+enum VerificationStatus {
+  pending
+  verified
+  rejected
+}
+
+enum RevisionStatus {
+  menunggu
+  dikerjakan
+  selesai
+}
+
+enum MeetingCategory {
+  konsultasi
+  review_desain
+  final_handover
+}
+
+enum MeetingStatus {
+  menunggu
+  dikonfirmasi
+  selesai
+  dibatalkan
+}
+
+enum IncentiveStatus {
+  menunggu_lunas
+  siap_cair
+  dicairkan
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String
+  fullName           String
+  phoneWa            String
+  companyName        String?
+  role               UserRole  @default(client)
+  mustChangePassword Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  resetTokenHash     String?
+  resetTokenExpires  DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  clientProjects     Project[]          @relation("ClientProjects")
+  picProjects        Project[]          @relation("PicProjects")
+  uploadedVersions   ProjectFile[]      @relation("UploadedFiles")
+  revisions          Revision[]         @relation("ClientRevisions")
+  incentives         DesignerIncentive[]
+  auditLogs          AuditLog[]
+
+  @@index([role])
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  code            String     @unique
+  picName         String
+  brandName       String
+  email           String
+  phoneWa         String
+  serviceCategory String
+  targetDuration  String
+  budgetRange     String
+  briefSummary    String
+  source          LeadSource @default(web_form)
+  status          LeadStatus @default(baru)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  quotations      Quotation[]
+
+  @@index([status, createdAt])
+}
+
+model Quotation {
+  id            String          @id @default(cuid())
+  code          String          @unique
+  dealToken     String          @unique
+  leadId        String?
+  lead          Lead?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  clientName    String
+  brandName     String
+  clientEmail   String
+  clientWa      String
+  serviceTitle  String
+  scopeBrief    String
+  deliverables  String[]
+  totalAmount   Int
+  dpAmount      Int
+  sopAcceptedAt DateTime?
+  ndaEnabled    Boolean         @default(false)
+  status        QuotationStatus @default(sent)
+  expiresAt     DateTime
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  projects      Project[]
+  payments      Payment[]
+
+  @@index([clientEmail])
+}
+
+model Project {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  quotationId     String?
+  quotation       Quotation?    @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  clientId        String
+  client          User          @relation("ClientProjects", fields: [clientId], references: [id])
+  picDesignerId   String?
+  picDesigner     User?         @relation("PicProjects", fields: [picDesignerId], references: [id], onDelete: SetNull)
+  brandName       String
+  title           String
+  serviceCategory String
+  briefFinal      String
+  totalValue      Int
+  progressPct     Int           @default(0)
+  status          ProjectStatus @default(berjalan)
+  paymentStatus   PaymentStage  @default(dp_verified)
+  ndaEnabled      Boolean       @default(false)
+  deadlineAt      DateTime
+  masterZipKey    String?
+  figmaMasterUrl  String?
+  driveFinalUrl   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  milestones      ProjectMilestone[]
+  files           ProjectFile[]
+  revisions       Revision[]
+  payments        Payment[]
+  meetings        Meeting[]
+  incentives      DesignerIncentive[]
+  portfolioItem   PortfolioShowcase?
+
+  @@index([clientId, status])
+  @@index([picDesignerId, deadlineAt])
+}
+
+model ProjectMilestone {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stepOrder   Int
+  title       String
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+
+  @@unique([projectId, stepOrder])
+}
+
+model ProjectFile {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versionLabel    String
+  title           String
+  previewFigmaUrl String
+  previewDriveUrl String
+  isMaster        Boolean  @default(false)
+  storageKey      String?
+  uploadedById    String
+  uploadedBy      User     @relation("UploadedFiles", fields: [uploadedById], references: [id])
+  createdAt       DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+model Revision {
+  id            String         @id @default(cuid())
+  projectId     String
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  clientId      String
+  client        User           @relation("ClientRevisions", fields: [clientId], references: [id])
+  versionLabel  String
+  notes         String
+  status        RevisionStatus @default(menunggu)
+  designerReply String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([projectId, status])
+}
+
+model Payment {
+  id            String             @id @default(cuid())
+  code          String             @unique
+  quotationId   String
+  quotation     Quotation          @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  projectId     String?
+  project       Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  termType      PaymentTerm
+  method        PaymentMethod
+  source        PaymentSource
+  amount        Int
+  status        VerificationStatus @default(pending)
+  receiptNumber String?
+  proofKey      String?
+  verifiedAt    DateTime?
+  createdAt     DateTime           @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Meeting {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  category       MeetingCategory
+  scheduledAt    DateTime
+  meetUrl        String
+  status         MeetingStatus   @default(menunggu)
+  reminderH1Sent Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+
+  @@index([scheduledAt])
+}
+
+model DesignerIncentive {
+  id           String          @id @default(cuid())
+  projectId    String
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  designerId   String
+  designer     User            @relation(fields: [designerId], references: [id])
+  projectValue Int
+  percentage   Int             @default(25)
+  bonusAmount  Int
+  status       IncentiveStatus @default(menunggu_lunas)
+  paidAt       DateTime?
+  createdAt    DateTime        @default(now())
+
+  @@index([designerId, status])
+}
+
+model PortfolioShowcase {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  sourceProjectId String?  @unique
+  sourceProject   Project? @relation(fields: [sourceProjectId], references: [id], onDelete: SetNull)
+  title           String
+  clientBrand     String
+  industry        String
+  serviceCategory String
+  year            Int
+  summary         String
+  challenge       String
+  solution        String
+  deliverables    String[]
+  accentHex       String   @default("#FF4632")
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName  String
+  role       UserRole
+  action     String
+  entityCode String
+  createdAt  DateTime @default(now())
+
+  @@index([entityCode, createdAt])
+}

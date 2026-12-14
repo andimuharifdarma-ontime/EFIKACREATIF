@@ -1,19 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 
-type CookieToSet = { name: string; value: string; options?: CookieOptions };
+const STRICT_AUTH_ENABLED =
+  Boolean(process.env.DATABASE_URL?.startsWith("postgres")) &&
+  process.env.NEXT_PUBLIC_DEMO_MODE === "false";
 
-/**
- * Security Headers & Optional Supabase Auth Session Refresh Middleware.
- * - In Production (when NEXT_PUBLIC_SUPABASE_URL & ANON_KEY exist), refreshes auth cookies.
- * - In Demo Mode (no Supabase env configured), allows seamless multi-portal evaluation
- *   while still enforcing core HTTP security headers.
- */
-export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({
-    request: { headers: request.headers },
-  });
-
+function applySecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -21,31 +13,48 @@ export async function middleware(request: NextRequest) {
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=()",
   );
+  return response;
+}
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isProtectedPortal =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/studio") ||
+    pathname.startsWith("/client");
 
-  if (supabaseUrl && supabaseKey) {
-    const supabase = createServerClient(supabaseUrl, supabaseKey, {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet: CookieToSet[]) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          );
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
-        },
-      },
-    });
-    await supabase.auth.getUser();
+  if (STRICT_AUTH_ENABLED && isProtectedPortal) {
+    const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const session = await verifySessionToken(token);
+
+    if (!session) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+
+    if (session.mustChangePassword) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/ganti-password", request.url)),
+      );
+    }
+
+    if (pathname.startsWith("/admin") && session.role !== "admin") {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+    }
+    if (
+      pathname.startsWith("/studio") &&
+      session.role !== "designer" &&
+      session.role !== "creative_director"
+    ) {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+    }
+    if (pathname.startsWith("/client") && session.role !== "client") {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+    }
   }
 
-  return response;
+  return applySecurityHeaders(NextResponse.next());
 }
 
 export const config = {

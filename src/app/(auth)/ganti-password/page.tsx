@@ -1,121 +1,122 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { CheckCircle2, Lock } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { EfikaLogo } from "@/components/ui/EfikaLogo";
-import { FieldGroup, Input } from "@/components/ui/Input";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { AuthTopHeader } from "@/features/auth/components/AuthTopHeader";
 
-function ForceChangePasswordInner() {
+export default function ForceChangePasswordPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") || "andi@kopisenja.id";
-
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [newPassword, setNewPassword] = useState("EfikaKopi2026!");
+  const [confirmPassword, setConfirmPassword] = useState("EfikaKopi2026!");
+  const [showPw, setShowPw] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const hasMinLen = newPassword.length >= 8;
-  const hasMixCase = /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword);
-  const hasNumber = /\d/.test(newPassword);
+  const hasAlphaNum = /[A-Za-z]/.test(newPassword) && /\d/.test(newPassword);
   const matches = newPassword.length > 0 && newPassword === confirmPassword;
+  const allValid = hasMinLen && hasAlphaNum && matches;
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!hasMinLen || !hasMixCase || !hasNumber) {
-      setError("Password baru harus memenuhi seluruh kriteria keamanan di bawah.");
-      return;
-    }
-    if (!matches) {
-      setError("Konfirmasi password belum sama dengan password baru.");
-      return;
+    if (!allValid) return;
+    setSaving(true);
+    try {
+      await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ newPassword, confirmPassword }),
+      });
+    } catch {
+      // Demo fallback still redirects
     }
     router.push("/client");
   }
 
   return (
-    <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-4 sm:p-6">
-      <Card className="w-full max-w-[480px] p-7 sm:p-8 space-y-6">
-        <div className="space-y-3">
-          <EfikaLogo variant="light" size="sm" />
-          <StatusBadge label="Wajib Login Pertama · D-05" tone="coral" />
-          <h1 className="text-2xl font-bold tracking-tight text-efika-ink">
-            Buat Password Pribadi Baru
+    <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+      <AuthTopHeader />
+
+      <main className="mx-auto flex w-full max-w-[640px] flex-1 items-center justify-center px-5 py-12">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full rounded-[20px] border border-[#e4ddd6] bg-white p-8 sm:p-9 space-y-[18px]"
+        >
+          <span className="inline-flex rounded-[6px] bg-[#fff1ee] px-2.5 py-1 text-[11.5px] font-semibold text-[#ff4632]">
+            Login Pertama · Wajib Buat Password Pribadi
+          </span>
+
+          <h1 className="text-[28px] font-bold tracking-[-0.015em] text-[#1c1c1e]">
+            Buat Password Baru Anda
           </h1>
-          <p className="text-sm text-efika-secondary leading-relaxed">
-            Akun <strong className="text-efika-ink">{email}</strong> masih memakai Password
-            Sementara. Buat password pribadi Anda sendiri sebelum masuk ke Portal Klien.
+          <p className="text-[14px] leading-[1.55] text-[#57534e]">
+            Akun <strong>andi@kopisenja.id</strong> terverifikasi. Buat password pribadi baru dan
+            konfirmasi sebelum masuk ke Portal Klien.
           </p>
-        </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
-          <FieldGroup label="Password Baru" htmlFor="new-pw" required>
-            <Input
-              id="new-pw"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
-            />
-          </FieldGroup>
-
-          <FieldGroup label="Konfirmasi Password Baru" htmlFor="confirm-pw" required>
-            <Input
-              id="confirm-pw"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Ketik ulang password baru"
-            />
-          </FieldGroup>
-
-          <div className="rounded-xl border border-efika-border bg-efika-canvas p-3.5 space-y-1.5 text-xs">
-            {[
-              { ok: hasMinLen, text: "Minimal 8 karakter" },
-              { ok: hasMixCase, text: "Kombinasi huruf besar dan huruf kecil" },
-              { ok: hasNumber, text: "Mengandung minimal 1 angka" },
-              { ok: matches, text: "Konfirmasi password cocok" },
-            ].map((rule) => (
-              <p
-                key={rule.text}
-                className={rule.ok ? "flex items-center gap-1.5 font-semibold text-status-success" : "flex items-center gap-1.5 text-efika-muted"}
+          <div className="space-y-1.5">
+            <label htmlFor="pw-new" className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Password Baru
+            </label>
+            <div className="flex items-center rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5">
+              <input
+                id="pw-new"
+                type={showPw ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="flex-1 bg-transparent text-[14px] text-[#1c1c1e] focus:outline-none"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                aria-label="Tampilkan password"
+                className="text-[#8a847d] hover:text-[#1c1c1e] cursor-pointer"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                {rule.text}
-              </p>
-            ))}
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
-          {error && (
-            <p className="rounded-xl bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium text-status-danger">
-              {error}
+          <div className="space-y-1.5">
+            <label htmlFor="pw-confirm" className="block text-[13px] font-semibold text-[#1c1c1e]">
+              Konfirmasi Password Baru
+            </label>
+            <input
+              id="pw-confirm"
+              type={showPw ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[14px] text-[#1c1c1e] focus:border-[#ff4632] focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="rounded-[12px] border border-[#15803d] bg-[#ecfdf3] p-3.5 space-y-1.5 text-[12.5px] font-medium text-[#15803d]">
+            <p className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              Minimal 8 karakter ({hasMinLen ? "terpenuhi" : "belum terpenuhi"})
             </p>
-          )}
+            <p className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              Kombinasi huruf &amp; angka ({hasAlphaNum ? "terpenuhi" : "belum terpenuhi"})
+            </p>
+            <p className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              Konfirmasi password cocok ({matches ? "terpenuhi" : "belum cocok"})
+            </p>
+          </div>
 
-          <Button type="submit" variant="coral" className="w-full">
-            <Lock className="h-4 w-4" strokeWidth={1.75} />
-            Simpan Password &amp; Masuk Portal Klien
-          </Button>
+          <button
+            type="submit"
+            disabled={!allValid || saving}
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27] disabled:opacity-50 cursor-pointer"
+          >
+            <span>{saving ? "Menyimpan..." : "Simpan Password & Masuk Portal Klien"}</span>
+            <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+          </button>
         </form>
-
-        <div className="text-center text-xs text-efika-muted">
-          <Link href="/login" className="hover:underline">
-            Kembali ke halaman Login
-          </Link>
-        </div>
-      </Card>
+      </main>
     </div>
-  );
-}
-
-export default function GantiPasswordPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-efika-canvas" />}>
-      <ForceChangePasswordInner />
-    </Suspense>
   );
 }

@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, MessageCircle } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { SEED_PORTFOLIOS } from "@/lib/data/seed-catalog";
 import { buildWhatsAppUrl } from "@/lib/utils";
+
+const SWATCHES = [
+  { name: "Espresso", hex: "#2c1e1a" },
+  { name: "Terracotta", hex: "#c85a32" },
+  { name: "Warm Oat", hex: "#efe6dc" },
+  { name: "Cream", hex: "#faf8f5" },
+];
 
 export default async function PortfolioDetailPage({
   params,
@@ -15,96 +21,142 @@ export default async function PortfolioDetailPage({
   if (!item) notFound();
 
   const waUrl = buildWhatsAppUrl(
-    `Halo Admin Efika Creative, saya melihat studi kasus "${item.title}" dan tertarik membuat proyek serupa untuk brand kami.`,
+    `Halo Admin Efika Creative, saya tertarik dengan studi kasus ${item.clientBrand}. Boleh konsultasi penawaran serupa?`,
   );
 
   return (
-    <article className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16 space-y-8">
-      <Link
-        href="/portofolio"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-efika-secondary hover:text-efika-ink"
-      >
-        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-        Kembali ke Portofolio
-      </Link>
+    <div className="bg-[#faf8f5]">
+      <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-16 sm:px-8 lg:px-[80px] lg:pt-[48px] lg:pb-[64px] space-y-7">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="max-w-[820px] space-y-2">
+            <span className="inline-flex rounded-[6px] bg-[#fff1ee] px-2.5 py-1 text-[11.5px] font-semibold text-[#ff4632]">
+              Studi Kasus · {item.tagLabel}
+            </span>
+            <h1 className="text-3xl sm:text-[38px] font-bold tracking-[-0.02em] leading-[1.15] text-[#1c1c1e]">
+              {item.title}
+            </h1>
+          </div>
 
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <span className="rounded-full bg-efika-coral-soft px-3 py-1 text-efika-coral">
-            {item.industry}
-          </span>
-          <span className="rounded-full border border-efika-border bg-white px-3 py-1 text-efika-secondary">
-            {item.serviceCategory}
-          </span>
-          <span className="text-efika-muted tabular-nums">Tahun {item.year}</span>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
+            >
+              <span>Chat WA Admin</span>
+              <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={2} />
+            </a>
+            <Link
+              href={`/konsultasi?layanan=${encodeURIComponent(item.serviceCategory)}`}
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27]"
+            >
+              <span>Ajukan Penawaran Serupa</span>
+              <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+            </Link>
+          </div>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-efika-ink leading-tight">
-          {item.title}
-        </h1>
-        <p className="text-base sm:text-lg text-efika-secondary leading-relaxed">
-          {item.summary}
-        </p>
-      </header>
 
-      <div
-        className="rounded-3xl border border-efika-border p-8 sm:p-12 min-h-[260px] flex flex-col justify-between"
-        style={{
-          background: `linear-gradient(135deg, ${item.accentHex}1F 0%, #F8ECE7 100%)`,
-        }}
-      >
-        <span className="text-xs font-bold uppercase tracking-wider text-efika-secondary">
-          Client Brand Showcase
-        </span>
-        <div className="space-y-2">
-          <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-efika-ink">
-            {item.clientBrand}
-          </p>
-          <p className="text-sm text-efika-secondary">
-            Deliverables: {item.deliverables.join(" · ")}
-          </p>
+        <div className="grid grid-cols-2 gap-4 rounded-[14px] border border-[#e4ddd6] bg-white p-5 sm:grid-cols-4">
+          <div>
+            <p className="text-[12px] text-[#8a847d]">Klien</p>
+            <p className="mt-1 text-[14.5px] font-semibold text-[#1c1c1e]">{item.clientBrand}</p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#8a847d]">Industri</p>
+            <p className="mt-1 text-[14.5px] font-semibold text-[#1c1c1e]">{item.industry}</p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#8a847d]">Durasi Pengerjaan</p>
+            <p className="mt-1 text-[14.5px] font-semibold text-[#1c1c1e]">
+              18 Hari Kerja ({item.year})
+            </p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#8a847d]">Deliverables</p>
+            <p className="mt-1 text-[14.5px] font-semibold text-[#1c1c1e]">
+              {item.serviceCategory}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="space-y-2">
-          <h2 className="text-base font-bold text-efika-ink">Tantangan Awal</h2>
-          <p className="text-sm text-efika-secondary leading-relaxed">{item.challenge}</p>
-        </Card>
-        <Card className="space-y-2">
-          <h2 className="text-base font-bold text-efika-ink">Solusi Desain Efika</h2>
-          <p className="text-sm text-efika-secondary leading-relaxed">{item.solution}</p>
-        </Card>
-      </div>
+        <div className="h-[280px] sm:h-[480px] w-full overflow-hidden rounded-[18px] bg-[#f4ece6]">
+          <img
+            src={item.imageUrl}
+            alt={item.title}
+            className="h-full w-full object-cover"
+          />
+        </div>
 
-      <Card tone="warm" className="space-y-4">
-        <h2 className="text-base font-bold text-efika-ink">Aset yang Dihasilkan</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {item.deliverables.map((del) => (
-            <div key={del} className="flex items-center gap-2 text-sm text-efika-ink">
-              <CheckCircle2 className="h-4 w-4 text-status-success shrink-0" strokeWidth={1.75} />
-              <span>{del}</span>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="flex flex-col justify-between gap-6 rounded-[16px] border border-[#e4ddd6] bg-white p-7">
+            <div className="space-y-3">
+              <h2 className="text-[20px] font-bold text-[#1c1c1e]">
+                Tantangan &amp; Pendekatan Desain
+              </h2>
+              <p className="text-[14.5px] leading-[1.6] text-[#57534e]">
+                {item.challenge} {item.solution}
+              </p>
+
+              <div className="space-y-2 pt-2">
+                <p className="text-[14px] font-bold text-[#1c1c1e]">Hasil Akhir (Deliverables)</p>
+                {item.deliverables.map((d) => (
+                  <p key={d} className="flex items-start gap-2 text-[13.5px] text-[#57534e]">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#ff4632]" strokeWidth={2.2} />
+                    <span>{d}</span>
+                  </p>
+                ))}
+              </div>
             </div>
-          ))}
+
+            <div className="space-y-2">
+              <p className="text-[13.5px] font-bold text-[#1c1c1e]">Palet Identitas Utama</p>
+              <div className="grid grid-cols-4 gap-2.5">
+                {SWATCHES.map((sw) => (
+                  <div
+                    key={sw.name}
+                    className="flex flex-col items-center gap-1.5 rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] p-2.5"
+                  >
+                    <span
+                      className="h-[22px] w-10 rounded-[6px] border border-black/10"
+                      style={{ backgroundColor: sw.hex }}
+                    />
+                    <span className="text-[11px] font-semibold text-[#1c1c1e]">{sw.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-5">
+            <div className="h-[260px] sm:h-[320px] w-full overflow-hidden rounded-[16px] bg-[#f4ece6]">
+              <img
+                src={item.secondaryImageUrl ?? item.imageUrl}
+                alt={`Mockup pendukung ${item.clientBrand}`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[#e4ddd6] bg-[#f4ece6] p-[22px]">
+              <div className="space-y-0.5">
+                <p className="text-[16px] font-bold text-[#1c1c1e]">
+                  Tertarik gaya visual seperti ini?
+                </p>
+                <p className="text-[13px] text-[#57534e]">
+                  Estimasi mulai Rp 4.500.000 · Bebas login di awal
+                </p>
+              </div>
+              <Link
+                href="/konsultasi"
+                className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white hover:bg-[#e53a27]"
+              >
+                <span>Ajukan Penawaran</span>
+                <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3 pt-4 border-t border-efika-border">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15803D] px-5 text-sm font-semibold text-white hover:bg-[#166534]"
-          >
-            <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-            Konsultasi Proyek Serupa via WA
-          </a>
-          <Link
-            href={`/konsultasi?layanan=${encodeURIComponent(item.serviceCategory)}`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-efika-coral px-5 text-sm font-semibold text-white hover:bg-efika-coral-hover"
-          >
-            Ajukan Brief Mandiri
-            <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
-          </Link>
-        </div>
-      </Card>
-    </article>
+      </section>
+    </div>
   );
 }

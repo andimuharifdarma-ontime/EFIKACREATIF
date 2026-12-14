@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
 import { ConsultationForm } from "@/features/public-site/components/ConsultationForm";
 
-export const metadata: Metadata = {
-  title: "Form Pengajuan Brief Mandiri",
-  description:
-    "Ajukan kebutuhan desain brand Anda tanpa perlu membuat akun terlebih dahulu. Admin Efika Creative siap berdiskusi via WhatsApp.",
-};
-
-export default async function KonsultasiPage({
+export default async function ConsultationPage({
   searchParams,
 }: {
   searchParams: Promise<{ layanan?: string }>;
@@ -16,25 +8,23 @@ export default async function KonsultasiPage({
   const { layanan } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-[920px] px-4 py-12 sm:px-6 lg:py-16 space-y-8">
-      <div className="space-y-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-efika-coral-soft px-3 py-1 text-xs font-semibold text-efika-coral">
-          Alur 2 · Pengajuan Brief Mandiri (Tanpa Login)
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-efika-ink">
-          Ceritakan kebutuhan desain brand Anda.
-        </h1>
-        <p className="text-base text-efika-secondary leading-relaxed">
-          Tidak ada pembayaran pada tahap ini. Setelah brief terkirim, Anda dapat langsung
-          melanjutkan diskusi harga &amp; jadwal melalui WhatsApp Admin.
-        </p>
-        <p className="inline-flex items-center gap-2 text-xs font-medium text-status-success">
-          <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-          Tautan Khusus persetujuan SOP &amp; pembayaran DP 50% baru dikirim Admin setelah deal.
-        </p>
-      </div>
+    <div className="bg-[#faf8f5]">
+      <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-16 sm:px-8 lg:px-[80px] lg:pt-[48px] lg:pb-[64px] space-y-7">
+        <div className="space-y-2.5">
+          <span className="inline-flex rounded-[6px] bg-[#fff1ee] px-2.5 py-1 text-[11.5px] font-semibold text-[#ff4632]">
+            Alur Order 2 (Tanpa Meeting) · Tanpa Wajib Buat Akun
+          </span>
+          <h1 className="text-3xl sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.15] text-[#1c1c1e]">
+            Ajukan Kebutuhan Proyek Anda
+          </h1>
+          <p className="max-w-3xl text-[15px] leading-[1.55] text-[#57534e]">
+            Isi ringkasan kebutuhan di bawah ini untuk menerima estimasi awal. Data langsung
+            tercatat sebagai Lead untuk ditindaklanjuti Admin.
+          </p>
+        </div>
 
-      <ConsultationForm defaultService={layanan} />
+        <ConsultationForm initialService={layanan} />
+      </section>
     </div>
   );
 }
