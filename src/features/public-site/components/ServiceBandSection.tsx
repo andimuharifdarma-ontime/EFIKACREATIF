@@ -12,6 +12,7 @@ const SERVICE_POSTERS = [
     id: "brand",
     title: "Visual Brand Identity",
     focus: "Logo · Sistem · Panduan",
+    summary: "Logo utama, sistem warna, tipografi, dan brand book siap pakai.",
     image: "/images/figma/svc-brand-identity.png",
     href: "/layanan#visual-brand-identity",
   },
@@ -19,6 +20,7 @@ const SERVICE_POSTERS = [
     id: "packaging",
     title: "Packaging & Graphic",
     focus: "Kemasan · Retail · Collateral",
+    summary: "Struktur kemasan, label cetak CMYK, dan visual rak yang mencuri perhatian.",
     image: "/images/figma/svc-graphic-packaging.png",
     href: "/layanan#desain-kemasan-retail",
   },
@@ -26,6 +28,7 @@ const SERVICE_POSTERS = [
     id: "motion",
     title: "2D Animation & Motion",
     focus: "Karakter · Explainer · Motion",
+    summary: "Desain karakter orisinal, storyboard, hingga video explainer siap tayang.",
     image: "/images/figma/svc-2d-animation.png",
     href: "/layanan#2d-animation",
   },
@@ -100,13 +103,16 @@ export function ServiceBandSection() {
                     />
                   </GalleryPrintFrame>
 
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-[19px] font-semibold tracking-tight text-white group-hover:text-[#ff4632] transition-colors">
-                      {poster.title}
-                    </h3>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff4632]" />
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="text-[19px] font-semibold tracking-tight text-white group-hover:text-[#ff4632] transition-colors">
+                        {poster.title}
+                      </h3>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff4632]" />
+                    </div>
+                    <p className="text-[12.5px] font-medium text-white/45">{poster.focus}</p>
+                    <p className="text-[13.5px] leading-relaxed text-white/70">{poster.summary}</p>
                   </div>
-                  <p className="text-[13px] text-white/50">{poster.focus}</p>
                 </Link>
               );
             })}

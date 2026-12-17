@@ -1,7 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { GalleryPrintFrame } from "./motion/GalleryPrintFrame";
 
@@ -42,7 +49,15 @@ export function InteractiveShowreelStage() {
     offset: ["start start", "end start"],
   });
 
-  const imageParallaxY = useTransform(scrollYProgress, [0, 1], reduced ? ["0%", "0%"] : ["0%", "7%"]);
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 170,
+    damping: 26,
+    mass: 0.35,
+  });
+
+  const stageRotateX = useTransform(smoothScroll, [0, 1], reduced ? [0, 0] : [0, 10]);
+  const stageScale = useTransform(smoothScroll, [0, 1], reduced ? [1, 1] : [1, 0.94]);
+  const imageParallaxY = useTransform(smoothScroll, [0, 1], reduced ? ["0%", "0%"] : ["0%", "8%"]);
   const [activeIdx, setActiveIdx] = useState(0);
   const active = SHOWCASE_FRAMES[activeIdx];
 
@@ -51,54 +66,59 @@ export function InteractiveShowreelStage() {
   }
 
   return (
-    <div ref={stageRef} className="space-y-3.5">
-      {/* Pure Untouched Photography — Silk-Print Curtain Plate Wipe + Tactile Loupe Cursor */}
-      <GalleryPrintFrame
-        immediate
-        delay={0.14}
-        cursorLabel="Berikutnya →"
-        onClick={handleNext}
-        className="rounded-[18px] bg-[#141416] select-none"
+    <div ref={stageRef} className="space-y-3.5" style={{ perspective: "1400px" }}>
+      {/* Pure Untouched Photography — 3D Scroll Perspective Recline + Silk-Print Plate Wipe */}
+      <motion.div
+        style={{ rotateX: stageRotateX, scale: stageScale, transformStyle: "preserve-3d" }}
+        className="will-change-transform origin-top"
       >
-        <div
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleNext();
-            }
-          }}
-          aria-label={`Karya ${active.client}. Klik untuk melihat karya berikutnya`}
-          className="relative h-[56vh] min-h-[380px] sm:h-[66vh] lg:h-[72vh] max-h-[760px] w-full overflow-hidden"
+        <GalleryPrintFrame
+          immediate
+          delay={0.14}
+          cursorLabel="Berikutnya →"
+          onClick={handleNext}
+          className="rounded-[18px] bg-[#141416] select-none"
         >
-          <AnimatePresence initial={false} mode="sync">
-            <motion.img
-              key={active.id}
-              src={active.image}
-              alt={`${active.client} — ${active.meta} oleh Efika Creative`}
-              style={{ y: imageParallaxY }}
-              initial={
-                reduced
-                  ? { opacity: 0 }
-                  : { clipPath: "inset(0% 0% 0% 100%)", scale: 1.055, opacity: 1 }
+          <div
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleNext();
               }
-              animate={
-                reduced
-                  ? { opacity: 1 }
-                  : { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1 }
-              }
-              exit={
-                reduced
-                  ? { opacity: 0 }
-                  : { scale: 0.985, opacity: 0.45 }
-              }
-              transition={{ duration: 0.68, ease: EASE_OUT_EXPO }}
-              className="absolute inset-0 h-[108%] -top-[4%] w-full object-cover will-change-transform"
-            />
-          </AnimatePresence>
-        </div>
-      </GalleryPrintFrame>
+            }}
+            aria-label={`Karya ${active.client}. Klik untuk melihat karya berikutnya`}
+            className="relative h-[56vh] min-h-[380px] sm:h-[66vh] lg:h-[72vh] max-h-[760px] w-full overflow-hidden"
+          >
+            <AnimatePresence initial={false} mode="sync">
+              <motion.img
+                key={active.id}
+                src={active.image}
+                alt={`${active.client} — ${active.meta} oleh Efika Creative`}
+                style={{ y: imageParallaxY }}
+                initial={
+                  reduced
+                    ? { opacity: 0 }
+                    : { clipPath: "inset(0% 0% 0% 100%)", scale: 1.055, opacity: 1 }
+                }
+                animate={
+                  reduced
+                    ? { opacity: 1 }
+                    : { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1 }
+                }
+                exit={
+                  reduced
+                    ? { opacity: 0 }
+                    : { scale: 0.985, opacity: 0.45 }
+                }
+                transition={{ duration: 0.68, ease: EASE_OUT_EXPO }}
+                className="absolute inset-0 h-[108%] -top-[4%] w-full object-cover will-change-transform"
+              />
+            </AnimatePresence>
+          </div>
+        </GalleryPrintFrame>
+      </motion.div>
 
       {/* Single Quiet Gallery Plaque Line Directly Beneath the Photograph */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5 text-[13px]">
