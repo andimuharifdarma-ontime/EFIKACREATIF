@@ -1,19 +1,26 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
+import { PaperPlaneOverlay } from "./PaperPlaneOverlay";
 
-const EASE_SHUTTER: [number, number, number, number] = [0.77, 0, 0.175, 1];
 const EASE_SETTLE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-/**
- * Lightweight modern Web3 editorial page transition (GPU-only transform + opacity):
- * - Top 2px coral laser sweep indicating route arrival
- * - Non-blocking silk shutter lift (`scaleY: 1 -> 0`) that never traps pointer clicks
- * - Subtle spatial depth settle on incoming route content
- */
+// Tracks last rendered path so cold first-load stays instant (optimal LCP),
+// while every subsequent route switch triggers the full Slow-Mo Origami Paper Airplane transition.
+let lastVisitedPath: string | null = null;
+
 export function PageTransitionShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const reduced = useReducedMotion();
+  const [playPlane, setPlayPlane] = useState(
+    () => typeof window !== "undefined" && lastVisitedPath !== null && lastVisitedPath !== pathname,
+  );
+
+  useEffect(() => {
+    lastVisitedPath = pathname;
+  }, [pathname]);
 
   if (reduced) {
     return (
@@ -29,34 +36,12 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative">
-      {/* Top Coral Silk Thread Sweep */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ scaleX: 0, opacity: 1 }}
-        animate={{ scaleX: 1, opacity: 0 }}
-        transition={{
-          scaleX: { duration: 0.42, ease: EASE_SHUTTER },
-          opacity: { duration: 0.24, delay: 0.34, ease: "easeOut" },
-        }}
-        style={{ transformOrigin: "left center" }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-gradient-to-r from-[#ff4632] via-[#ff8528] to-[#ff4632]"
-      />
+      {playPlane && <PaperPlaneOverlay onComplete={() => setPlayPlane(false)} />}
 
-      {/* Non-Blocking Editorial Silk Curtain Lift */}
       <motion.div
-        aria-hidden="true"
-        initial={{ scaleY: 1 }}
-        animate={{ scaleY: 0 }}
-        transition={{ duration: 0.44, ease: EASE_SHUTTER }}
-        style={{ transformOrigin: "top center" }}
-        className="pointer-events-none fixed inset-0 z-40 bg-[var(--pub-bg,#faf8f5)] will-change-transform"
-      />
-
-      {/* Incoming Page Spatial Depth Settle */}
-      <motion.div
-        initial={{ opacity: 0.01, y: 18, scale: 0.994 }}
+        initial={playPlane ? { opacity: 0.35, y: 14, scale: 0.978 } : false}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.48, delay: 0.06, ease: EASE_SETTLE }}
+        transition={{ duration: 0.85, delay: 0.18, ease: EASE_SETTLE }}
         className="will-change-transform"
       >
         {children}
