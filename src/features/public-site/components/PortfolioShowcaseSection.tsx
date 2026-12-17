@@ -33,23 +33,41 @@ const FEATURED_WORKS = [
   },
 ];
 
-function MagneticPortfolioCard({
+function FocusPortfolioCard({
   work,
   isOffsetCol,
+  isFocused,
+  isDimmed,
+  onFocusEnter,
+  onFocusLeave,
 }: {
   work: (typeof FEATURED_WORKS)[number];
   isOffsetCol: boolean;
+  isFocused: boolean;
+  isDimmed: boolean;
+  onFocusEnter: () => void;
+  onFocusLeave: () => void;
 }) {
-  const [hovered, setHovered] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   return (
-    <div className={cn(isOffsetCol && "efika-portfolio-offset md:mt-10")}>
+    <div
+      className={cn(
+        isOffsetCol && "efika-portfolio-offset md:mt-10",
+        "transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        isDimmed && "lg:opacity-55 lg:scale-[0.985] lg:blur-[1px]",
+      )}
+    >
       <ScrollReveal variant="scale">
-        <Link href="/portofolio" className="group flex flex-col gap-3.5">
+        <Link
+          href="/portofolio"
+          onPointerEnter={onFocusEnter}
+          onPointerLeave={onFocusLeave}
+          onFocus={onFocusEnter}
+          onBlur={onFocusLeave}
+          className="group flex flex-col gap-3.5"
+        >
           <div
-            onPointerEnter={() => setHovered(true)}
-            onPointerLeave={() => setHovered(false)}
             onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
@@ -58,20 +76,21 @@ function MagneticPortfolioCard({
           >
             <img
               src={work.image}
-              alt={work.title}
-              className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              alt={`${work.title} — ${work.subtitle} oleh Efika Creative`}
+              className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
             />
 
             {/* Custom Magnetic Cursor Badge */}
             <span
               aria-hidden="true"
-              className={`pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute z-20 rounded-full bg-[#ff4632] px-4 py-2 text-[12.5px] font-semibold text-white shadow-xl transition-opacity duration-150 ${
-                hovered ? "opacity-100" : "opacity-0"
-              }`}
+              className={cn(
+                "pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute z-20 rounded-full bg-[#ff4632] px-4 py-2 text-[12.5px] font-semibold text-white shadow-xl transition-opacity duration-150",
+                isFocused ? "opacity-100" : "opacity-0",
+              )}
               style={{
                 left: 0,
                 top: 0,
-                transform: `translate3d(${pos.x - 58}px, ${pos.y - 20}px, 0) scale(${hovered ? 1 : 0.85})`,
+                transform: `translate3d(${pos.x - 58}px, ${pos.y - 20}px, 0) scale(${isFocused ? 1 : 0.92})`,
                 transition: "transform 90ms ease-out, opacity 150ms ease",
               }}
             >
@@ -88,7 +107,7 @@ function MagneticPortfolioCard({
               <p className="truncate text-[13px] text-[var(--pub-muted)]">{work.subtitle}</p>
             </div>
             <ArrowUpRight
-              className="h-[18px] w-[18px] shrink-0 text-[#ff4632] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="h-[18px] w-[18px] shrink-0 text-[#ff4632] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               strokeWidth={2}
             />
           </div>
@@ -99,16 +118,22 @@ function MagneticPortfolioCard({
 }
 
 export function PortfolioShowcaseSection() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   return (
     <section
       id="karya"
+      aria-labelledby="portfolio-heading"
       className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24 space-y-10"
     >
       <ScrollReveal>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-[780px] space-y-1.5">
             <p className="text-[12.5px] font-semibold text-[#ff4632]">Karya Pilihan Studio</p>
-            <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
+            <h2
+              id="portfolio-heading"
+              className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]"
+            >
               Portofolio lintas industri F&amp;B, Kecantikan, hingga Edukasi.
             </h2>
           </div>
@@ -123,12 +148,17 @@ export function PortfolioShowcaseSection() {
         </div>
       </ScrollReveal>
 
+      {/* Aceternity #4: Focus Cards 2x2 Gallery */}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:items-start">
         {FEATURED_WORKS.map((work, idx) => (
-          <MagneticPortfolioCard
+          <FocusPortfolioCard
             key={work.slug}
             work={work}
             isOffsetCol={idx % 2 === 1}
+            isFocused={hoveredIdx === idx}
+            isDimmed={hoveredIdx !== null && hoveredIdx !== idx}
+            onFocusEnter={() => setHoveredIdx(idx)}
+            onFocusLeave={() => setHoveredIdx(null)}
           />
         ))}
       </div>

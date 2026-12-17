@@ -1,121 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { DirectionAwareDisciplines } from "./interactions/DirectionAwareDisciplines";
+import { VanishPromptBar } from "./interactions/VanishPromptBar";
 import { InteractiveShowreelStage } from "./InteractiveShowreelStage";
 
 const HERO_WORDS = [
+  "Efika",
+  "Creative",
+  "—",
   "Good",
   "Journey",
   "is",
   "By",
-  "Design",
-  "—",
-  "Identitas",
-  "visual",
-  "yang",
-  "tumbuh",
-  "bersama",
-  "karakter",
-  "brand",
-  "Anda.",
+  "Design.",
 ];
 
 export function HeroSection() {
-  const router = useRouter();
-  const [prompt, setPrompt] = useState("");
-
-  function handleAskAi(e: React.FormEvent) {
-    e.preventDefault();
-    const q = prompt.trim();
-    router.push(q ? `/ai?q=${encodeURIComponent(q)}` : "/ai");
-  }
-
   return (
-    <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-10 sm:px-8 lg:px-[72px] lg:pt-[52px] lg:pb-12 space-y-8">
-      {/* Asymmetric 2-Column Editorial Hero (Figma P-01 DNA) */}
+    <section
+      aria-labelledby="hero-heading"
+      className="mx-auto max-w-[1440px] px-5 pt-10 pb-10 sm:px-8 lg:px-[72px] lg:pt-[52px] lg:pb-12 space-y-8"
+    >
+      {/* Asymmetric 2-Column Editorial Hero (Figma P-01 DNA + Direction Aware Selection) */}
       <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-        <div className="max-w-[780px] space-y-3.5">
+        <div className="max-w-[780px] space-y-4">
           <p className="text-[12.5px] font-semibold text-[#ff4632]">
-            Efika Creative Studio · Bandung
+            Studio Desain Visual · Bandung, Indonesia
           </p>
-          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--pub-ink)]">
+          <h1
+            id="hero-heading"
+            className="text-4xl sm:text-5xl lg:text-[58px] font-bold leading-[1.06] tracking-[-0.035em] text-[var(--pub-ink)]"
+          >
             {HERO_WORDS.map((word, idx) => (
               <span
                 key={`${word}-${idx}`}
-                className="efika-hero-word mr-[0.25em] last:mr-0"
-                style={{ animationDelay: `${45 + idx * 34}ms` }}
+                className="efika-hero-word mr-[0.24em] last:mr-0"
+                style={{ animationDelay: `${40 + idx * 36}ms` }}
               >
                 {word}
               </span>
             ))}
           </h1>
+
+          {/* Aceternity #1: Direction Aware Figma Bounding-Box Discipline Selector */}
+          <DirectionAwareDisciplines />
         </div>
 
         <div className="max-w-[420px] space-y-4">
           <p className="text-[15px] leading-[1.6] text-[var(--pub-secondary)]">
-            Studio desain independen untuk identitas merek, kemasan retail, dan animasi 2D.
-            Lihat karya kami dulu, lalu ngobrol santai saat Anda siap.
+            Identitas visual, kemasan retail, dan animasi 2D yang dirancang rapi untuk membawa
+            karakter bisnis Anda lebih mudah dikenali dan dipercaya.
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href="/portofolio"
-              className="efika-split-cta inline-flex items-center transition-transform"
+              href="/konsultasi"
+              className="efika-split-cta inline-flex items-center"
             >
               <span className="inline-flex h-11 items-center rounded-full bg-[var(--pub-pill-bg)] px-5 text-[13.5px] font-semibold text-[var(--pub-pill-ink)]">
-                Lihat Karya Pilihan
+                Mulai Diskusi
               </span>
               <span className="efika-split-orb -ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#ff4632] text-white">
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
               </span>
             </Link>
-            <Link
-              href="/konsultasi"
+            <a
+              href="#karya"
               className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] px-5 text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
             >
-              <span>Mulai Diskusi</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
+              <span>Lihat Karya</span>
+              <ArrowDownRight className="h-4 w-4" strokeWidth={2} />
+            </a>
           </div>
         </div>
       </div>
 
-      {/* Calm, Integrated Efika AI Discovery Bar */}
-      <form
-        onSubmit={handleAskAi}
-        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-[16px] border border-[var(--pub-border)] bg-[var(--pub-surface)] px-4 py-3.5 transition-colors focus-within:border-[#ff4632]"
-      >
-        <div className="flex flex-1 items-center gap-3 min-w-0">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#ff4632]/12 text-[#ff4632]">
-            <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.9} />
-          </span>
-          <div className="flex-1 min-w-0">
-            <input
-              type="text"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Sedang mencari arah visual untuk brand Anda?"
-              aria-label="Tanya Efika AI tentang arah visual atau studi kasus"
-              className="w-full bg-transparent text-[15px] font-semibold text-[var(--pub-ink)] placeholder:text-[var(--pub-ink)] focus:outline-none"
-            />
-            <p className="truncate text-[12.5px] text-[var(--pub-muted)]">
-              Contoh: &apos;Referensi kemasan kopi artisan&apos; atau &apos;Cara kerja rebranding di Efika&apos; · Efika AI
-            </p>
-          </div>
-        </div>
+      {/* Aceternity #2: Placeholders & Vanish Input for Efika AI */}
+      <VanishPromptBar />
 
-        <button
-          type="submit"
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[var(--pub-pill-bg)] px-[18px] text-[13.5px] font-semibold text-[var(--pub-pill-ink)] transition-transform active:scale-95 cursor-pointer"
-        >
-          <span>Tanya Efika AI</span>
-          <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2} />
-        </button>
-      </form>
-
-      {/* Scroll-Expanding Interactive Studio Showcase */}
+      {/* Aceternity #3: Container Scroll 3D-to-Flat Interactive Studio Showreel */}
       <InteractiveShowreelStage />
     </section>
   );

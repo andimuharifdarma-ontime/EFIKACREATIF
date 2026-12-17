@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { AiChatWorkspace } from "@/features/chatbot/components/AiChatWorkspace";
+
+export const metadata: Metadata = {
+  title: "Efika AI — Konsultan Desain Virtual 24/7",
+  description:
+    "Tanyakan rekomendasi arah visual, layanan desain, atau alur kerja studio kepada Efika AI kapan saja.",
+  alternates: { canonical: "/ai" },
+};
 
 export default async function EfikaAiPage({
   searchParams,

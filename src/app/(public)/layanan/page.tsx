@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { ServiceCatalogGrid } from "@/features/public-site/components/ServiceCatalogGrid";
+
+export const metadata: Metadata = {
+  title: "Layanan Desain Brand Identity, Kemasan & Animasi 2D",
+  description:
+    "Jelajahi layanan desain visual Efika Creative: Visual Brand Identity, Desain Kemasan Retail CMYK, Graphic Design, dan Animasi 2D di Bandung.",
+  alternates: { canonical: "/layanan" },
+};
 
 export default function ServicesPage() {
   return (

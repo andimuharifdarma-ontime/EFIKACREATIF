@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { PortfolioGallery } from "@/features/public-site/components/PortfolioGallery";
+
+export const metadata: Metadata = {
+  title: "Portofolio Karya Desain Visual & Kemasan",
+  description:
+    "Kumpulan studi kasus brand identity, desain kemasan retail, dan animasi 2D oleh Efika Creative Studio Bandung.",
+  alternates: { canonical: "/portofolio" },
+};
 
 export default function PortfolioPage() {
   return (

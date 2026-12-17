@@ -4,30 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { STUDIO_FAQ_SCHEMA_ITEMS } from "../seo/efika-jsonld";
 import { ScrollReveal } from "./ScrollReveal";
 
-const FAQ_ITEMS = [
-  {
-    q: "Apakah saya perlu membuat akun dulu untuk eksplorasi karya & mulai berdiskusi?",
-    a: "Tidak perlu. Seluruh halaman publik Efika Creative bebas diakses tanpa login. Akses Portal Klien baru disiapkan otomatis ketika proyek resmi berjalan.",
-  },
-  {
-    q: "Bagaimana alur pengerjaan & serah terima berkas desain di Efika?",
-    a: "Setiap tahap pengerjaan bisa Anda tinjau lewat preview langsung sebelum difinalisasi. Setelah seluruh detail disetujui dan tahap akhir tuntas, seluruh berkas master siap cetak & digital diserahkan lengkap dalam satu arsip rapi.",
-  },
-  {
-    q: "Apakah proyek yang belum rilis bisa dilindungi dengan NDA?",
-    a: "Bisa. Anda cukup mengaktifkan opsi kerahasiaan NDA saat kesepakatan proyek atau dari pengaturan ruang kerja klien. Sistem otomatis menjaga karya Anda agar tetap privat dan tidak dipublikasikan.",
-  },
-  {
-    q: "Bagaimana alur pengajuan revisi agar tidak tercecer di chat?",
-    a: "Di ruang kerja klien, catatan revisi Anda langsung terhubung ke tim desainer yang menangani proyek tersebut, sehingga konteks desain terjaga dan riwayat versi terdokumentasi rapi.",
-  },
-  {
-    q: "Di mana saya bisa melihat detail cakupan layanan dan estimasi pengerjaan?",
-    a: "Anda bisa membuka halaman Layanan untuk melihat rincian tiap disiplin desain, atau berbincang dengan Efika AI 24/7 untuk menyesuaikan rekomendasi dengan kebutuhan brand Anda.",
-  },
-];
+const FAQ_ITEMS = STUDIO_FAQ_SCHEMA_ITEMS;
 
 export function StudioFaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);

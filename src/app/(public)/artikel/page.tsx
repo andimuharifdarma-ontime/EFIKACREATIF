@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getPrisma } from "@/lib/db/prisma";
 import { mapArticleRow } from "@/lib/db/workspace-mapper";
+
+export const metadata: Metadata = {
+  title: "Artikel & Jurnal Strategi Branding",
+  description:
+    "Panduan praktis identitas merek, desain kemasan retail, persiapan brief, dan strategi visual dari tim Efika Creative.",
+  alternates: { canonical: "/artikel" },
+};
 
 export const dynamic = "force-dynamic";
 

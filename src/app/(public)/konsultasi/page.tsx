@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { ConsultationForm } from "@/features/public-site/components/ConsultationForm";
+
+export const metadata: Metadata = {
+  title: "Konsultasi & Pengajuan Brief Desain",
+  description:
+    "Kirim ringkasan kebutuhan brand, kemasan, atau animasi 2D Anda kepada tim Efika Creative Studio untuk memulai diskusi.",
+  alternates: { canonical: "/konsultasi" },
+};
 
 export default async function ConsultationPage({
   searchParams,

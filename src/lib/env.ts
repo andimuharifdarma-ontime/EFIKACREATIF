@@ -1,5 +1,6 @@
 export const appEnv = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://efikacreative.id",
   adminWaPhone: process.env.NEXT_PUBLIC_ADMIN_WA_PHONE || "6281382670872",
   adminWaDisplay: process.env.NEXT_PUBLIC_ADMIN_WA_DISPLAY || "+62 813-8267-0872",
   databaseUrl: process.env.DATABASE_URL || "",
