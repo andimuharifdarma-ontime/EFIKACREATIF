@@ -1,6 +1,16 @@
+import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { hashPassword } from "@/lib/auth/password";
 import { getPrisma } from "@/lib/db/prisma";
+
+const DEFAULT_MILESTONES = [
+  "Kickoff & Pemahaman Brief",
+  "Eksplorasi Konsep Visual",
+  "Presentasi Draft Awal",
+  "Tahap Revisi & Penyempurnaan",
+  "Finalisasi & Persiapan Master File",
+];
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({
@@ -14,7 +24,90 @@ const actionSchema = z.discriminatedUnion("action", [
     proofUrl: z.string().optional(),
     proofFileName: z.string().optional(),
   }),
+  z.object({
+    action: z.literal("ensure_client_access"),
+  }),
 ]);
+
+async function ensureClientAccountAndProject(quotation: {
+  id: string;
+  code: string;
+  clientName: string;
+  brandName: string;
+  clientEmail: string;
+  clientWa: string;
+  serviceTitle: string;
+  scopeBrief: string;
+  totalAmount: number;
+  ndaEnabled: boolean;
+}) {
+  const prisma = getPrisma()!;
+  const email = quotation.clientEmail.trim().toLowerCase();
+  let clientUser = await prisma.user.findUnique({ where: { email } });
+  let tempPassword: string | null = null;
+  let existingPersonalAccount = false;
+
+  if (!clientUser) {
+    tempPassword = `EFK-${randomInt(1000, 9999)}-TMP`;
+    const passwordHash = await hashPassword(tempPassword);
+    clientUser = await prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        fullName: quotation.clientName,
+        phoneWa: quotation.clientWa,
+        companyName: quotation.brandName,
+        role: "client",
+        mustChangePassword: true,
+        isActive: true,
+      },
+    });
+  } else if (clientUser.mustChangePassword) {
+    tempPassword = `EFK-${randomInt(1000, 9999)}-TMP`;
+    const passwordHash = await hashPassword(tempPassword);
+    clientUser = await prisma.user.update({
+      where: { id: clientUser.id },
+      data: { passwordHash },
+    });
+  } else {
+    existingPersonalAccount = true;
+  }
+
+  let project = await prisma.project.findFirst({
+    where: { quotationId: quotation.id },
+  });
+
+  if (!project) {
+    const projCount = await prisma.project.count();
+    const projCode = `PRJ-${String(projCount + 1).padStart(3, "0")}`;
+    project = await prisma.project.create({
+      data: {
+        code: projCode,
+        quotationId: quotation.id,
+        clientId: clientUser.id,
+        brandName: quotation.brandName,
+        title: `${quotation.serviceTitle} — ${quotation.brandName}`,
+        serviceCategory: quotation.serviceTitle,
+        briefFinal: quotation.scopeBrief,
+        totalValue: quotation.totalAmount,
+        progressPct: 0,
+        status: "menunggu_dp",
+        paymentStatus: "unpaid",
+        ndaEnabled: quotation.ndaEnabled,
+        deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+        milestones: {
+          create: DEFAULT_MILESTONES.map((title, idx) => ({
+            stepOrder: idx + 1,
+            title,
+            isCompleted: false,
+          })),
+        },
+      },
+    });
+  }
+
+  return { clientUser, project, tempPassword, existingPersonalAccount };
+}
 
 export async function GET(
   _request: Request,
@@ -28,9 +121,7 @@ export async function GET(
 
   const quotation = await prisma.quotation.findUnique({
     where: { dealToken: token },
-    include: {
-      payments: { orderBy: { createdAt: "desc" } },
-    },
+    include: { payments: { orderBy: { createdAt: "desc" } } },
   });
 
   if (!quotation) {
@@ -117,6 +208,23 @@ export async function POST(
       return NextResponse.json({ ok: true, quotation: updated });
     }
 
+    if (parsed.data.action === "ensure_client_access") {
+      if (quotation.status !== "dp_submitted" && quotation.status !== "verified") {
+        return NextResponse.json(
+          { error: "Konfirmasi DP 50% diperlukan terlebih dahulu." },
+          { status: 403 },
+        );
+      }
+      const provisioned = await ensureClientAccountAndProject(quotation);
+      return NextResponse.json({
+        ok: true,
+        tempPassword: provisioned.tempPassword,
+        existingPersonalAccount: provisioned.existingPersonalAccount,
+        projectCode: provisioned.project.code,
+      });
+    }
+
+    const provisioned = await ensureClientAccountAndProject(quotation);
     const payCount = await prisma.payment.count();
     const payCode = `PAY-${String(payCount + 1).padStart(3, "0")}`;
 
@@ -124,6 +232,7 @@ export async function POST(
       data: {
         code: payCode,
         quotationId: quotation.id,
+        projectId: provisioned.project.id,
         termType: "dp",
         method: parsed.data.method,
         source: "deal_link_01b",
@@ -142,12 +251,21 @@ export async function POST(
       data: {
         actorName: quotation.clientName,
         role: "client",
-        action: `Mengirim konfirmasi DP 50% (${parsed.data.method}) untuk ${quotation.code}`,
+        action: `Mengirim konfirmasi DP 50% (${parsed.data.method}) & mengaktifkan akun klien untuk ${quotation.code}`,
         entityCode: payCode,
       },
     });
 
-    return NextResponse.json({ ok: true, payment }, { status: 201 });
+    return NextResponse.json(
+      {
+        ok: true,
+        payment,
+        tempPassword: provisioned.tempPassword,
+        existingPersonalAccount: provisioned.existingPersonalAccount,
+        projectCode: provisioned.project.code,
+      },
+      { status: 201 },
+    );
   } catch {
     return NextResponse.json({ error: "Gagal memproses aksi penawaran." }, { status: 500 });
   }

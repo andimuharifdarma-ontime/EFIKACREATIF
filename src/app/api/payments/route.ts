@@ -170,8 +170,27 @@ export async function PATCH(request: Request) {
         });
       }
 
-      // 2. Auto-create Active Project with 5 milestones and forward brief to Studio
-      if (!linkedProjectId) {
+      // 2. Activate existing menunggu_dp project or create new active project
+      const existingProj = linkedProjectId
+        ? await prisma.project.findUnique({ where: { id: linkedProjectId } })
+        : await prisma.project.findFirst({ where: { quotationId: payment.quotationId } });
+
+      if (existingProj) {
+        await prisma.project.update({
+          where: { id: existingProj.id },
+          data: {
+            status: existingProj.status === "menunggu_dp" ? "berjalan" : existingProj.status,
+            paymentStatus: "dp_verified",
+            progressPct: Math.max(existingProj.progressPct, 10),
+          },
+        });
+        await prisma.projectMilestone.updateMany({
+          where: { projectId: existingProj.id, stepOrder: 1 },
+          data: { isCompleted: true, completedAt: new Date() },
+        });
+        linkedProjectId = existingProj.id;
+        createdProjectCode = existingProj.code;
+      } else {
         const projCount = await prisma.project.count();
         createdProjectCode = `PRJ-${String(projCount + 1).padStart(3, "0")}`;
         const newProj = await prisma.project.create({

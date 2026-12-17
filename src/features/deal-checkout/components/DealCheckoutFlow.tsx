@@ -1,64 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Lock, MessageCircle } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
-import type { UploadedFileResult } from "@/components/ui/FileUploadField";
-import type { PaymentMethod, QuotationRecord } from "@/lib/domain/types";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
+import { useDealCheckout } from "../hooks/useDealCheckout";
 import { DealStepSop } from "./DealStepSop";
 import { DealStepPayment } from "./DealStepPayment";
 import { DealStepReceipt } from "./DealStepReceipt";
 
-interface DealCheckoutFlowProps {
-  token: string;
-}
+export function DealCheckoutFlow({ token }: { token: string }) {
+  const flow = useDealCheckout(token);
 
-export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
-  const [quotation, setQuotation] = useState<QuotationRecord | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [sopChecked, setSopChecked] = useState(false);
-  const [ndaEnabled, setNdaEnabled] = useState(false);
-  const [method, setMethod] = useState<PaymentMethod>("transfer");
-  const [proof, setProof] = useState<UploadedFileResult | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch(`/api/deals/${encodeURIComponent(token)}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) {
-          if (active) setNotFound(true);
-          return;
-        }
-        const data = await res.json();
-        if (!active) return;
-        const qt = data.quotation as QuotationRecord;
-        setQuotation(qt);
-        setSopChecked(Boolean(qt.sopAcceptedAt));
-        setNdaEnabled(qt.ndaEnabled);
-        if (qt.status === "verified" || qt.status === "dp_submitted") setStep(3);
-        else if (qt.status === "sop_accepted") setStep(2);
-      } catch {
-        if (active) setNotFound(true);
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [token]);
-
-  if (loading) {
+  if (flow.loading) {
     return (
       <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-6">
         <p className="text-sm text-efika-secondary">Memuat tautan penawaran...</p>
@@ -66,7 +19,7 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
     );
   }
 
-  if (notFound || !quotation) {
+  if (flow.notFound || !flow.quotation) {
     return (
       <div className="min-h-screen bg-efika-canvas flex items-center justify-center p-6">
         <div className="max-w-md rounded-2xl border border-efika-border bg-white p-8 text-center space-y-3">
@@ -81,80 +34,10 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
     );
   }
 
+  const { quotation } = flow;
   const waConfirmUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya ${quotation.clientName} (${quotation.brandName}) sudah meninjau Penawaran ${quotation.code}, menyetujui SOP, dan mengunggah konfirmasi DP 50% (${formatRupiah(quotation.dpAmount)}). Mohon bantu verifikasinya.`,
   );
-
-  async function handleConfirmSop() {
-    if (!sopChecked || !quotation) return;
-    setSubmitting(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/deals/${encodeURIComponent(quotation.dealToken)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "accept_sop",
-          ndaEnabled,
-          signerName: quotation.clientName,
-        }),
-      });
-      if (!res.ok) {
-        setError("Gagal menyimpan persetujuan SOP.");
-        return;
-      }
-      setQuotation((prev) =>
-        prev
-          ? { ...prev, sopAcceptedAt: new Date().toISOString(), ndaEnabled, status: "sop_accepted" }
-          : prev,
-      );
-      setStep(2);
-    } catch {
-      setError("Gagal menghubungi server.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleSubmitDp() {
-    if (!quotation) return;
-    if (method !== "tunai_onsite" && !proof) {
-      setError("Mohon unggah bukti transfer atau resi QRIS terlebih dahulu.");
-      return;
-    }
-
-    setSubmitting(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/deals/${encodeURIComponent(quotation.dealToken)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "submit_dp",
-          method,
-          proofUrl: proof?.url,
-          proofFileName: proof?.fileName,
-        }),
-      });
-      if (!res.ok) {
-        setError("Gagal mengirim bukti pembayaran DP.");
-        return;
-      }
-      setQuotation((prev) => (prev ? { ...prev, status: "dp_submitted", ndaEnabled } : prev));
-      setStep(3);
-    } catch {
-      setError("Gagal menghubungi server.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function handleCopyCredentials() {
-    if (!quotation) return;
-    navigator.clipboard?.writeText(`Email Login: ${quotation.clientEmail}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
 
   return (
     <div className="min-h-screen bg-efika-canvas">
@@ -198,13 +81,13 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
             {[
               { id: 1 as const, label: "1. SOP & NDA" },
               { id: 2 as const, label: "2. Bayar DP 50%" },
-              { id: 3 as const, label: "3. Konfirmasi & Kuitansi" },
+              { id: 3 as const, label: "3. Konfirmasi & Akun" },
             ].map((s) => (
               <span
                 key={s.id}
                 className={cn(
                   "rounded-full px-3.5 py-1.5 text-xs font-semibold border",
-                  step === s.id
+                  flow.step === s.id
                     ? "border-efika-coral bg-efika-coral text-white"
                     : "border-efika-border bg-white text-efika-secondary",
                 )}
@@ -215,42 +98,44 @@ export function DealCheckoutFlow({ token }: DealCheckoutFlowProps) {
           </div>
         </div>
 
-        {error && (
+        {flow.error && (
           <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700">
-            {error}
+            {flow.error}
           </p>
         )}
 
-        {step === 1 && (
+        {flow.step === 1 && (
           <DealStepSop
             quotation={quotation}
-            sopChecked={sopChecked}
-            ndaEnabled={ndaEnabled}
-            onSopChange={setSopChecked}
-            onNdaChange={setNdaEnabled}
-            onConfirm={() => void handleConfirmSop()}
+            sopChecked={flow.sopChecked}
+            ndaEnabled={flow.ndaEnabled}
+            onSopChange={flow.setSopChecked}
+            onNdaChange={flow.setNdaEnabled}
+            onConfirm={() => void flow.confirmSop()}
           />
         )}
-        {step === 2 && (
+        {flow.step === 2 && (
           <DealStepPayment
             quotation={quotation}
-            method={method}
-            proof={proof}
-            submitting={submitting}
-            onMethodChange={setMethod}
-            onProofChange={setProof}
-            onBack={() => setStep(1)}
-            onSubmit={() => void handleSubmitDp()}
+            method={flow.method}
+            proof={flow.proof}
+            submitting={flow.submitting}
+            onMethodChange={flow.setMethod}
+            onProofChange={flow.setProof}
+            onBack={() => flow.setStep(1)}
+            onSubmit={() => void flow.submitDp()}
           />
         )}
-        {step === 3 && (
+        {flow.step === 3 && (
           <DealStepReceipt
             quotation={quotation}
-            ndaEnabled={ndaEnabled}
-            tempPassword="Dikirim via WA setelah DP diverifikasi Admin"
+            receiptCode={flow.receiptCode}
+            ndaEnabled={flow.ndaEnabled}
+            tempPassword={flow.tempPassword}
+            existingPersonalAccount={flow.existingPersonalAccount}
             waConfirmUrl={waConfirmUrl}
-            copied={copied}
-            onCopy={handleCopyCredentials}
+            copied={flow.copied}
+            onCopy={flow.copyCredentials}
           />
         )}
       </main>
