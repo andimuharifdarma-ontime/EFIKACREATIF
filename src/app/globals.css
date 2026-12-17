@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-rethink-sans), "Rethink Sans", system-ui, -apple-system, sans-serif;
+  --font-serif-accent: var(--font-instrument-serif), Georgia, serif;
 
   /* Official Efika Creative Brand Tokens */
   --color-efika-coral: #ff4632;
@@ -87,6 +88,32 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Expressive editorial italic serif emphasis (used strictly for 1-2 accent words) */
+.font-editorial-italic {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Subtle architectural side rails (ATM Keitoto) */
+.efika-rail-shell {
+  border-inline: 1px solid var(--pub-border);
+}
+
+/* Monumental vertical fading wordmark (ATM Keitoto / Kretya) */
+.efika-wordmark-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(250, 248, 245, 0.22) 0%,
+    rgba(250, 248, 245, 0.08) 58%,
+    rgba(250, 248, 245, 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 :focus-visible {

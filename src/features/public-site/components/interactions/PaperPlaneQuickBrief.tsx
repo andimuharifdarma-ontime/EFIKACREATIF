@@ -74,12 +74,17 @@ export function PaperPlaneQuickBrief() {
       <div className="relative overflow-hidden rounded-[26px] border border-[var(--pub-border)] bg-[var(--pub-surface)] p-6 sm:p-10 lg:p-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 space-y-3">
-            <p className="text-[12.5px] font-semibold text-[#ff4632]">Kirim Catatan Singkat</p>
+            <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#ff4632] tabular-nums">
+              [ 06 ] Mulai dari Satu Titik
+            </p>
             <h2
               id="quick-brief-heading"
-              className="text-3xl sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]"
+              className="text-3xl sm:text-[38px] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--pub-ink)]"
             >
-              Punya gambaran awal? Kirim 1 catatan santai ke studio.
+              Tidak perlu brief yang{" "}
+              <span className="font-editorial-italic text-[#ff4632] text-[1.12em]">
+                sempurna.
+              </span>
             </h2>
             <p className="text-[14.5px] leading-[1.65] text-[var(--pub-secondary)]">
               Belum perlu brief panjang. Tulis saja apa yang sedang Anda bangun — tim Efika

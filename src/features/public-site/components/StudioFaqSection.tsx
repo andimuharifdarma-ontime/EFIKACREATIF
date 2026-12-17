@@ -16,9 +16,14 @@ export function StudioFaqSection() {
     <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-[72px] lg:py-24">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
         <ScrollReveal className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-          <p className="text-[12.5px] font-semibold text-[#ff4632]">Tanya Jawab</p>
-          <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--pub-ink)]">
-            Hal yang sering ditanyakan sebelum mulai berkolaborasi.
+          <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#ff4632] tabular-nums">
+            [ 07 ] Tanya Jawab
+          </p>
+          <h2 className="text-3xl sm:text-[38px] font-bold tracking-[-0.03em] leading-[1.1] text-[var(--pub-ink)]">
+            Hal yang sering ditanyakan sebelum mulai{" "}
+            <span className="font-editorial-italic text-[#ff4632] text-[1.12em]">
+              berdiskusi.
+            </span>
           </h2>
           <p className="text-[14.5px] leading-[1.6] text-[var(--pub-secondary)]">
             Masih ada pertanyaan seputar proses kreatif, tenggat, atau kebutuhan khusus brand

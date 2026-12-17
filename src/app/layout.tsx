@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Rethink_Sans } from "next/font/google";
+import { Instrument_Serif, Rethink_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { appEnv } from "@/lib/env";
@@ -9,6 +9,14 @@ const rethinkSans = Rethink_Sans({
   weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   variable: "--font-rethink-sans",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -82,7 +90,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={rethinkSans.variable}>
+    <html lang="id" className={`${rethinkSans.variable} ${instrumentSerif.variable}`}>
       <body className="min-h-screen bg-efika-canvas text-efika-ink antialiased selection:bg-efika-coral/15 selection:text-efika-ink">
         <AppProviders>{children}</AppProviders>
       </body>

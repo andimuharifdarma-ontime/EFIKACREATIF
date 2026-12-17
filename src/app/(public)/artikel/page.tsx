@@ -28,10 +28,15 @@ export default async function ArticlesPage() {
   return (
     <div className="bg-[var(--pub-bg)] text-[var(--pub-ink)]">
       <section className="mx-auto max-w-[1440px] px-5 pt-10 pb-16 sm:px-8 lg:px-[72px] lg:pt-[52px] lg:pb-[72px] space-y-8">
-        <div className="max-w-3xl space-y-2.5">
-          <p className="text-[12.5px] font-semibold text-[#ff4632]">Artikel &amp; Jurnal Studio</p>
-          <h1 className="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--pub-ink)]">
-            Catatan Strategi Visual &amp; Branding
+        <div className="max-w-3xl space-y-2.5 border-b border-[var(--pub-border)] pb-7">
+          <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#ff4632] tabular-nums">
+            [ 01 ] Jurnal Studio
+          </p>
+          <h1 className="text-3xl sm:text-[48px] font-bold tracking-[-0.035em] leading-[1.06] text-[var(--pub-ink)]">
+            Catatan Strategi Visual &amp;{" "}
+            <span className="font-editorial-italic text-[#ff4632] text-[1.12em]">
+              Branding.
+            </span>
           </h1>
           <p className="text-[15px] leading-[1.6] text-[var(--pub-secondary)]">
             Pemikiran praktis seputar identitas merek, persiapan brief, kemasan produk, dan
