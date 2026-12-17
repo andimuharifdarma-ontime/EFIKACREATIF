@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GalleryPrintFrame } from "./motion/GalleryPrintFrame";
-import { ScrollParallaxColumn } from "./motion/ScrollParallaxColumn";
+import { Gallery3DStageSlot } from "./motion/Gallery3DStageSlot";
 import { ArtworkDetailModal, type GalleryArtwork } from "./ArtworkDetailModal";
 
 const EXHIBITION_WORKS: GalleryArtwork[] = [
@@ -55,13 +55,13 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     deliverables: ["Desain Karakter 2D", "Storyboard", "Video Explainer 60 Detik"],
   },
   {
-    id: "luna-studio",
-    title: "Luna Interior Studio",
+    id: "kopi-senja-collateral",
+    title: "Kopi Senja Stationery & Collateral",
     discipline: "Visual Brand Identity",
-    year: "2025",
+    year: "2026",
     image: "/images/figma/pf-luna-studio.png",
-    note: "Identitas arsitektural minimalis dengan keseimbangan monokrom dan sentuhan tekstur hangat.",
-    deliverables: ["Logo & Monogram", "Collateral Studio", "Profil Digital"],
+    note: "Sistem identitas cetak terpadu mulai dari panduan merek, kemasan cup, totebag kanvas, hingga kartu nama bertekstur.",
+    deliverables: ["Brand Guidelines Book", "Packaging Cup & Totebag", "Stationery & Kartu Nama"],
   },
 ];
 
@@ -95,6 +95,7 @@ function GalleryPiece({
     >
       <GalleryPrintFrame
         cursorLabel="Lihat ↗"
+        disableScrollPitch
         delay={delay}
         className={cn("w-full bg-[var(--pub-surface-soft)]", aspectClass)}
       >
@@ -126,7 +127,7 @@ export function PortfolioShowcaseSection() {
     <section
       id="karya"
       aria-labelledby="portfolio-heading"
-      className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-14 lg:py-24 space-y-12 lg:space-y-16"
+      className="mx-auto max-w-[1440px] overflow-x-clip px-5 py-14 sm:px-8 lg:px-14 lg:py-24 space-y-12 lg:space-y-16"
     >
       <div className="flex items-baseline justify-between gap-4 border-t border-[var(--pub-border)] pt-6">
         <h2
@@ -144,11 +145,11 @@ export function PortfolioShowcaseSection() {
         </Link>
       </div>
 
-      {/* Exhibition Wall — Asymmetric Pure Photography Spreads */}
-      <div className="space-y-12 lg:space-y-20">
-        {/* Spread 1: 7:5 Asymmetric with Dual-Depth Parallax */}
+      {/* Exhibition Wall — Symmetric 3D Side-Entry, Horizontal Sway & Reversible Tilt */}
+      <div className="space-y-14 lg:space-y-24">
+        {/* Spread 1: 7:5 Asymmetric (Masuk dari Kiri & Kanan) */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-10">
-          <ScrollParallaxColumn offset={12} className="md:col-span-7">
+          <Gallery3DStageSlot direction="left" className="md:col-span-7">
             <GalleryPiece
               work={EXHIBITION_WORKS[0]}
               aspectClass="aspect-[16/11]"
@@ -157,22 +158,22 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[0])}
             />
-          </ScrollParallaxColumn>
-          <ScrollParallaxColumn offset={42} className="md:col-span-5 md:mt-16">
+          </Gallery3DStageSlot>
+          <Gallery3DStageSlot direction="right" className="md:col-span-5 md:mt-16">
             <GalleryPiece
               work={EXHIBITION_WORKS[1]}
               aspectClass="aspect-[4/5]"
-              delay={0.1}
+              delay={0.08}
               isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[1].id}
               onEnter={() => setHoveredId(EXHIBITION_WORKS[1].id)}
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[1])}
             />
-          </ScrollParallaxColumn>
+          </Gallery3DStageSlot>
         </div>
 
         {/* Spread 2: Full-Width Cinematic Feature */}
-        <ScrollParallaxColumn offset={18}>
+        <Gallery3DStageSlot direction="wide">
           <GalleryPiece
             work={EXHIBITION_WORKS[2]}
             aspectClass="aspect-[16/10] sm:aspect-[21/10]"
@@ -181,11 +182,11 @@ export function PortfolioShowcaseSection() {
             onLeave={() => setHoveredId(null)}
             onOpen={() => setSelected(EXHIBITION_WORKS[2])}
           />
-        </ScrollParallaxColumn>
+        </Gallery3DStageSlot>
 
-        {/* Spread 3: 5:7 Reversed Asymmetric with Dual-Depth Parallax */}
+        {/* Spread 3: 5:7 Reversed Asymmetric (Masuk dari Kiri & Kanan) */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-10">
-          <ScrollParallaxColumn offset={38} className="md:col-span-5">
+          <Gallery3DStageSlot direction="left" className="md:col-span-5">
             <GalleryPiece
               work={EXHIBITION_WORKS[3]}
               aspectClass="aspect-[4/5]"
@@ -194,22 +195,22 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[3])}
             />
-          </ScrollParallaxColumn>
-          <ScrollParallaxColumn offset={12} className="md:col-span-7 md:mt-14">
+          </Gallery3DStageSlot>
+          <Gallery3DStageSlot direction="right" className="md:col-span-7 md:mt-14">
             <GalleryPiece
               work={EXHIBITION_WORKS[4]}
               aspectClass="aspect-[16/10]"
-              delay={0.1}
+              delay={0.08}
               isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[4].id}
               onEnter={() => setHoveredId(EXHIBITION_WORKS[4].id)}
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[4])}
             />
-          </ScrollParallaxColumn>
+          </Gallery3DStageSlot>
         </div>
 
         {/* Spread 4: Centered Editorial Monograph */}
-        <ScrollParallaxColumn offset={16} className="mx-auto max-w-[1040px]">
+        <Gallery3DStageSlot direction="wide" className="mx-auto max-w-[1040px]">
           <GalleryPiece
             work={EXHIBITION_WORKS[5]}
             aspectClass="aspect-[16/9]"
@@ -218,7 +219,7 @@ export function PortfolioShowcaseSection() {
             onLeave={() => setHoveredId(null)}
             onOpen={() => setSelected(EXHIBITION_WORKS[5])}
           />
-        </ScrollParallaxColumn>
+        </Gallery3DStageSlot>
       </div>
 
       <ArtworkDetailModal artwork={selected} onClose={() => setSelected(null)} />

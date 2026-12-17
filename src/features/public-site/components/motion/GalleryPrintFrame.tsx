@@ -16,6 +16,7 @@ interface GalleryPrintFrameProps {
   cursorLabel?: string;
   enableTilt?: boolean;
   immediate?: boolean;
+  disableScrollPitch?: boolean;
   delay?: number;
   className?: string;
   onClick?: () => void;
@@ -23,9 +24,9 @@ interface GalleryPrintFrameProps {
 
 /**
  * Physical 3D print-studio wrapper (100% pure GPU CSS 3D transforms):
- * - Smooth scroll-driven 3D perspective pitch (`rotateX: 9deg -> 0deg -> -4deg`) as frame travels viewport
+ * - Optional scroll-driven 3D perspective pitch (`rotateX: 9deg -> 0deg -> -4deg`)
  * - Unmasks artworks smoothly like lifting a print sleeve (`clipPath` curtain reveal)
- * - Optional spring-lagged editorial cursor loupe (`cursorLabel`) on desktop fine pointers
+ * - Unclipped spring-lagged editorial cursor loupe (`cursorLabel`) on desktop fine pointers
  * - Optional micro-tactile 3D print weight tilt (`enableTilt`)
  */
 export function GalleryPrintFrame({
@@ -33,6 +34,7 @@ export function GalleryPrintFrame({
   cursorLabel,
   enableTilt = false,
   immediate = false,
+  disableScrollPitch = false,
   delay = 0,
   className,
   onClick,
@@ -41,6 +43,8 @@ export function GalleryPrintFrame({
   const outerRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
+
+  const skipScrollPitch = Boolean(reduced || immediate || disableScrollPitch);
 
   // Continuous 3D scroll perspective pitch (pure GPU compositor, zero React re-renders)
   const { scrollYProgress } = useScroll({
@@ -55,12 +59,12 @@ export function GalleryPrintFrame({
   const scrollRotateX = useTransform(
     smoothScroll,
     [0, 0.35, 0.7, 1],
-    reduced || immediate ? [0, 0, 0, 0] : [9, 0, 0, -4.5],
+    skipScrollPitch ? [0, 0, 0, 0] : [9, 0, 0, -4.5],
   );
   const scrollScale = useTransform(
     smoothScroll,
     [0, 0.35, 0.78, 1],
-    reduced || immediate ? [1, 1, 1, 1] : [0.96, 1, 1, 0.975],
+    skipScrollPitch ? [1, 1, 1, 1] : [0.96, 1, 1, 0.975],
   );
 
   // Spring-lagged cursor loupe coordinates (120fps MotionValues)
@@ -106,7 +110,7 @@ export function GalleryPrintFrame({
     <div ref={outerRef} style={{ perspective: "1200px" }} className="w-full">
       <motion.div
         initial={
-          reduced
+          reduced || disableScrollPitch
             ? { opacity: 1 }
             : { clipPath: "inset(8% 0% 0% 0% round 16px)", opacity: 0.4, y: 20 }
         }
@@ -115,11 +119,11 @@ export function GalleryPrintFrame({
         viewport={immediate ? undefined : { once: true, amount: 0.14 }}
         transition={{ duration: 0.72, delay, ease: [0.23, 1, 0.32, 1] }}
         style={
-          reduced || immediate
+          skipScrollPitch
             ? undefined
             : { rotateX: scrollRotateX, scale: scrollScale, transformStyle: "preserve-3d" }
         }
-        className="w-full will-change-transform"
+        className="relative w-full will-change-transform"
       >
         <motion.div
           onClick={onClick}
@@ -141,14 +145,15 @@ export function GalleryPrintFrame({
               : undefined
           }
           className={cn(
-            "relative overflow-hidden rounded-[16px] will-change-transform",
+            "relative will-change-transform",
             cursorLabel && "lg:cursor-none",
-            className,
           )}
         >
-          {children}
+          <div className={cn("relative overflow-hidden rounded-[16px]", className)}>
+            {children}
+          </div>
 
-          {/* Subtle tactile gallery loupe cursor (mouse-only desktop) */}
+          {/* Unclipped tactile gallery loupe cursor (mouse-only desktop) */}
           {cursorLabel && !reduced && (
             <motion.span
               aria-hidden="true"
@@ -158,7 +163,7 @@ export function GalleryPrintFrame({
                 scale: hovered ? (pressed ? 0.88 : 1) : 0.72,
               }}
               transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className="pointer-events-none hidden lg:inline-flex items-center justify-center absolute top-0 left-0 z-30 -ml-11 -mt-11 h-[88px] w-[88px] rounded-full border border-white/30 bg-[#1c1c1e]/82 text-[11.5px] font-semibold tracking-wide text-[#faf8f5] backdrop-blur-md shadow-xl"
+              className="pointer-events-none hidden lg:inline-flex items-center justify-center absolute top-0 left-0 z-30 -ml-11 -mt-11 h-[88px] w-[88px] rounded-full border border-white/30 bg-[#1c1c1e]/86 text-[11.5px] font-semibold tracking-wide text-[#faf8f5] backdrop-blur-md shadow-xl"
             >
               {cursorLabel}
             </motion.span>
