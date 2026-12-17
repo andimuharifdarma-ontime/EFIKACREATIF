@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ScrollReveal } from "./ScrollReveal";
+import { GalleryPrintFrame } from "./motion/GalleryPrintFrame";
 import { ArtworkDetailModal, type GalleryArtwork } from "./ArtworkDetailModal";
 
 const EXHIBITION_WORKS: GalleryArtwork[] = [
@@ -67,6 +67,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
 function GalleryPiece({
   work,
   aspectClass,
+  delay = 0,
   isDimmed,
   onEnter,
   onLeave,
@@ -74,42 +75,45 @@ function GalleryPiece({
 }: {
   work: GalleryArtwork;
   aspectClass: string;
+  delay?: number;
   isDimmed: boolean;
   onEnter: () => void;
   onLeave: () => void;
   onOpen: () => void;
 }) {
   return (
-    <ScrollReveal variant="scale">
-      <button
-        type="button"
-        onClick={onOpen}
-        onPointerEnter={onEnter}
-        onPointerLeave={onLeave}
-        className={cn(
-          "group block w-full text-left space-y-3 cursor-pointer transition-[opacity,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
-          isDimmed && "lg:opacity-55",
-        )}
+    <button
+      type="button"
+      onClick={onOpen}
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
+      className={cn(
+        "group block w-full text-left space-y-3 cursor-pointer transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        isDimmed && "lg:opacity-55",
+      )}
+    >
+      <GalleryPrintFrame
+        cursorLabel="Lihat ↗"
+        delay={delay}
+        className={cn("w-full bg-[var(--pub-surface-soft)]", aspectClass)}
       >
-        <div className={cn("w-full overflow-hidden rounded-[16px] bg-[var(--pub-surface-soft)]", aspectClass)}>
-          <img
-            src={work.image}
-            alt={`${work.title} — ${work.discipline} oleh Efika Creative`}
-            className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.035]"
-          />
-        </div>
+        <img
+          src={work.image}
+          alt={`${work.title} — ${work.discipline} oleh Efika Creative`}
+          className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.035]"
+        />
+      </GalleryPrintFrame>
 
-        {/* Museum-plaque caption only: Title left, Discipline · Year right */}
-        <div className="flex items-baseline justify-between gap-4 px-0.5">
-          <h3 className="text-[16.5px] sm:text-[18px] font-semibold tracking-tight text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
-            {work.title}
-          </h3>
-          <span className="shrink-0 text-[12.5px] text-[var(--pub-muted)] tabular-nums">
-            {work.discipline} · {work.year}
-          </span>
-        </div>
-      </button>
-    </ScrollReveal>
+      {/* Museum-plaque caption only: Title left, Discipline · Year right */}
+      <div className="flex items-baseline justify-between gap-4 px-0.5">
+        <h3 className="text-[16.5px] sm:text-[18px] font-semibold tracking-tight text-[var(--pub-ink)] group-hover:text-[#ff4632] transition-colors">
+          {work.title}
+        </h3>
+        <span className="shrink-0 text-[12.5px] text-[var(--pub-muted)] tabular-nums">
+          {work.discipline} · {work.year}
+        </span>
+      </div>
+    </button>
   );
 }
 
@@ -157,6 +161,7 @@ export function PortfolioShowcaseSection() {
             <GalleryPiece
               work={EXHIBITION_WORKS[1]}
               aspectClass="aspect-[4/5]"
+              delay={0.1}
               isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[1].id}
               onEnter={() => setHoveredId(EXHIBITION_WORKS[1].id)}
               onLeave={() => setHoveredId(null)}
@@ -191,6 +196,7 @@ export function PortfolioShowcaseSection() {
             <GalleryPiece
               work={EXHIBITION_WORKS[4]}
               aspectClass="aspect-[16/10]"
+              delay={0.1}
               isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[4].id}
               onEnter={() => setHoveredId(EXHIBITION_WORKS[4].id)}
               onLeave={() => setHoveredId(null)}

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
@@ -16,6 +17,15 @@ const LINKS = [
 const STUDIO_EMAIL = "halo@efikacreative.id";
 
 export function PublicFooter() {
+  const reduced = useReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [44, 0]);
+  const wordmarkOpacity = useTransform(scrollYProgress, [0, 0.85], reduced ? [1, 1] : [0.3, 1]);
+
   const [wibTime, setWibTime] = useState("--:--");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -45,7 +55,7 @@ export function PublicFooter() {
   }
 
   return (
-    <footer className="bg-[#111113] text-[#faf8f5]">
+    <footer ref={footerRef} className="bg-[#111113] text-[#faf8f5] overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-5 pt-16 pb-10 sm:px-8 lg:px-14 lg:pt-20 space-y-14">
         <div className="flex flex-col justify-between gap-8 border-b border-white/10 pb-10 md:flex-row md:items-end">
           <div className="space-y-3">
@@ -87,10 +97,13 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <p className="efika-wordmark-fade text-center text-[13vw] sm:text-[11.5vw] lg:text-[138px] font-bold tracking-[-0.045em] leading-[0.86] select-none">
+        <div className="space-y-4 overflow-hidden">
+          <motion.p
+            style={{ y: wordmarkY, opacity: wordmarkOpacity }}
+            className="efika-wordmark-fade text-center text-[13vw] sm:text-[11.5vw] lg:text-[138px] font-bold tracking-[-0.045em] leading-[0.86] select-none will-change-transform"
+          >
             efika creative
-          </p>
+          </motion.p>
           <p className="text-center text-[12px] text-white/35">
             © 2026 Efika Creative Studio · Bandung, Indonesia
           </p>
