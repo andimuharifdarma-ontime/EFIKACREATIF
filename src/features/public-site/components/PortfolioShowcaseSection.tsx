@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GalleryPrintFrame } from "./motion/GalleryPrintFrame";
+import { ScrollParallaxColumn } from "./motion/ScrollParallaxColumn";
 import { ArtworkDetailModal, type GalleryArtwork } from "./ArtworkDetailModal";
 
 const EXHIBITION_WORKS: GalleryArtwork[] = [
@@ -145,9 +146,9 @@ export function PortfolioShowcaseSection() {
 
       {/* Exhibition Wall — Asymmetric Pure Photography Spreads */}
       <div className="space-y-12 lg:space-y-20">
-        {/* Spread 1: 7:5 Asymmetric */}
+        {/* Spread 1: 7:5 Asymmetric with Dual-Depth Parallax */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-10">
-          <div className="md:col-span-7">
+          <ScrollParallaxColumn offset={12} className="md:col-span-7">
             <GalleryPiece
               work={EXHIBITION_WORKS[0]}
               aspectClass="aspect-[16/11]"
@@ -156,8 +157,8 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[0])}
             />
-          </div>
-          <div className="md:col-span-5 md:mt-16">
+          </ScrollParallaxColumn>
+          <ScrollParallaxColumn offset={42} className="md:col-span-5 md:mt-16">
             <GalleryPiece
               work={EXHIBITION_WORKS[1]}
               aspectClass="aspect-[4/5]"
@@ -167,22 +168,24 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[1])}
             />
-          </div>
+          </ScrollParallaxColumn>
         </div>
 
         {/* Spread 2: Full-Width Cinematic Feature */}
-        <GalleryPiece
-          work={EXHIBITION_WORKS[2]}
-          aspectClass="aspect-[16/10] sm:aspect-[21/10]"
-          isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[2].id}
-          onEnter={() => setHoveredId(EXHIBITION_WORKS[2].id)}
-          onLeave={() => setHoveredId(null)}
-          onOpen={() => setSelected(EXHIBITION_WORKS[2])}
-        />
+        <ScrollParallaxColumn offset={18}>
+          <GalleryPiece
+            work={EXHIBITION_WORKS[2]}
+            aspectClass="aspect-[16/10] sm:aspect-[21/10]"
+            isDimmed={hoveredId !== null && hoveredId !== EXHIBITION_WORKS[2].id}
+            onEnter={() => setHoveredId(EXHIBITION_WORKS[2].id)}
+            onLeave={() => setHoveredId(null)}
+            onOpen={() => setSelected(EXHIBITION_WORKS[2])}
+          />
+        </ScrollParallaxColumn>
 
-        {/* Spread 3: 5:7 Reversed Asymmetric */}
+        {/* Spread 3: 5:7 Reversed Asymmetric with Dual-Depth Parallax */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-10">
-          <div className="md:col-span-5">
+          <ScrollParallaxColumn offset={38} className="md:col-span-5">
             <GalleryPiece
               work={EXHIBITION_WORKS[3]}
               aspectClass="aspect-[4/5]"
@@ -191,8 +194,8 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[3])}
             />
-          </div>
-          <div className="md:col-span-7 md:mt-14">
+          </ScrollParallaxColumn>
+          <ScrollParallaxColumn offset={12} className="md:col-span-7 md:mt-14">
             <GalleryPiece
               work={EXHIBITION_WORKS[4]}
               aspectClass="aspect-[16/10]"
@@ -202,11 +205,11 @@ export function PortfolioShowcaseSection() {
               onLeave={() => setHoveredId(null)}
               onOpen={() => setSelected(EXHIBITION_WORKS[4])}
             />
-          </div>
+          </ScrollParallaxColumn>
         </div>
 
         {/* Spread 4: Centered Editorial Monograph */}
-        <div className="mx-auto max-w-[1040px]">
+        <ScrollParallaxColumn offset={16} className="mx-auto max-w-[1040px]">
           <GalleryPiece
             work={EXHIBITION_WORKS[5]}
             aspectClass="aspect-[16/9]"
@@ -215,7 +218,7 @@ export function PortfolioShowcaseSection() {
             onLeave={() => setHoveredId(null)}
             onOpen={() => setSelected(EXHIBITION_WORKS[5])}
           />
-        </div>
+        </ScrollParallaxColumn>
       </div>
 
       <ArtworkDetailModal artwork={selected} onClose={() => setSelected(null)} />

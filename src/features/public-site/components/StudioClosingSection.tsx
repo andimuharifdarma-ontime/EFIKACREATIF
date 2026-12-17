@@ -1,32 +1,92 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.23, 1, 0.32, 1];
+const CLOSING_WORDS: { text: string; accent?: boolean }[] = [
+  { text: "Efika" },
+  { text: "Creative" },
+  { text: "merancang" },
+  { text: "identitas" },
+  { text: "merek," },
+  { text: "kemasan," },
+  { text: "dan" },
+  { text: "animasi" },
+  { text: "2D" },
+  { text: "yang" },
+  { text: "hangat", accent: true },
+  { text: "dan", accent: true },
+  { text: "mudah", accent: true },
+  { text: "diingat", accent: true },
+  { text: "—" },
+  { text: "dari" },
+  { text: "Bandung" },
+  { text: "untuk" },
+  { text: "bisnis" },
+  { text: "bertumbuh." },
+];
+
+function ScrubbedWord({
+  word,
+  accent,
+  progress,
+  range,
+  reduced,
+}: {
+  word: string;
+  accent?: boolean;
+  progress: MotionValue<number>;
+  range: [number, number];
+  reduced: boolean | null;
+}) {
+  const opacity = useTransform(progress, range, reduced ? [1, 1] : [0.18, 1]);
+
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={
+        accent
+          ? "inline-block font-editorial-italic text-[#ff4632] text-[1.12em] mr-[0.26em]"
+          : "inline-block mr-[0.26em]"
+      }
+    >
+      {word}
+    </motion.span>
+  );
+}
 
 export function StudioClosingSection() {
   const reduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 84%", "center 46%"],
+  });
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Tentang Efika Creative"
       className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-14 lg:py-32"
     >
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 26, clipPath: "inset(0% 0% 12% 0%)" }}
-        whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
-        viewport={{ once: true, amount: 0.28 }}
-        transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
-        className="max-w-[920px] space-y-8"
-      >
-        <p className="text-2xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.24] tracking-[-0.025em] text-[var(--pub-ink)]">
-          Efika Creative merancang identitas merek, kemasan, dan animasi 2D yang{" "}
-          <span className="font-editorial-italic text-[#ff4632] text-[1.12em]">
-            hangat dan mudah diingat
-          </span>{" "}
-          — dari Bandung untuk bisnis bertumbuh.
+      <div className="max-w-[920px] space-y-8">
+        <p className="text-2xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.26] tracking-[-0.025em] text-[var(--pub-ink)]">
+          {CLOSING_WORDS.map((item, idx) => {
+            const start = idx / CLOSING_WORDS.length;
+            const end = Math.min(1, start + 1.8 / CLOSING_WORDS.length);
+            return (
+              <ScrubbedWord
+                key={`${item.text}-${idx}`}
+                word={item.text}
+                accent={item.accent}
+                progress={scrollYProgress}
+                range={[start, end]}
+                reduced={reduced}
+              />
+            );
+          })}
         </p>
 
         <div className="flex flex-wrap items-center gap-6 text-[15px] font-semibold">
@@ -46,7 +106,7 @@ export function StudioClosingSection() {
             <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
           </Link>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

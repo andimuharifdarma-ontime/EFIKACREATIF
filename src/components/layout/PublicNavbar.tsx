@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { motion } from "motion/react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { usePublicTheme } from "@/features/public-site/components/PublicThemeProvider";
@@ -36,13 +37,20 @@ export function PublicNavbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-[13.5px] transition-colors",
+                  "relative py-1 text-[13.5px] transition-colors",
                   active
                     ? "font-semibold text-[var(--pub-ink)]"
                     : "font-medium text-[var(--pub-secondary)] hover:text-[var(--pub-ink)]",
                 )}
               >
                 {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="efika-nav-active-underline"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] rounded-full bg-[#ff4632]"
+                  />
+                )}
               </Link>
             );
           })}

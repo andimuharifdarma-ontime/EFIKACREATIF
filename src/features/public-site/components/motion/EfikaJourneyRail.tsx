@@ -34,7 +34,16 @@ export function EfikaJourneyRail() {
     <div className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-3 lg:flex">
       <button
         type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={() => {
+          const lenis = (
+            window as Window & { __efikaLenis?: { scrollTo: (t: number) => void } }
+          ).__efikaLenis;
+          if (lenis) {
+            lenis.scrollTo(0);
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }}
         aria-label="Kembali ke atas halaman"
         title={showTopHint ? "Kembali ke atas" : "Progres halaman"}
         className="group relative flex h-[136px] w-7 items-start justify-center pt-2 cursor-pointer"
