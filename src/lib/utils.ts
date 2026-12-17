@@ -14,6 +14,13 @@ export function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
+export function formatRupiahInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  const formatted = new Intl.NumberFormat("id-ID").format(Number(digits));
+  return `Rp ${formatted}`;
+}
+
 export function formatDateId(isoDate: string): string {
   const date = new Date(isoDate);
   return new Intl.DateTimeFormat("id-ID", {

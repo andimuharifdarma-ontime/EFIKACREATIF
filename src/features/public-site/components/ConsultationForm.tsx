@@ -10,6 +10,7 @@ import {
   buildConsultationWaMessage,
   buildWhatsAppUrl,
   cn,
+  formatRupiahInput,
   type ConsultationBriefPayload,
 } from "@/lib/utils";
 import { BriefSubmittedModal } from "./BriefSubmittedModal";
@@ -201,10 +202,11 @@ export function ConsultationForm({ initialService }: { initialService?: string }
             </span>
             <input
               type="text"
+              inputMode="numeric"
               value={budgetRange}
-              onChange={(e) => setBudgetRange(e.target.value)}
-              placeholder="Contoh: Rp 4.000.000 - Rp 6.000.000"
-              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+              onChange={(e) => setBudgetRange(formatRupiahInput(e.target.value))}
+              placeholder="Contoh: Rp 5.000.000"
+              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] tabular-nums placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
             />
           </label>
 

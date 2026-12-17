@@ -10,7 +10,12 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { refreshWorkspaceState } from "@/lib/data/demo-store";
 import type { QuotationRecord } from "@/lib/domain/types";
 import { appEnv } from "@/lib/env";
-import { buildDealLinkWaMessage, buildWhatsAppUrl, formatRupiah } from "@/lib/utils";
+import {
+  buildDealLinkWaMessage,
+  buildWhatsAppUrl,
+  formatRupiah,
+  formatRupiahInput,
+} from "@/lib/utils";
 
 interface CreateDealModalProps {
   open: boolean;
@@ -243,10 +248,12 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
           <FieldGroup label="Nilai Kesepakatan (Rp)" htmlFor="cd-total" required>
             <Input
               id="cd-total"
-              type="number"
-              placeholder="5500000"
+              type="text"
+              inputMode="numeric"
+              placeholder="Rp 5.500.000"
               value={totalAmount}
-              onChange={(e) => setTotalAmount(e.target.value)}
+              onChange={(e) => setTotalAmount(formatRupiahInput(e.target.value))}
+              className="tabular-nums"
               required
             />
           </FieldGroup>
