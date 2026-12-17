@@ -191,29 +191,6 @@ dialog::backdrop {
   overflow: hidden;
 }
 
-/* Interactive Showreel chapter progress indicator */
-@keyframes efika-chapter-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.efika-chapter-bar {
-  transform-origin: left center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .efika-chapter-bar[data-active="true"] {
-    animation: efika-chapter-progress 5.5s linear forwards;
-  }
-  .efika-chapter-bar[data-paused="true"] {
-    animation-play-state: paused;
-  }
-}
-
 /* Native CSS Scroll-Driven Choreography (Compositor Thread, Progressive Enhancement) */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
