@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, KpiCard } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import { formatRupiah } from "@/lib/utils";
 
 export default function AdminIncentivesPage() {
-  const { state, update } = useDemoState();
+  const { state } = useDemoState();
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   const readyTotal = state.incentives
     .filter((i) => i.status === "siap_cair")
@@ -17,15 +20,29 @@ export default function AdminIncentivesPage() {
     .filter((i) => i.status === "menunggu_lunas")
     .reduce((sum, i) => sum + i.bonusAmount, 0);
 
-  function markPaid(id: string) {
-    update((prev) => ({
-      ...prev,
-      incentives: prev.incentives.map((item) =>
-        item.id === id
-          ? { ...item, status: "dicairkan", paidAt: new Date().toISOString() }
-          : item,
-      ),
-    }));
+  async function markPaid(incentiveId: string) {
+    setSavingId(incentiveId);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "mark_incentive_paid",
+          incentiveId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menandai insentif dicairkan.");
+        return;
+      }
+      await refreshWorkspaceState();
+    } catch {
+      setError("Gagal menghubungi server.");
+    } finally {
+      setSavingId(null);
+    }
   }
 
   return (
@@ -54,48 +71,71 @@ export default function AdminIncentivesPage() {
         />
       </div>
 
+      {error && (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700">
+          {error}
+        </p>
+      )}
+
       <div className="space-y-3">
-        {state.incentives.map((inc) => (
-          <Card key={inc.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold tabular-nums text-efika-blue">{inc.projectCode}</span>
-                <StatusBadge
-                  label={
-                    inc.status === "dicairkan"
-                      ? "Sudah Dicairkan"
-                      : inc.status === "siap_cair"
-                        ? "Siap Cair"
-                        : "Menunggu Lunas"
-                  }
-                  tone={
-                    inc.status === "dicairkan"
-                      ? "success"
-                      : inc.status === "siap_cair"
-                        ? "blue"
-                        : "warning"
-                  }
-                />
-              </div>
-              <p className="text-sm font-bold text-efika-ink">{inc.projectTitle}</p>
-              <p className="text-xs text-efika-secondary">
-                Desainer: <strong>{inc.designerName}</strong> · Nilai Proyek{" "}
-                <span className="tabular-nums">{formatRupiah(inc.projectValue)}</span> × {inc.percentage}%
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <p className="text-lg font-extrabold tabular-nums text-efika-ink">
-                {formatRupiah(inc.bonusAmount)}
-              </p>
-              {inc.status === "siap_cair" && (
-                <Button variant="blue" size="sm" onClick={() => markPaid(inc.id)}>
-                  <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  Tandai Cair
-                </Button>
-              )}
-            </div>
+        {state.incentives.length === 0 ? (
+          <Card className="p-6 text-center text-sm text-efika-secondary">
+            Belum ada catatan insentif desainer.
           </Card>
-        ))}
+        ) : (
+          state.incentives.map((inc) => (
+            <Card
+              key={inc.id}
+              className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold tabular-nums text-efika-blue">
+                    {inc.projectCode}
+                  </span>
+                  <StatusBadge
+                    label={
+                      inc.status === "dicairkan"
+                        ? "Sudah Dicairkan"
+                        : inc.status === "siap_cair"
+                          ? "Siap Cair"
+                          : "Menunggu Lunas"
+                    }
+                    tone={
+                      inc.status === "dicairkan"
+                        ? "success"
+                        : inc.status === "siap_cair"
+                          ? "blue"
+                          : "warning"
+                    }
+                  />
+                </div>
+                <p className="text-sm font-bold text-efika-ink">{inc.projectTitle}</p>
+                <p className="text-xs text-efika-secondary">
+                  Desainer: <strong>{inc.designerName}</strong> · Nilai Proyek{" "}
+                  <span className="tabular-nums">{formatRupiah(inc.projectValue)}</span> ×{" "}
+                  {inc.percentage}%
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <p className="text-lg font-extrabold tabular-nums text-efika-ink">
+                  {formatRupiah(inc.bonusAmount)}
+                </p>
+                {inc.status === "siap_cair" && (
+                  <Button
+                    variant="blue"
+                    size="sm"
+                    disabled={savingId === inc.id}
+                    onClick={() => void markPaid(inc.id)}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    {savingId === inc.id ? "Menyimpan..." : "Tandai Cair"}
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ))
+        )}
       </div>
     </div>
   );
