@@ -6,7 +6,6 @@ import {
   CalendarPlus,
   Clock,
   ExternalLink,
-  History,
   Video,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
@@ -29,17 +28,16 @@ export default function ClientSchedulePage() {
   const clientProjects = state.projects;
   const projectCodes = new Set(clientProjects.map((p) => p.code));
   const meetings = state.meetings.filter((m) => projectCodes.has(m.projectCode));
-  const logs = state.auditLogs.filter((l) => projectCodes.has(l.entityCode));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-            C-07 · Jadwal Meeting &amp; Audit Trail
+            C-07 · Jadwal Meeting
           </p>
           <h1 className="mt-1 text-2xl font-bold text-efika-ink">
-            Agenda Meeting Online (WIB) &amp; Aktivitas
+            Agenda Meeting Online (WIB)
           </h1>
           <p className="mt-1 text-sm text-efika-secondary">
             Ajukan jadwal diskusi — setelah Admin mengonfirmasi, tautan ruang video aktif otomatis muncul di sini.
@@ -52,15 +50,15 @@ export default function ClientSchedulePage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-3">
-          <h2 className="text-base font-bold text-efika-ink">Daftar Sesi Meeting</h2>
-          {meetings.length === 0 ? (
-            <Card className="p-6 text-center text-sm text-efika-secondary">
-              Belum ada jadwal meeting. Klik &ldquo;Ajukan Jadwal Baru&rdquo; untuk menjadwalkan review desain bersama tim Efika.
-            </Card>
-          ) : (
-            meetings.map((meet) => {
+      <div className="space-y-3">
+        <h2 className="text-base font-bold text-efika-ink">Daftar Sesi Meeting</h2>
+        {meetings.length === 0 ? (
+          <Card className="p-6 text-center text-sm text-efika-secondary">
+            Belum ada jadwal meeting. Klik &ldquo;Ajukan Jadwal Baru&rdquo; untuk menjadwalkan review desain bersama tim Efika.
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {meetings.map((meet) => {
               const hasValidLink =
                 meet.status === "dikonfirmasi" && isValidMeetingUrl(meet.meetUrl);
               const calUrl = buildGoogleCalendarUrl({
@@ -122,39 +120,9 @@ export default function ClientSchedulePage() {
                   </div>
                 </Card>
               );
-            })
-          )}
-        </div>
-
-        <Card className="p-5 space-y-4 h-fit">
-          <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-efika-coral" strokeWidth={1.75} />
-            <h2 className="text-base font-bold text-efika-ink">Audit Trail Proyek</h2>
+            })}
           </div>
-          <div className="space-y-3">
-            {logs.length === 0 ? (
-              <p className="text-xs text-efika-muted">Belum ada catatan aktivitas proyek.</p>
-            ) : (
-              logs.map((log) => (
-                <div
-                  key={log.id}
-                  className="rounded-xl border border-efika-border bg-efika-canvas p-3 space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-efika-coral">
-                      {log.entityCode}
-                    </span>
-                    <span className="text-[11px] text-efika-muted">
-                      {formatDateTimeWib(log.createdAt)}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-efika-ink">{log.actorName}</p>
-                  <p className="text-xs text-efika-secondary">{log.action}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
+        )}
       </div>
 
       <BookingMeetingModal
