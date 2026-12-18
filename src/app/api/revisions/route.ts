@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth/rbac";
 import { getPrisma } from "@/lib/db/prisma";
+import { syncProjectMilestones } from "@/lib/db/sync-milestones";
 
 const createRevisionSchema = z.object({
   projectId: z.string().min(1),
@@ -101,10 +102,12 @@ export async function PATCH(request: Request) {
     });
 
     if (parsed.data.status === "selesai") {
+      const nextProgress = Math.max(updated.project.progressPct, 80);
       await prisma.project.update({
         where: { id: updated.projectId },
-        data: { status: "menunggu_review" },
+        data: { status: "menunggu_review", progressPct: nextProgress },
       });
+      await syncProjectMilestones(prisma, updated.projectId, 4, "at_least");
     }
 
     return NextResponse.json({ ok: true, revision: updated });

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth/rbac";
 import { getPrisma } from "@/lib/db/prisma";
+import { syncProjectMilestones } from "@/lib/db/sync-milestones";
 
 const createFileSchema = z.object({
   versionLabel: z.string().trim().min(2),
@@ -57,6 +58,11 @@ export async function POST(
       },
     });
 
+    // Auto-advance milestone & progress: Draft -> Tahap 3 (60%), Master File -> Tahap 5 (100%)
+    const targetStep = parsed.data.isMaster ? 5 : 3;
+    const minProgress = targetStep * 20;
+    const nextProgress = Math.max(project.progressPct, minProgress);
+
     await prisma.project.update({
       where: { id: project.id },
       data: {
@@ -65,9 +71,12 @@ export async function POST(
           : {}),
         ...(parsed.data.previewFigmaUrl ? { figmaMasterUrl: parsed.data.previewFigmaUrl } : {}),
         ...(parsed.data.previewDriveUrl ? { driveFinalUrl: parsed.data.previewDriveUrl } : {}),
-        status: parsed.data.isMaster ? "menunggu_review" : project.status,
+        progressPct: nextProgress,
+        status: parsed.data.isMaster ? "selesai" : "menunggu_review",
       },
     });
+
+    await syncProjectMilestones(prisma, project.id, targetStep, "at_least");
 
     await prisma.auditLog.create({
       data: {

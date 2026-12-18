@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth/rbac";
 import { getPrisma } from "@/lib/db/prisma";
+import { stepCountFromProgress, syncProjectMilestones } from "@/lib/db/sync-milestones";
 
 const patchProjectSchema = z.object({
   picDesignerId: z.string().optional(),
@@ -68,22 +69,38 @@ export async function PATCH(
       );
     }
 
+    const derivedProgressPct =
+      parsed.data.progressPct !== undefined
+        ? parsed.data.progressPct
+        : parsed.data.completedStepOrder !== undefined
+          ? parsed.data.completedStepOrder * 20
+          : undefined;
+
+    const derivedStatus =
+      parsed.data.status ??
+      (derivedProgressPct === 100
+        ? "selesai"
+        : derivedProgressPct !== undefined && project.status === "menunggu_dp"
+          ? "berjalan"
+          : undefined);
+
     const updated = await prisma.project.update({
       where: { id },
       data: {
         ...(parsed.data.picDesignerId ? { picDesignerId: parsed.data.picDesignerId } : {}),
-        ...(parsed.data.progressPct !== undefined ? { progressPct: parsed.data.progressPct } : {}),
-        ...(parsed.data.status ? { status: parsed.data.status } : {}),
+        ...(derivedProgressPct !== undefined ? { progressPct: derivedProgressPct } : {}),
+        ...(derivedStatus ? { status: derivedStatus } : {}),
         ...(parsed.data.figmaMasterUrl !== undefined ? { figmaMasterUrl: parsed.data.figmaMasterUrl } : {}),
         ...(parsed.data.driveFinalUrl !== undefined ? { driveFinalUrl: parsed.data.driveFinalUrl } : {}),
       },
     });
 
-    if (parsed.data.completedStepOrder) {
-      await prisma.projectMilestone.updateMany({
-        where: { projectId: id, stepOrder: { lte: parsed.data.completedStepOrder } },
-        data: { isCompleted: true, completedAt: new Date() },
-      });
+    if (parsed.data.completedStepOrder !== undefined) {
+      await syncProjectMilestones(prisma, id, parsed.data.completedStepOrder, "exact");
+    } else if (derivedProgressPct !== undefined) {
+      await syncProjectMilestones(prisma, id, stepCountFromProgress(derivedProgressPct), "exact");
+    } else if (parsed.data.picDesignerId) {
+      await syncProjectMilestones(prisma, id, 1, "at_least");
     }
 
     await prisma.auditLog.create({
