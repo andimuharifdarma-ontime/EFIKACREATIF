@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Send, Sparkles } from "lucide-react";
 import type { PortfolioItem } from "@/lib/domain/types";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { AiFormattedText } from "./AiFormattedText";
 
 interface ChatMessage {
   id: string;
@@ -57,6 +58,17 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
         body: JSON.stringify({ message: trimmed, history: historyPayload }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `e-${Date.now()}`,
+            sender: "ai",
+            text: data.error || "Permintaan belum dapat diproses saat ini.",
+          },
+        ]);
+        return;
+      }
       if (data.mode === "gemini" || data.mode === "studio") {
         setActiveMode(data.mode);
       }
@@ -136,9 +148,7 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
                     ? "Efika AI · Rekomendasi Portofolio Otomatis"
                     : "Efika AI"}
                 </p>
-                <p className="whitespace-pre-line text-[14px] leading-[1.55] text-[#1c1c1e]">
-                  {msg.text}
-                </p>
+                <AiFormattedText text={msg.text} />
 
                 {msg.recommendations && msg.recommendations.length > 0 && (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
