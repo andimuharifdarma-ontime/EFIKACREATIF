@@ -119,39 +119,39 @@ export function ConsultationForm({ initialService }: { initialService?: string }
   }
 
   const inputCls =
-    "w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none";
+    "w-full rounded-[10px] border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] px-3.5 py-2.5 text-[13.5px] text-[var(--pub-ink)] placeholder:text-[var(--pub-muted)] focus:border-[#ff4632] focus:outline-none";
 
   return (
     <>
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-8 rounded-[16px] border border-[#e4ddd6] bg-white p-6 sm:p-7 space-y-[18px]"
+          className="lg:col-span-8 rounded-[16px] border border-[var(--pub-border)] bg-[var(--pub-surface)] p-6 sm:p-7 space-y-[18px] transition-colors duration-300"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="block text-[13px] font-semibold text-[#1c1c1e]">Nama Lengkap / PIC</span>
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">Nama Lengkap / PIC</span>
               <input type="text" value={picName} onChange={(e) => setPicName(e.target.value)} placeholder="Nama lengkap Anda" className={inputCls} required />
             </label>
             <label className="space-y-1.5">
-              <span className="block text-[13px] font-semibold text-[#1c1c1e]">Nama Brand / Bisnis</span>
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">Nama Brand / Bisnis</span>
               <input type="text" value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="Nama merek atau usaha" className={inputCls} required />
             </label>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="block text-[13px] font-semibold text-[#1c1c1e]">Email Aktif</span>
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">Email Aktif</span>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@brandanda.id" className={inputCls} required />
             </label>
             <label className="space-y-1.5">
-              <span className="block text-[13px] font-semibold text-[#1c1c1e]">Nomor WhatsApp</span>
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">Nomor WhatsApp</span>
               <input type="tel" value={phoneWa} onChange={(e) => setPhoneWa(e.target.value)} placeholder="+62 812-xxxx-xxxx" className={inputCls} required />
             </label>
           </div>
 
           <div className="space-y-2">
-            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+            <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
               Kategori Layanan yang Dibutuhkan
             </span>
             <div className="flex flex-wrap gap-2">
@@ -163,8 +163,8 @@ export function ConsultationForm({ initialService }: { initialService?: string }
                   className={cn(
                     "rounded-full px-3.5 py-2 text-[12.5px] transition-colors cursor-pointer",
                     serviceCategory === pill.label
-                      ? "bg-[#1c1c1e] font-semibold text-white"
-                      : "border border-[#e4ddd6] bg-white font-medium text-[#57534e] hover:text-[#1c1c1e]",
+                      ? "bg-[var(--pub-pill-bg)] font-semibold text-[var(--pub-pill-ink)]"
+                      : "border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] font-medium text-[var(--pub-secondary)] hover:text-[var(--pub-ink)]",
                   )}
                 >
                   {pill.label}
@@ -174,7 +174,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
           </div>
 
           <div className="space-y-2">
-            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+            <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
               Target Durasi Pengerjaan
             </span>
             <div className="flex flex-wrap gap-2">
@@ -186,8 +186,8 @@ export function ConsultationForm({ initialService }: { initialService?: string }
                   className={cn(
                     "rounded-full px-3.5 py-2 text-[12.5px] transition-colors cursor-pointer",
                     targetDuration === dur
-                      ? "bg-[#1c1c1e] font-semibold text-white"
-                      : "border border-[#e4ddd6] bg-white font-medium text-[#57534e] hover:text-[#1c1c1e]",
+                      ? "bg-[var(--pub-pill-bg)] font-semibold text-[var(--pub-pill-ink)]"
+                      : "border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] font-medium text-[var(--pub-secondary)] hover:text-[var(--pub-ink)]",
                   )}
                 >
                   {dur}
@@ -197,7 +197,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
           </div>
 
           <label className="block space-y-1.5">
-            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+            <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
               Kisaran Anggaran (Opsional)
             </span>
             <input
@@ -206,12 +206,12 @@ export function ConsultationForm({ initialService }: { initialService?: string }
               value={budgetRange}
               onChange={(e) => setBudgetRange(formatRupiahInput(e.target.value))}
               placeholder="Contoh: Rp 5.000.000"
-              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] tabular-nums placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+              className={`${inputCls} tabular-nums`}
             />
           </label>
 
           <label className="block space-y-1.5">
-            <span className="block text-[13px] font-semibold text-[#1c1c1e]">
+            <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
               Ringkasan Brief &amp; Referensi Gaya Visual
             </span>
             <textarea
@@ -219,7 +219,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
               value={briefSummary}
               onChange={(e) => setBriefSummary(e.target.value)}
               placeholder="Ceritakan singkat tentang produk, target audiens, dan hasil visual yang diharapkan."
-              className="w-full rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3.5 py-2.5 text-[13.5px] text-[#1c1c1e] placeholder:text-[#8a847d] focus:border-[#ff4632] focus:outline-none"
+              className={inputCls}
             />
           </label>
 
@@ -232,7 +232,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
             onUploaded={setAttachment}
           />
 
-          {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+          {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button
@@ -247,7 +247,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#e4ddd6] bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6]"
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[var(--pub-border)] bg-[var(--pub-surface-soft)] px-[18px] py-[11px] text-[13.5px] font-semibold text-[var(--pub-ink)] hover:border-[#ff4632] transition-colors"
             >
               <span>Diskusi via WhatsApp</span>
               <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={2} />

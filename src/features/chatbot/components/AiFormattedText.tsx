@@ -21,13 +21,13 @@ function renderInline(line: string, keyPrefix: string): ReactNode[] {
     const token = match[0];
     if (token.startsWith("**") && token.endsWith("**")) {
       nodes.push(
-        <strong key={`${keyPrefix}-b-${idx++}`} className="font-semibold text-[#1c1c1e]">
+        <strong key={`${keyPrefix}-b-${idx++}`} className="font-semibold text-[var(--pub-ink)]">
           {token.slice(2, -2)}
         </strong>,
       );
     } else if (token.startsWith("*") && token.endsWith("*")) {
       nodes.push(
-        <em key={`${keyPrefix}-i-${idx++}`} className="italic text-[#3f3c39]">
+        <em key={`${keyPrefix}-i-${idx++}`} className="italic text-[var(--pub-secondary)]">
           {token.slice(1, -1)}
         </em>,
       );
@@ -35,7 +35,7 @@ function renderInline(line: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${idx++}`}
-          className="rounded bg-[#f4ece6] px-1.5 py-0.5 text-[12.5px] font-medium text-[#1c1c1e]"
+          className="rounded bg-[var(--pub-surface)] px-1.5 py-0.5 text-[12.5px] font-medium text-[var(--pub-ink)] border border-[var(--pub-border)]"
         >
           {token.slice(1, -1)}
         </code>,
@@ -102,7 +102,7 @@ export function AiFormattedText({ text }: { text: string }) {
   const blocks = parseBlocks(text);
 
   return (
-    <div className="space-y-2.5 text-[14px] leading-[1.6] text-[#292524]">
+    <div className="space-y-2.5 text-[14px] leading-[1.6] text-[var(--pub-ink)]">
       {blocks.map((block, bIdx) => {
         if (block.type === "ul") {
           return (
@@ -125,7 +125,7 @@ export function AiFormattedText({ text }: { text: string }) {
             <ol key={`ol-${bIdx}`} className="space-y-1.5 pl-1">
               {block.items.map((item, iIdx) => (
                 <li key={`oli-${bIdx}-${iIdx}`} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1ee] text-[11.5px] font-bold text-[#ff4632] tabular-nums">
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--pub-coral-soft)] text-[11.5px] font-bold text-[#ff4632] tabular-nums">
                     {iIdx + 1}
                   </span>
                   <span>{renderInline(item, `ol-${bIdx}-${iIdx}`)}</span>

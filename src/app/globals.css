@@ -57,13 +57,16 @@
   --pub-glass: rgba(250, 248, 245, 0.82);
   --pub-pill-bg: #1c1c1e;
   --pub-pill-ink: #ffffff;
+  --pub-coral-soft: #fff1ee;
+  --pub-success-soft: #ecfdf3;
+  --pub-success-ink: #15803d;
 }
 
 [data-public-theme="dark"] {
   color-scheme: dark;
   --pub-bg: #111113;
   --pub-surface: #18181b;
-  --pub-surface-soft: #202024;
+  --pub-surface-soft: #222226;
   --pub-ink: #faf8f5;
   --pub-secondary: #b4afa9;
   --pub-muted: #8a847d;
@@ -72,6 +75,9 @@
   --pub-glass: rgba(17, 17, 19, 0.8);
   --pub-pill-bg: #faf8f5;
   --pub-pill-ink: #111113;
+  --pub-coral-soft: rgba(255, 70, 50, 0.14);
+  --pub-success-soft: rgba(34, 197, 94, 0.15);
+  --pub-success-ink: #4ade80;
 }
 
 html {
