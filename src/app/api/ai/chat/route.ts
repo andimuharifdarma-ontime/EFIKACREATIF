@@ -9,6 +9,15 @@ import type { PortfolioItem, ServiceItem } from "@/lib/domain/types";
 
 const chatSchema = z.object({
   message: z.string().trim().min(2).max(800),
+  history: z
+    .array(
+      z.object({
+        sender: z.enum(["user", "ai"]),
+        text: z.string().trim().min(1).max(1200),
+      }),
+    )
+    .max(12)
+    .optional(),
 });
 
 function pickRecommendations(query: string, portfolios: PortfolioItem[]): PortfolioItem[] {
@@ -78,17 +87,24 @@ export async function POST(request: Request) {
         const catalogText = services
           .map((s) => `${s.name} (mulai ${formatRupiah(s.basePrice)}, ${s.durationLabel})`)
           .join("; ");
+        const systemInstruction =
+          `Kamu adalah Efika AI, konsultan kreatif resmi untuk Efika Creative Studio (Bandung, Indonesia). ` +
+          `Jawab dalam Bahasa Indonesia yang hangat, natural, profesional, jelas, dan ringkas (maksimal 120 kata, gunakan poin singkat bila perlu). ` +
+          `Layanan utama: ${catalogText || "Visual Brand Identity (logo, warna, tipografi, brand book), Packaging & Graphic (kemasan retail CMYK & collateral), serta 2D Animation & Motion (karakter, storyboard, explainer)"}. ` +
+          `Alur kerja resmi Efika: Konsultasi Brief (/konsultasi) → Tautan Penawaran Privat & SOP/NDA → DP 50% (akun Portal Klien langsung aktif dengan password sementara) → Produksi & Revisi langsung bersama Tim Desainer Bandung → Pelunasan 50% membuka seluruh Master File penuh (.ZIP/AI/PDF/PNG/MP4). ` +
+          `Jangan mengarang harga fiktif jika layanan belum tercantum di katalog; arahkan ke form konsultasi atau WhatsApp Admin untuk penawaran spesifik.`;
+
+        const priorTurns = (parsed.data.history ?? []).slice(-10).map((turn) => ({
+          role: turn.sender === "user" ? ("user" as const) : ("model" as const),
+          parts: [{ text: turn.text }],
+        }));
+
         const response = await ai.models.generateContent({
           model: appEnv.geminiModel,
+          config: { systemInstruction },
           contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: `Kamu adalah Efika AI, konsultan desain untuk Efika Creative Studio (Bandung). Jawab dalam Bahasa Indonesia yang ramah, ringkas, profesional (maks 100 kata). Katalog aktif: ${catalogText || "Visual Brand Identity, Desain Kemasan & Grafis, Animasi 2D"}. Alur kerja: Konsultasi → Tautan Penawaran & SOP/NDA → DP 50% (akun klien otomatis dibuat dengan password sementara) → Produksi & Revisi langsung ke Tim Desain → Pelunasan 50% membuka Master File .ZIP.\n\nPertanyaan: ${message}`,
-                },
-              ],
-            },
+            ...priorTurns,
+            { role: "user", parts: [{ text: message }] },
           ],
         });
         const text = response.text?.trim();
@@ -100,8 +116,8 @@ export async function POST(request: Request) {
             mode: "gemini",
           });
         }
-      } catch {
-        // fall through to deterministic studio reply
+      } catch (err) {
+        console.error("[Efika AI] Gemini request failed:", err);
       }
     }
 

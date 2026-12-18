@@ -32,11 +32,16 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [activeMode, setActiveMode] = useState<"gemini" | "studio" | null>(null);
   const didRunInitial = useRef(false);
 
   async function sendQuestion(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
+
+    const historyPayload = messages
+      .slice(-10)
+      .map((m) => ({ sender: m.sender, text: m.text }));
 
     setMessages((prev) => [
       ...prev,
@@ -49,9 +54,12 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, history: historyPayload }),
       });
       const data = await res.json();
+      if (data.mode === "gemini" || data.mode === "studio") {
+        setActiveMode(data.mode);
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -104,7 +112,7 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
             </div>
           </div>
           <span className="rounded-[6px] bg-[#ecfdf3] px-2.5 py-1 text-[11.5px] font-semibold text-[#15803d]">
-            Online 24/7
+            {activeMode === "gemini" ? "Gemini Aktif · 24/7" : "Online 24/7"}
           </span>
         </div>
 
