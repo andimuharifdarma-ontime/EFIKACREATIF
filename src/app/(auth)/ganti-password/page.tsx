@@ -1,16 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 import { AuthTopHeader } from "@/features/auth/components/AuthTopHeader";
 
 export default function ForceChangePasswordPage() {
   const router = useRouter();
-  const [newPassword, setNewPassword] = useState("EfikaKopi2026!");
-  const [confirmPassword, setConfirmPassword] = useState("EfikaKopi2026!");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const [showPw, setShowPw] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user?.email) setUserEmail(String(d.user.email));
+      })
+      .catch(() => {});
+  }, []);
 
   const hasMinLen = newPassword.length >= 8;
   const hasAlphaNum = /[A-Za-z]/.test(newPassword) && /\d/.test(newPassword);
@@ -50,8 +60,14 @@ export default function ForceChangePasswordPage() {
             Buat Password Baru Anda
           </h1>
           <p className="text-[14px] leading-[1.55] text-[#57534e]">
-            Akun <strong>andi@kopisenja.id</strong> terverifikasi. Buat password pribadi baru dan
-            konfirmasi sebelum masuk ke Portal Klien.
+            {userEmail ? (
+              <>
+                Akun <strong>{userEmail}</strong> terverifikasi. Buat password pribadi baru dan
+                konfirmasi sebelum masuk ke Portal Klien.
+              </>
+            ) : (
+              "Akun Anda terverifikasi. Buat password pribadi baru dan konfirmasi sebelum masuk ke Portal Klien."
+            )}
           </p>
 
           <div className="space-y-1.5">

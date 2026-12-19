@@ -47,20 +47,26 @@ export default function ClientProfilePage() {
           <dl className="space-y-2.5 text-sm">
             <div>
               <dt className="text-xs text-efika-muted">Nama Lengkap</dt>
-              <dd className="font-semibold text-efika-ink">{profile?.fullName ?? "Andi Pratama"}</dd>
+              <dd className="font-semibold text-efika-ink">
+                {profile?.fullName ?? (state.loaded ? "—" : "Memuat...")}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-efika-muted">Email Login</dt>
-              <dd className="font-semibold text-efika-ink">{profile?.email ?? "andi@kopisenja.id"}</dd>
+              <dd className="font-semibold text-efika-ink">
+                {profile?.email ?? (state.loaded ? "—" : "Memuat...")}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-efika-muted">WhatsApp Terdaftar</dt>
-              <dd className="font-semibold text-efika-ink">{profile?.phoneWa ?? "0812-8800-1122"}</dd>
+              <dd className="font-semibold text-efika-ink">
+                {profile?.phoneWa ?? (state.loaded ? "—" : "Memuat...")}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-efika-muted">Status Keamanan</dt>
               <dd className="font-semibold text-emerald-700">
-                {profile?.accountStatusLabel ?? "Aktif · Password Pribadi"}
+                {profile?.accountStatusLabel ?? (state.loaded ? "Aktif" : "Memuat...")}
               </dd>
             </div>
           </dl>
@@ -92,40 +98,46 @@ export default function ClientProfilePage() {
           </div>
 
           <div className="space-y-3">
-            {clientProjects.map((project) => (
-              <div
-                key={project.id}
-                className="rounded-2xl border border-efika-border bg-efika-canvas p-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-efika-coral">{project.code}</span>
-                    <span className="text-sm font-bold text-efika-ink">{project.brandName}</span>
-                  </div>
-                  <p className="text-xs text-efika-secondary flex items-center gap-1.5">
-                    {project.ndaEnabled ? (
-                      <>
-                        <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" strokeWidth={1.75} />
-                        NDA Aktif — Terkunci dari Portofolio Publik
-                      </>
-                    ) : (
-                      <>
-                        <ShieldAlert className="h-3.5 w-3.5 text-efika-muted" strokeWidth={1.75} />
-                        Non-NDA — Boleh ditampilkan sebagai studi kasus setelah selesai
-                      </>
-                    )}
-                  </p>
-                </div>
-
-                <Button
-                  variant={project.ndaEnabled ? "dark" : "outline"}
-                  size="sm"
-                  onClick={() => toggleNda(project.id, project.ndaEnabled)}
-                >
-                  {project.ndaEnabled ? "Nonaktifkan NDA" : "Aktifkan NDA"}
-                </Button>
+            {clientProjects.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-efika-border bg-efika-canvas p-6 text-center text-sm text-efika-secondary">
+                Belum ada proyek aktif yang dapat diatur privasi NDA-nya. Setelah proyek Anda aktif, pengaturan NDA akan muncul di sini.
               </div>
-            ))}
+            ) : (
+              clientProjects.map((project) => (
+                <div
+                  key={project.id}
+                  className="rounded-2xl border border-efika-border bg-efika-canvas p-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-efika-coral">{project.code}</span>
+                      <span className="text-sm font-bold text-efika-ink">{project.brandName}</span>
+                    </div>
+                    <p className="text-xs text-efika-secondary flex items-center gap-1.5">
+                      {project.ndaEnabled ? (
+                        <>
+                          <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" strokeWidth={1.75} />
+                          NDA Aktif — Terkunci dari Portofolio Publik
+                        </>
+                      ) : (
+                        <>
+                          <ShieldAlert className="h-3.5 w-3.5 text-efika-muted" strokeWidth={1.75} />
+                          Non-NDA — Boleh ditampilkan sebagai studi kasus setelah selesai
+                        </>
+                      )}
+                    </p>
+                  </div>
+
+                  <Button
+                    variant={project.ndaEnabled ? "dark" : "outline"}
+                    size="sm"
+                    onClick={() => toggleNda(project.id, project.ndaEnabled)}
+                  >
+                    {project.ndaEnabled ? "Nonaktifkan NDA" : "Aktifkan NDA"}
+                  </Button>
+                </div>
+              ))
+            )}
           </div>
         </Card>
       </div>
