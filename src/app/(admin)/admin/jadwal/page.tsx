@@ -18,6 +18,7 @@ import {
   GoogleCalendarConnectCard,
   type GoogleCalendarStatus,
 } from "@/features/admin-ops/components/GoogleCalendarConnectCard";
+import { AuditTrailCard } from "@/features/admin-ops/components/AuditTrailCard";
 
 export default function AdminSchedulePage() {
   const { state } = useDemoState();
@@ -82,16 +83,16 @@ export default function AdminSchedulePage() {
         }}
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-3">
-          <h2 className="text-sm font-bold text-efika-ink">Agenda Meeting Klien</h2>
+      <div className="space-y-3">
+        <h2 className="text-sm font-bold text-efika-ink">Agenda Meeting Klien</h2>
 
-          {state.meetings.length === 0 ? (
-            <Card className="p-6 text-center text-sm text-efika-secondary">
-              Belum ada pengajuan jadwal meeting dari klien.
-            </Card>
-          ) : (
-            state.meetings.map((meet) => {
+        {state.meetings.length === 0 ? (
+          <Card className="p-6 text-center text-sm text-efika-secondary">
+            Belum ada pengajuan jadwal meeting dari klien.
+          </Card>
+        ) : (
+          <div className="grid gap-3 lg:grid-cols-2">
+            {state.meetings.map((meet) => {
               const hasValidLink = isValidMeetingUrl(meet.meetUrl);
               const calUrl = buildGoogleCalendarUrl({
                 title: `${meet.projectCode} — ${meet.title}`,
@@ -171,30 +172,12 @@ export default function AdminSchedulePage() {
                   </div>
                 </Card>
               );
-            })
-          )}
-        </div>
-
-        <Card className="lg:col-span-5 space-y-4">
-          <h2 className="text-sm font-bold text-efika-ink">Log Aktivitas Real-Time (Audit Trail)</h2>
-          <div className="space-y-3">
-            {state.auditLogs.length === 0 ? (
-              <p className="text-xs text-efika-muted">Belum ada catatan aktivitas.</p>
-            ) : (
-              state.auditLogs.map((log) => (
-                <div key={log.id} className="border-b border-efika-border pb-3 last:border-0 last:pb-0">
-                  <p className="text-xs font-semibold text-efika-ink">
-                    {log.actorName}{" "}
-                    <span className="font-normal text-efika-muted">({log.entityCode})</span>
-                  </p>
-                  <p className="text-xs text-efika-secondary mt-0.5">{log.action}</p>
-                  <p className="text-[11px] text-efika-muted mt-1">{formatDateWib(log.createdAt)}</p>
-                </div>
-              ))
-            )}
+            })}
           </div>
-        </Card>
+        )}
       </div>
+
+      <AuditTrailCard logs={state.auditLogs} />
 
       <ConfirmMeetingModal
         meeting={selectedMeeting}
