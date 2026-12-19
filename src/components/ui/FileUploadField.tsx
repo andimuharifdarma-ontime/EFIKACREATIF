@@ -74,7 +74,7 @@ export function FileUploadField({
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-[13px] font-semibold text-[#1c1c1e]">{label}</span>
+      <span className="block text-[13px] font-semibold text-[var(--pub-ink,#1c1c1e)]">{label}</span>
 
       <input
         ref={inputRef}
@@ -85,19 +85,19 @@ export function FileUploadField({
       />
 
       {value ? (
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-emerald-500/30 bg-[var(--pub-success-soft,#ecfdf3)] px-3.5 py-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={2} />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--pub-success-ink,#15803d)]" strokeWidth={2} />
             <div className="min-w-0">
               <a
                 href={value.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block truncate text-[13px] font-semibold text-[#1c1c1e] hover:underline"
+                className="block truncate text-[13px] font-semibold text-[var(--pub-ink,#1c1c1e)] hover:underline"
               >
                 {value.fileName}
               </a>
-              <p className="text-[11px] text-emerald-800">
+              <p className="text-[11px] text-[var(--pub-success-ink,#15803d)]">
                 Terunggah · {(value.sizeBytes / 1024).toFixed(0)} KB
               </p>
             </div>
@@ -106,7 +106,7 @@ export function FileUploadField({
             type="button"
             onClick={() => onUploaded(null)}
             aria-label="Hapus berkas terunggah"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#57534e] hover:bg-white cursor-pointer"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--pub-secondary,#57534e)] hover:bg-black/10 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -116,7 +116,7 @@ export function FileUploadField({
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-dashed border-[#d4c9c4] bg-[#faf8f5] px-4 py-4 text-[13px] font-medium text-[#57534e] transition-colors hover:border-[#ff4632] hover:text-[#1c1c1e] disabled:opacity-60 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-dashed border-[var(--pub-border-strong,#d4c9c4)] bg-[var(--pub-surface-soft,#faf8f5)] px-4 py-4 text-[13px] font-medium text-[var(--pub-secondary,#57534e)] transition-colors hover:border-[#ff4632] hover:text-[var(--pub-ink,#1c1c1e)] disabled:opacity-60 cursor-pointer"
         >
           {uploading ? (
             <>
@@ -133,9 +133,9 @@ export function FileUploadField({
       )}
 
       {error ? (
-        <p className="text-[12px] font-medium text-red-600">{error}</p>
+        <p className="text-[12px] font-medium text-red-500">{error}</p>
       ) : (
-        <p className="text-[11.5px] text-[#8a847d]">{helperText}</p>
+        <p className="text-[11.5px] text-[var(--pub-muted,#8a847d)]">{helperText}</p>
       )}
     </div>
   );
