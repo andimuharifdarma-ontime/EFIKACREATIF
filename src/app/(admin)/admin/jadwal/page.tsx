@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Calendar, Check, ExternalLink, Pencil, Video } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -14,10 +14,47 @@ import {
   isValidMeetingUrl,
 } from "@/lib/meetings/meet-url";
 import { ConfirmMeetingModal } from "@/features/admin-ops/components/ConfirmMeetingModal";
+import {
+  GoogleCalendarConnectCard,
+  type GoogleCalendarStatus,
+} from "@/features/admin-ops/components/GoogleCalendarConnectCard";
 
 export default function AdminSchedulePage() {
   const { state } = useDemoState();
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingRecord | null>(null);
+  const [googleStatus, setGoogleStatus] = useState<GoogleCalendarStatus | null>(null);
+  const [flashNotice, setFlashNotice] = useState<string | null>(null);
+
+  async function loadGoogleStatus() {
+    try {
+      const res = await fetch("/api/integrations/google/status", { cache: "no-store" });
+      if (res.ok) {
+        setGoogleStatus(await res.json());
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  }
+
+  useEffect(() => {
+    void loadGoogleStatus();
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const status = params.get("google");
+      const reason = params.get("reason");
+      if (status === "connected") {
+        setFlashNotice("Google Calendar berhasil terhubung! Auto Google Meet sudah aktif.");
+      } else if (status === "not_configured") {
+        setFlashNotice("GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET belum diisi di file .env.");
+      } else if (status === "denied") {
+        setFlashNotice("Akses Google Calendar dibatalkan oleh pengguna.");
+      } else if (status === "invalid_state") {
+        setFlashNotice("Sesi OAuth kedaluwarsa. Silakan coba hubungkan ulang.");
+      } else if (status === "error") {
+        setFlashNotice(`Gagal menghubungkan Google Calendar: ${reason || "Coba lagi."}`);
+      }
+    }
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -30,8 +67,20 @@ export default function AdminSchedulePage() {
             Konfirmasi Jadwal Diskusi &amp; Log Aktivitas
           </h1>
         </div>
-        <StatusBadge label="Google Meet · Zoom · Ruang Instan" tone="success" />
+        <StatusBadge
+          label={googleStatus?.connected ? "Auto Google Meet Aktif" : "Google Meet · Zoom · Jitsi"}
+          tone={googleStatus?.connected ? "success" : "blue"}
+        />
       </div>
+
+      <GoogleCalendarConnectCard
+        status={googleStatus}
+        flashNotice={flashNotice}
+        onDisconnected={() => {
+          setFlashNotice("Koneksi Google Calendar telah diputuskan.");
+          void loadGoogleStatus();
+        }}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 space-y-3">
@@ -85,7 +134,9 @@ export default function AdminSchedulePage() {
                         onClick={() => setSelectedMeeting(meet)}
                       >
                         <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                        Konfirmasi &amp; Pasang Link
+                        {googleStatus?.connected
+                          ? "Konfirmasi & Buat Meet"
+                          : "Konfirmasi & Pasang Link"}
                       </Button>
                     ) : (
                       <>
@@ -147,6 +198,7 @@ export default function AdminSchedulePage() {
 
       <ConfirmMeetingModal
         meeting={selectedMeeting}
+        googleConnected={Boolean(googleStatus?.connected)}
         onClose={() => setSelectedMeeting(null)}
       />
     </div>

@@ -290,6 +290,7 @@ model Meeting {
   category       MeetingCategory
   scheduledAt    DateTime
   meetUrl        String
+  googleEventId  String?
   status         MeetingStatus   @default(menunggu)
   reminderH1Sent Boolean         @default(false)
   createdAt      DateTime        @default(now())
@@ -384,16 +385,19 @@ model UploadedFile {
 }
 
 model StudioSetting {
-  id          String   @id @default("default")
-  studioName  String   @default("Efika Creative Studio")
-  waPhone     String   @default("6281382670872")
-  bankName    String   @default("BCA")
-  bankAccount String   @default("774-092-8810")
-  bankHolder  String   @default("Efika Creative Studio")
-  qrisUrl     String?
-  sopTemplate String   @default("1. Pembayaran dilakukan 2 tahap: DP 50% sebelum produksi dan pelunasan 50% sebelum penyerahan master file.\n2. Klien berhak mengajukan revisi terstruktur sesuai kesepakatan ruang lingkup proyek.\n3. Hak cipta dan berkas master final diserahkan penuh setelah pelunasan terverifikasi 100%.")
-  ndaTemplate String   @default("Efika Creative menjamin kerahasiaan seluruh materi proyek dan tidak memublikasikan karya ke portofolio publik tanpa persetujuan tertulis klien.")
-  updatedAt   DateTime @updatedAt
+  id                    String    @id @default("default")
+  studioName            String    @default("Efika Creative Studio")
+  waPhone               String    @default("6281382670872")
+  bankName              String    @default("BCA")
+  bankAccount           String    @default("774-092-8810")
+  bankHolder            String    @default("Efika Creative Studio")
+  qrisUrl               String?
+  sopTemplate           String    @default("1. Pembayaran dilakukan 2 tahap: DP 50% sebelum produksi dan pelunasan 50% sebelum penyerahan master file.\n2. Klien berhak mengajukan revisi terstruktur sesuai kesepakatan ruang lingkup proyek.\n3. Hak cipta dan berkas master final diserahkan penuh setelah pelunasan terverifikasi 100%.")
+  ndaTemplate           String    @default("Efika Creative menjamin kerahasiaan seluruh materi proyek dan tidak memublikasikan karya ke portofolio publik tanpa persetujuan tertulis klien.")
+  googleCalendarEmail   String?
+  googleRefreshTokenEnc String?
+  googleConnectedAt     DateTime?
+  updatedAt             DateTime  @updatedAt
 }
 
 model AuditLog {

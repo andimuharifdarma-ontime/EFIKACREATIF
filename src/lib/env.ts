@@ -14,6 +14,9 @@ export const appEnv = {
   s3SecretAccessKey: process.env.S3_SECRET_ACCESS_KEY || "",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+  googleClientId: process.env.GOOGLE_CLIENT_ID || "",
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || "",
   isDemoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",
 } as const;
 
@@ -32,4 +35,13 @@ export function isS3StorageConfigured(): boolean {
 
 export function isGeminiConfigured(): boolean {
   return Boolean(appEnv.geminiApiKey);
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  return Boolean(appEnv.googleClientId && appEnv.googleClientSecret);
+}
+
+export function getGoogleRedirectUri(): string {
+  if (appEnv.googleRedirectUri) return appEnv.googleRedirectUri;
+  return `${appEnv.appUrl.replace(/\/$/, "")}/api/integrations/google/callback`;
 }
