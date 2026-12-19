@@ -104,10 +104,13 @@ export async function verifySessionToken(
 }
 
 export function getSessionCookieOptions(maxAge = SESSION_TTL_SECONDS) {
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim().toLowerCase();
+  const isLocalHttp =
+    appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1");
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" && !isLocalHttp,
     path: "/",
     maxAge,
   };
