@@ -24,7 +24,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     description:
       "Ceritakan kebutuhan brand, kemasan, atau animasi Anda. Tim Efika memetakan arah visual, timeline kerja, dan penawaran transparan sebelum produksi berjalan.",
     deliverable: "Ringkasan brief · Estimasi waktu · Penawaran resmi PDF",
-    image: "/images/figma/editorial-brand-book.jpg",
+    image: "/images/figma/editorial-brand-book.webp",
     surfaceClass: "bg-[var(--pub-surface)] border-[var(--pub-border-strong)] text-[var(--pub-ink)]",
   },
   {
@@ -34,7 +34,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     description:
       "Setelah penawaran disetujui, pembayaran DP dilakukan lewat tautan deal privat. Akses ruang proyek klien langsung aktif untuk memantau progres secara real-time.",
     deliverable: "Tautan deal privat · Kwitansi otomatis · Ruang pantau proyek",
-    image: "/images/figma/editorial-packaging-craft.jpg",
+    image: "/images/figma/editorial-packaging-craft.webp",
     surfaceClass: "bg-[var(--pub-surface-soft)] border-[var(--pub-border-strong)] text-[var(--pub-ink)]",
   },
   {
@@ -44,7 +44,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     description:
       "Setiap tahap konsep dan pratinjau dikirim rapi. Anda dapat memberi masukan langsung ke tim desainer Bandung kami agar eksekusi tetap presisi tanpa miskomunikasi.",
     deliverable: "Pratinjau bertahap · Riwayat revisi rapi · Meeting terjadwal",
-    image: "/images/figma/pf-bloom-skincare.png",
+    image: "/images/figma/pf-bloom-skincare.webp",
     surfaceClass: "bg-[var(--pub-surface)] border-[var(--pub-border-strong)] text-[var(--pub-ink)]",
   },
   {
@@ -54,7 +54,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     description:
       "Saat desain final disetujui dan pelunasan diverifikasi, seluruh paket file master terbuka penuh—siap naik cetak maupun dipakai langsung di kanal digital.",
     deliverable: "Master vector AI/PDF · Paket PNG/SVG · Panduan pemakaian",
-    image: "/images/figma/hero-showreel-kopi-senja.png",
+    image: "/images/figma/hero-showreel-kopi-senja.webp",
     surfaceClass: "bg-[#161618] border-white/12 text-[#faf8f5]",
     dark: true,
   },
@@ -136,6 +136,8 @@ function Stacking3DCard({
               <img
                 src={stage.image}
                 alt={`${stage.title} — Efika Creative`}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>

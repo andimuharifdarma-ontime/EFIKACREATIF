@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, KeyRound } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { AuthTopHeader } from "./AuthTopHeader";
@@ -20,6 +20,11 @@ export function LoginPortalView({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -139,7 +144,7 @@ export function LoginPortalView({
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] hover:bg-[#e53a27] disabled:opacity-60 cursor-pointer"
             >
               <span>

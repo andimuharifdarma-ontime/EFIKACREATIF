@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   FileUploadField,
@@ -44,7 +44,12 @@ export function ConsultationForm({ initialService }: { initialService?: string }
   const [briefSummary, setBriefSummary] = useState("");
   const [attachment, setAttachment] = useState<UploadedFileResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
   const [submitted, setSubmitted] = useState<{
     leadCode: string;
     payload: ConsultationBriefPayload;
@@ -237,7 +242,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
           <div className="flex flex-wrap gap-3 pt-1">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={!hydrated || submitting}
               className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#ff4632] px-[18px] py-[11px] text-[13.5px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] hover:bg-[#e53a27] disabled:opacity-60 cursor-pointer"
             >
               <span>{submitting ? "Mengirim..." : "Kirim Pengajuan Brief"}</span>

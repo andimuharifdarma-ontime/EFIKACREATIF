@@ -110,9 +110,11 @@ export function GalleryPrintFrame({
     <div ref={outerRef} style={{ perspective: "1200px" }} className="w-full">
       <motion.div
         initial={
-          reduced || disableScrollPitch
-            ? { opacity: 1 }
-            : { clipPath: "inset(8% 0% 0% 0% round 16px)", opacity: 0.4, y: 20 }
+          immediate
+            ? false
+            : reduced || disableScrollPitch
+              ? { opacity: 1 }
+              : { clipPath: "inset(8% 0% 0% 0% round 16px)", opacity: 0.4, y: 20 }
         }
         animate={immediate ? revealedState : undefined}
         whileInView={immediate ? undefined : revealedState}

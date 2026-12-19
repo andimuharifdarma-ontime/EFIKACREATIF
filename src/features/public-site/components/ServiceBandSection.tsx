@@ -13,7 +13,7 @@ const SERVICE_POSTERS = [
     title: "Visual Brand Identity",
     focus: "Logo · Sistem · Panduan",
     summary: "Logo utama, sistem warna, tipografi, dan brand book siap pakai.",
-    image: "/images/figma/svc-brand-identity.png",
+    image: "/images/figma/svc-brand-identity.webp",
     href: "/layanan#visual-brand-identity",
   },
   {
@@ -21,7 +21,7 @@ const SERVICE_POSTERS = [
     title: "Packaging & Graphic",
     focus: "Kemasan · Retail · Collateral",
     summary: "Struktur kemasan, label cetak CMYK, dan visual rak yang mencuri perhatian.",
-    image: "/images/figma/svc-graphic-packaging.png",
+    image: "/images/figma/svc-graphic-packaging.webp",
     href: "/layanan#desain-kemasan-retail",
   },
   {
@@ -29,7 +29,7 @@ const SERVICE_POSTERS = [
     title: "2D Animation & Motion",
     focus: "Karakter · Explainer · Motion",
     summary: "Desain karakter orisinal, storyboard, hingga video explainer siap tayang.",
-    image: "/images/figma/svc-2d-animation.png",
+    image: "/images/figma/svc-2d-animation.webp",
     href: "/layanan#2d-animation",
   },
 ];
@@ -99,6 +99,8 @@ export function ServiceBandSection() {
                     <img
                       src={poster.image}
                       alt={`${poster.title} — Efika Creative`}
+                      loading="lazy"
+                      decoding="async"
                       className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.045]"
                     />
                   </GalleryPrintFrame>

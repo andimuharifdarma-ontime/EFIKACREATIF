@@ -33,8 +33,13 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [activeMode, setActiveMode] = useState<"gemini" | "studio" | null>(null);
   const didRunInitial = useRef(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   async function sendQuestion(text: string) {
     const trimmed = text.trim();
@@ -214,7 +219,7 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
           />
           <button
             type="submit"
-            disabled={loading}
+            disabled={!hydrated || loading}
             className="inline-flex items-center gap-2 rounded-[10px] bg-[var(--pub-pill-bg)] px-[18px] py-[11px] text-[13.5px] font-semibold text-[var(--pub-pill-ink)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
           >
             <span>{loading ? "..." : "Kirim"}</span>

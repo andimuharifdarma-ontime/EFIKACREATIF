@@ -19,25 +19,25 @@ const SHOWCASE_FRAMES = [
     id: "kopi-senja",
     client: "Kopi Senja Roastery",
     meta: "Brand Identity & Packaging · 2026",
-    image: "/images/figma/hero-showreel-kopi-senja.png",
+    image: "/images/figma/hero-showreel-kopi-senja.webp",
   },
   {
     id: "kawi-tea",
     client: "Kawi Artisanal Tea",
     meta: "Packaging Craft · 2026",
-    image: "/images/figma/editorial-packaging-craft.jpg",
+    image: "/images/figma/editorial-packaging-craft.webp",
   },
   {
     id: "bloom-botanical",
     client: "Bloom Botanical",
     meta: "Visual System & Skincare · 2026",
-    image: "/images/figma/pf-bloom-skincare.png",
+    image: "/images/figma/pf-bloom-skincare.webp",
   },
   {
     id: "nutrify-2d",
     client: "Nutrify 2D Campaign",
     meta: "Character & Motion Story · 2026",
-    image: "/images/figma/pf-nutrify-2d.png",
+    image: "/images/figma/pf-nutrify-2d.webp",
   },
 ];
 
@@ -96,6 +96,8 @@ export function InteractiveShowreelStage() {
                 key={active.id}
                 src={active.image}
                 alt={`${active.client} — ${active.meta} oleh Efika Creative`}
+                fetchPriority={activeIdx === 0 ? "high" : "auto"}
+                decoding="async"
                 style={{ y: imageParallaxY }}
                 initial={
                   reduced

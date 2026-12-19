@@ -14,7 +14,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Bloom Botanical",
     discipline: "Packaging & Visual System",
     year: "2026",
-    image: "/images/figma/pf-bloom-skincare.png",
+    image: "/images/figma/pf-bloom-skincare.webp",
     note: "Palet botani tenang dengan ruang napas lega untuk lini perawatan kulit modern.",
     deliverables: ["Identitas Visual", "Kemasan Botol & Box", "Panduan Warna SKU"],
   },
@@ -23,7 +23,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Efika Brand Guidelines",
     discipline: "Editorial & Identity Book",
     year: "2026",
-    image: "/images/figma/editorial-brand-book.jpg",
+    image: "/images/figma/editorial-brand-book.webp",
     note: "Sistem panduan merek cetak di atas kertas uncoated hangat untuk menjaga konsistensi brand.",
     deliverables: ["Brand Book Cetak", "Sistem Tipografi", "Stationery Kit"],
   },
@@ -32,7 +32,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Kawi Artisanal Tea",
     discipline: "Packaging Craft",
     year: "2026",
-    image: "/images/figma/editorial-packaging-craft.jpg",
+    image: "/images/figma/editorial-packaging-craft.webp",
     note: "Kemasan kaleng keramik dan kotak kertas linen emboss dengan tipografi kontras tenang yang terasa berkelas.",
     deliverables: ["Struktur Kemasan", "Tipografi Label", "Art Direction Foto"],
   },
@@ -41,7 +41,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Dapoer Rasa Nusantara",
     discipline: "Retail Packaging",
     year: "2025",
-    image: "/images/figma/pf-dapoer-rasa.png",
+    image: "/images/figma/pf-dapoer-rasa.webp",
     note: "Kode warna varian rasa tegas dan ilustratif yang akrab bagi konsumen ritel Indonesia.",
     deliverables: ["Label Kemasan CMYK", "Ilustrasi Varian", "Collateral Retail"],
   },
@@ -50,7 +50,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Nutrify 2D Campaign",
     discipline: "2D Animation & Motion",
     year: "2026",
-    image: "/images/figma/pf-nutrify-2d.png",
+    image: "/images/figma/pf-nutrify-2d.webp",
     note: "Narasi karakter ekspresif yang menyederhanakan edukasi nutrisi jadi konten digital memikat.",
     deliverables: ["Desain Karakter 2D", "Storyboard", "Video Explainer 60 Detik"],
   },
@@ -59,7 +59,7 @@ const EXHIBITION_WORKS: GalleryArtwork[] = [
     title: "Kopi Senja Stationery & Collateral",
     discipline: "Visual Brand Identity",
     year: "2026",
-    image: "/images/figma/pf-luna-studio.png",
+    image: "/images/figma/pf-luna-studio.webp",
     note: "Sistem identitas cetak terpadu mulai dari panduan merek, kemasan cup, totebag kanvas, hingga kartu nama bertekstur.",
     deliverables: ["Brand Guidelines Book", "Packaging Cup & Totebag", "Stationery & Kartu Nama"],
   },
@@ -102,6 +102,8 @@ function GalleryPiece({
         <img
           src={work.image}
           alt={`${work.title} — ${work.discipline} oleh Efika Creative`}
+          loading="lazy"
+          decoding="async"
           className="efika-scroll-img-parallax h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.035]"
         />
       </GalleryPrintFrame>
