@@ -18,7 +18,7 @@ export default function StudioIncentivesPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-orange">
-          T-07 · Transparansi Insentif Rupiah Desainer (ERD #5 · FR-10)
+          Transparansi Insentif Tim Desain
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Rincian Bonus Proyek Tim Desain

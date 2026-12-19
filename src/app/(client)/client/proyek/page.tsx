@@ -34,7 +34,7 @@ export default function ClientProjectsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-            C-02 · Daftar Proyek Saya
+            Daftar Proyek Saya
           </p>
           <h1 className="mt-1 text-2xl font-bold text-efika-ink">Proyek &amp; Riwayat Order</h1>
           <p className="mt-1 text-sm text-efika-secondary">

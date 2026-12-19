@@ -83,7 +83,7 @@ export function DealStepSop({
               className="mt-0.5 h-4 w-4 accent-efika-coral"
             />
             <span className="text-sm text-efika-ink leading-relaxed">
-              <strong>Aktifkan Opsi NDA (Kerahasiaan Karya — NFR-06)</strong>: Jika dicentang,
+              <strong>Aktifkan Opsi NDA (Kerahasiaan Karya)</strong>: Jika dicentang,
               karya ini tidak akan dipublikasikan ke Portofolio Publik Efika Creative.
             </span>
           </label>

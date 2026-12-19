@@ -16,7 +16,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-08 · Pengaturan Studio, Rekening, WA Resmi &amp; Template SOP/NDA
+          Pengaturan Studio, Rekening, WA Resmi &amp; Template SOP/NDA
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Konfigurasi Operasional Efika Creative
@@ -42,7 +42,7 @@ export default function AdminSettingsPage() {
           </FieldGroup>
         </div>
 
-        <FieldGroup label="Klausul Ringkas SOP & NDA Default (Tampil di Tautan Khusus 01B)" htmlFor="set-sop">
+        <FieldGroup label="Klausul Ringkas SOP & NDA Default (Tampil di Tautan Penawaran)" htmlFor="set-sop">
           <Textarea
             id="set-sop"
             defaultValue="Pengerjaan dimulai setelah persetujuan SOP & verifikasi DP 50%. Revisi dilakukan langsung di Portal Klien (maks 3 putaran). Berkas master (.ZIP/Figma/Drive) dibuka otomatis setelah pelunasan 100%."

@@ -13,7 +13,7 @@ export default function AdminProjectsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-04 · Manajemen Proyek &amp; Dokumentasi Delivery (Tanpa Revisi Teknis)
+          Manajemen Proyek &amp; Dokumentasi Delivery
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Pantau Progres, Tenggat &amp; Tautan Final Proyek

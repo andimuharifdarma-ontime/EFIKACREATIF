@@ -15,7 +15,7 @@ export default function StudioCalendarPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-orange">
-          T-06 · Kalender Tenggat &amp; Beban Tim Studio (WIB)
+          Kalender Tenggat &amp; Beban Tim Studio (WIB)
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Linimasa Deadline Proyek

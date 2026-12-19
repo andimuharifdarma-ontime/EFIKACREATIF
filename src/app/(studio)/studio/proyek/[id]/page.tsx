@@ -60,13 +60,13 @@ export default function StudioProjectDetailPage() {
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-efika-secondary hover:text-efika-ink"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-        Kembali ke Daftar Proyek Bersama (T-01)
+        Kembali ke Daftar Proyek Studio
       </Link>
 
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge label={`T-02 · ${project.code}`} tone="orange" />
+            <StatusBadge label={project.code} tone="orange" />
             <span className="text-xs font-semibold text-efika-muted">
               Deadline: {formatDateWib(project.deadlineAt)}
             </span>

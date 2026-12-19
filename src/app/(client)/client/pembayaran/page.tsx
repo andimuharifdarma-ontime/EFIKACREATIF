@@ -18,7 +18,7 @@ export default function ClientPaymentsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-          C-05 &amp; C-06 · Pembayaran Termin &amp; Serah Terima Master File
+          Pembayaran Termin &amp; Serah Terima Master File
         </p>
         <h1 className="mt-1 text-2xl font-bold text-efika-ink">
           Pembayaran, Kuitansi PDF &amp; File Final

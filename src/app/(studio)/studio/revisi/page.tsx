@@ -50,7 +50,7 @@ export default function StudioRevisionsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-orange">
-          T-05 · Pusat Revisi Langsung dari Klien (FR-09 — Tanpa Lewat Admin)
+          Pusat Revisi Langsung dari Klien
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Catatan Revisi Klien Terstruktur

@@ -31,7 +31,7 @@ export default function ClientProfilePage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-          C-08 · Profil Klien &amp; Pengaturan NDA (NFR-06)
+          Profil Klien &amp; Pengaturan Privasi NDA
         </p>
         <h1 className="mt-1 text-2xl font-bold text-efika-ink">
           Keamanan Akun &amp; Kerahasiaan Karya
@@ -84,10 +84,10 @@ export default function ClientProfilePage() {
         <Card className="lg:col-span-2 p-5 space-y-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-efika-ink">
-              Pengaturan Guard NDA per Proyek (NFR-06)
+              Pengaturan Privasi NDA per Proyek
             </h2>
             <p className="text-xs text-efika-secondary">
-              Jika NDA diaktifkan, sistem otomatis mengunci tombol publikasi di Portal Tim Desain (T-08) sehingga karya Anda tidak akan pernah tampil di Portofolio Publik.
+              Jika NDA diaktifkan, sistem otomatis mengunci tombol publikasi di Portal Studio sehingga karya Anda tidak akan pernah tampil di Portofolio Publik.
             </p>
           </div>
 

@@ -34,7 +34,7 @@ export default function ClientSchedulePage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-efika-coral">
-            C-07 · Jadwal Meeting
+            Jadwal Meeting
           </p>
           <h1 className="mt-1 text-2xl font-bold text-efika-ink">
             Agenda Meeting Online (WIB)

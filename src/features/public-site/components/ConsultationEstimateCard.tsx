@@ -34,7 +34,7 @@ export function ConsultationEstimateCard({
       <div className="h-px w-full bg-[var(--pub-border)]" />
       <div className="rounded-[12px] bg-[var(--pub-coral-soft)] p-4 space-y-1.5">
         <p className="text-[12.5px] font-bold text-[#ff4632]">
-          Catatan Proses (Validasi Mitra)
+          Catatan Proses Konsultasi
         </p>
         <p className="text-[12.5px] leading-[1.5] text-[var(--pub-secondary)]">
           Jika Anda memilih diskusi langsung via WhatsApp/Meeting, tim Admin yang akan

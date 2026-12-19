@@ -111,7 +111,7 @@ export default function AdminDashboardPage() {
                   </p>
                   <p className="text-[12px] text-[#57534e]">
                     {pay.termType === "dp"
-                      ? "Masuk dari Tautan Khusus 01B · Verifikasi sah → Auto-Create Akun Klien"
+                      ? "Masuk dari Tautan Penawaran · Verifikasi sah → Proyek aktif"
                       : "Proyek 100% selesai · Verifikasi membuka akses Master .ZIP"}
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export default function AdminDashboardPage() {
                   onClick={() => setDealModalOpen(true)}
                   className="rounded-[10px] border border-[#e4ddd6] bg-white px-4 py-2 text-[13px] font-semibold text-[#1c1c1e] hover:bg-[#f4ece6] cursor-pointer"
                 >
-                  Generate Link 01B
+                  Buat Tautan Penawaran
                 </button>
               </div>
             ))}

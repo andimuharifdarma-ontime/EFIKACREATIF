@@ -22,12 +22,11 @@ import type { ProjectRecord } from "@/lib/domain/types";
 
 export default function ClientOverviewPage() {
   const { state } = useDemoState();
-  const [simulateEmpty, setSimulateEmpty] = useState(false);
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [lockedProject, setLockedProject] = useState<ProjectRecord | null>(null);
 
-  const clientProjects = simulateEmpty ? [] : state.projects;
+  const clientProjects = state.projects;
   const activeProjects = clientProjects.filter((p) => p.status !== "selesai");
   const spotlight = activeProjects[0] ?? clientProjects[0] ?? null;
   const doneProjects = clientProjects.filter((p) => canDownloadMasterFile(p).allowed);
@@ -44,7 +43,7 @@ export default function ClientOverviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.015em] text-[#1c1c1e]">
-            Selamat datang kembali, Andi Pratama
+            Selamat datang kembali, {state.me?.fullName || "Klien"}
           </h1>
           <p className="text-[14px] text-[#57534e]">
             Pantau progres pengerjaan proyek Anda secara real-time tanpa perlu konfirmasi berulang.
@@ -52,13 +51,6 @@ export default function ClientOverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setSimulateEmpty((v) => !v)}
-            className="rounded-[10px] border border-[#e4ddd6] bg-[#faf8f5] px-3 py-2 text-[12px] font-semibold text-[#8a847d] hover:text-[#1c1c1e] cursor-pointer"
-          >
-            {simulateEmpty ? "Kembali ke Data Aktif" : "State Klien Baru (C-09)"}
-          </button>
           <button
             type="button"
             onClick={() => setBookingOpen(true)}
@@ -82,7 +74,7 @@ export default function ClientOverviewPage() {
       {clientProjects.length === 0 ? (
         <EmptyState
           icon={<FolderKanban className="h-6 w-6" strokeWidth={1.75} />}
-          title="Belum Ada Proyek Aktif di Portal Anda (C-09)"
+          title="Belum Ada Proyek Aktif di Portal Anda"
           description="Akun Anda sudah aktif, namun saat ini belum ada pesanan desain yang berjalan. Ajukan konsultasi proyek baru atau hubungi Admin untuk membuat tautan penawaran."
           action={
             <div className="flex flex-wrap justify-center gap-2.5">
@@ -92,9 +84,6 @@ export default function ClientOverviewPage() {
                   Ajukan Konsultasi Baru
                 </Button>
               </Link>
-              <Button variant="outline" onClick={() => setSimulateEmpty(false)}>
-                Tampilkan Proyek Demo
-              </Button>
             </div>
           }
         />
@@ -114,7 +103,7 @@ export default function ClientOverviewPage() {
             <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
               <p className="text-[12.5px] font-medium text-[#8a847d]">Menunggu Persetujuan</p>
               <p className="text-[28px] font-bold text-[#b45309] tabular-nums">{reviewCount}</p>
-              <p className="text-[12px] text-[#57534e]">Draft v2 Kopi Senja siap ditinjau</p>
+              <p className="text-[12px] text-[#57534e]">Draft &amp; revisi menunggu tinjauan Anda</p>
             </div>
             <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-[18px] space-y-1.5">
               <p className="text-[12.5px] font-medium text-[#8a847d]">Proyek Selesai</p>

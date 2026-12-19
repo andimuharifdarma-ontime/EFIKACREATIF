@@ -38,7 +38,7 @@ export default function StudioMyTasksPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-orange">
-          T-03 · Tugas Saya &amp; Milestone Aktif
+          Tugas Saya &amp; Milestone Aktif
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Checklist Pengerjaan Tim Desain

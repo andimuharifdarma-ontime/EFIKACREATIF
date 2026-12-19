@@ -61,7 +61,7 @@ export default function AdminSchedulePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-            A-06 · Jadwal Meeting WIB &amp; Audit Trail (FR-10)
+            Jadwal Meeting WIB &amp; Audit Trail
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
             Konfirmasi Jadwal Diskusi &amp; Log Aktivitas

@@ -49,7 +49,7 @@ export default function AdminIncentivesPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-07 · Transparansi Insentif Tim Desain (ERD #5 · FR-10)
+          Transparansi Insentif Tim Desain
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Kalkulasi Otomatis Bonus Rupiah Desainer
@@ -60,7 +60,7 @@ export default function AdminIncentivesPage() {
         <KpiCard
           label="Siap Dicairkan (Proyek Lunas 100%)"
           value={formatRupiah(readyTotal)}
-          hint="Tersinkron langsung ke T-07 Tim Desain"
+          hint="Tersinkron langsung ke Portal Studio Tim Desain"
           accent="success"
         />
         <KpiCard

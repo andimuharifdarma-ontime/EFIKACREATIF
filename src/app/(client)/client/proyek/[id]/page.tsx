@@ -58,7 +58,7 @@ export default function ClientProjectDetailPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-efika-coral">C-03 · {project.code}</span>
+            <span className="text-xs font-bold text-efika-coral">{project.code}</span>
             <StatusBadge {...getStatusBadgeProps(project.status)} />
             <StatusBadge {...getStatusBadgeProps(project.paymentStatus)} />
             {project.ndaEnabled && (

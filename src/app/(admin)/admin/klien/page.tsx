@@ -14,7 +14,7 @@ export default function AdminClientsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-03 · Database &amp; Riwayat Klien
+          Database &amp; Riwayat Klien
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Manajemen Klien Efika Creative

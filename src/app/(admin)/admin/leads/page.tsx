@@ -20,7 +20,7 @@ export default function AdminLeadsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-            A-02 · Permintaan Layanan &amp; Pipeline Lead (FR-01, FR-02)
+            Permintaan Layanan &amp; Pipeline Lead
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
             Daftar Calon Klien &amp; Input Brief Deal
@@ -83,7 +83,7 @@ export default function AdminLeadsPage() {
                     setModalOpen(true);
                   }}
                 >
-                  Konversi Deal &amp; Buat Tautan 01B
+                  Konversi Deal &amp; Buat Tautan Penawaran
                 </Button>
               </div>
             </Card>

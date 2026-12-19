@@ -100,7 +100,7 @@ export function ProjectPaymentCard({
             </a>
           ) : project.paymentStatus === "full_submitted" ? (
             <p className="text-xs font-medium text-amber-700">
-              Bukti pelunasan sudah dikirim — menunggu verifikasi Admin (A-05).
+              Bukti pelunasan sudah dikirim — menunggu verifikasi Admin.
             </p>
           ) : (
             <Button variant="coral" size="sm" onClick={() => onUploadPelunasan(project)}>
@@ -121,7 +121,7 @@ export function ProjectPaymentCard({
         <div className="space-y-0.5">
           <p className="text-sm font-bold text-efika-ink">
             {gate.allowed
-              ? "C-06 · Serah Terima Master File Terbuka"
+              ? "Serah Terima Master File Terbuka"
               : "Master File (.ZIP) Masih Terkunci"}
           </p>
           <p className="text-xs text-efika-secondary">

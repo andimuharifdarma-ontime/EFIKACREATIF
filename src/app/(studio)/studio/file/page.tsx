@@ -18,7 +18,7 @@ export default function StudioFilesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-efika-orange">
-            T-04 · Repositori Versi Figma &amp; Google Drive (Tersimpan Terpusat)
+            Repositori Versi Figma &amp; Google Drive
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
             File &amp; Versi Desain Proyek

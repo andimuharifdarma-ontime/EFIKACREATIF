@@ -20,7 +20,7 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-          A-05 · Penawaran Tautan Khusus 01B, Verifikasi DP &amp; Pelunasan
+          Tautan Penawaran, Verifikasi DP &amp; Pelunasan
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
           Penawaran &amp; Verifikasi Pembayaran Berjenjang
@@ -30,7 +30,7 @@ export default function AdminPaymentsPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-4">
           <h2 className="text-sm font-bold text-efika-ink">
-            Daftar Tautan Khusus (`Page 01B`) &amp; Status SOP/NDA
+            Daftar Tautan Penawaran &amp; Status SOP/NDA
           </h2>
           {state.quotations.map((qt) => {
             const dealUrl = `${appEnv.appUrl}/deal/${qt.dealToken}`;
@@ -117,7 +117,7 @@ export default function AdminPaymentsPage() {
                       tone={pay.status === "verified" ? "success" : "warning"}
                     />
                     <span className="text-[11px] text-efika-muted">
-                      {pay.source === "deal_link_01b" ? "Dari Tautan 01B" : "Portal Klien C-05"}
+                      {pay.source === "deal_link_01b" ? "Tautan Penawaran" : "Portal Klien"}
                     </span>
                   </div>
                   <p className="text-sm font-bold text-efika-ink">
