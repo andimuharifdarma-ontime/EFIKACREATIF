@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
 import { getPrisma } from "@/lib/db/prisma";
+import { createWithUniqueCode } from "@/lib/db/unique-code";
 
 const createPaymentSchema = z.object({
   projectId: z.string().optional(),
@@ -59,22 +60,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Quotation tidak ditemukan." }, { status: 400 });
     }
 
-    const count = await prisma.payment.count();
-    const code = `PAY-${String(count + 1).padStart(3, "0")}`;
-
-    const payment = await prisma.payment.create({
-      data: {
-        code,
-        quotationId,
-        projectId: parsed.data.projectId || null,
-        termType: parsed.data.termType,
-        method: parsed.data.method,
-        source: session.role === "admin" ? "admin_onsite" : "client_portal",
-        amount: parsed.data.amount,
-        status: "pending",
-        proofKey: parsed.data.proofUrl || null,
-      },
-    });
+    const payment = await createWithUniqueCode(
+      "PAY-",
+      () => prisma.payment.count(),
+      (code) =>
+        prisma.payment.create({
+          data: {
+            code,
+            quotationId,
+            projectId: parsed.data.projectId || null,
+            termType: parsed.data.termType,
+            method: parsed.data.method,
+            source: session.role === "admin" ? "admin_onsite" : "client_portal",
+            amount: parsed.data.amount,
+            status: "pending",
+            proofKey: parsed.data.proofUrl || null,
+          },
+        }),
+    );
+    const code = payment.code;
 
     if (parsed.data.projectId && parsed.data.termType === "pelunasan") {
       await prisma.project.update({

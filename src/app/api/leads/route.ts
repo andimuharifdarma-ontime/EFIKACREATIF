@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth/rbac";
 import { getPrisma } from "@/lib/db/prisma";
+import { createWithUniqueCode } from "@/lib/db/unique-code";
 
 const createLeadSchema = z.object({
   picName: z.string().trim().min(2),
@@ -38,16 +39,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
     }
 
-    const count = await prisma.lead.count();
-    const code = `LD-${String(count + 1).padStart(3, "0")}`;
-
-    const lead = await prisma.lead.create({
-      data: {
-        code,
-        ...parsed.data,
-        email: parsed.data.email.toLowerCase(),
-      },
-    });
+    const lead = await createWithUniqueCode(
+      "LD-",
+      () => prisma.lead.count(),
+      (code) =>
+        prisma.lead.create({
+          data: {
+            code,
+            ...parsed.data,
+            email: parsed.data.email.toLowerCase(),
+          },
+        }),
+    );
 
     await prisma.auditLog.create({
       data: {

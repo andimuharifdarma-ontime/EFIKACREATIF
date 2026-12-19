@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashPassword } from "@/lib/auth/password";
 import { getPrisma } from "@/lib/db/prisma";
+import { createWithUniqueCode } from "@/lib/db/unique-code";
 
 const DEFAULT_MILESTONES = [
   "Kickoff & Pemahaman Brief",
@@ -78,32 +79,35 @@ async function ensureClientAccountAndProject(quotation: {
   });
 
   if (!project) {
-    const projCount = await prisma.project.count();
-    const projCode = `PRJ-${String(projCount + 1).padStart(3, "0")}`;
-    project = await prisma.project.create({
-      data: {
-        code: projCode,
-        quotationId: quotation.id,
-        clientId: clientUser.id,
-        brandName: quotation.brandName,
-        title: `${quotation.serviceTitle} — ${quotation.brandName}`,
-        serviceCategory: quotation.serviceTitle,
-        briefFinal: quotation.scopeBrief,
-        totalValue: quotation.totalAmount,
-        progressPct: 0,
-        status: "menunggu_dp",
-        paymentStatus: "unpaid",
-        ndaEnabled: quotation.ndaEnabled,
-        deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-        milestones: {
-          create: DEFAULT_MILESTONES.map((title, idx) => ({
-            stepOrder: idx + 1,
-            title,
-            isCompleted: false,
-          })),
-        },
-      },
-    });
+    project = await createWithUniqueCode(
+      "PRJ-",
+      () => prisma.project.count(),
+      (projCode) =>
+        prisma.project.create({
+          data: {
+            code: projCode,
+            quotationId: quotation.id,
+            clientId: clientUser.id,
+            brandName: quotation.brandName,
+            title: `${quotation.serviceTitle} — ${quotation.brandName}`,
+            serviceCategory: quotation.serviceTitle,
+            briefFinal: quotation.scopeBrief,
+            totalValue: quotation.totalAmount,
+            progressPct: 0,
+            status: "menunggu_dp",
+            paymentStatus: "unpaid",
+            ndaEnabled: quotation.ndaEnabled,
+            deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+            milestones: {
+              create: DEFAULT_MILESTONES.map((title, idx) => ({
+                stepOrder: idx + 1,
+                title,
+                isCompleted: false,
+              })),
+            },
+          },
+        }),
+    );
   }
 
   return { clientUser, project, tempPassword, existingPersonalAccount };
@@ -224,23 +228,27 @@ export async function POST(
       });
     }
 
+    const dpInput = parsed.data;
     const provisioned = await ensureClientAccountAndProject(quotation);
-    const payCount = await prisma.payment.count();
-    const payCode = `PAY-${String(payCount + 1).padStart(3, "0")}`;
-
-    const payment = await prisma.payment.create({
-      data: {
-        code: payCode,
-        quotationId: quotation.id,
-        projectId: provisioned.project.id,
-        termType: "dp",
-        method: parsed.data.method,
-        source: "deal_link_01b",
-        amount: quotation.dpAmount,
-        status: "pending",
-        proofKey: parsed.data.proofUrl || null,
-      },
-    });
+    const payment = await createWithUniqueCode(
+      "PAY-",
+      () => prisma.payment.count(),
+      (payCode) =>
+        prisma.payment.create({
+          data: {
+            code: payCode,
+            quotationId: quotation.id,
+            projectId: provisioned.project.id,
+            termType: "dp",
+            method: dpInput.method,
+            source: "deal_link_01b",
+            amount: quotation.dpAmount,
+            status: "pending",
+            proofKey: dpInput.proofUrl || null,
+          },
+        }),
+    );
+    const payCode = payment.code;
 
     await prisma.quotation.update({
       where: { id: quotation.id },
