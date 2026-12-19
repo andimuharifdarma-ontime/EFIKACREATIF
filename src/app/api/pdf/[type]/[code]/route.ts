@@ -26,16 +26,36 @@ export async function GET(
   const qt = await prisma.quotation.findFirst({
     where: { OR: [{ code: safeCode }, { dealToken: safeCode }] },
   });
-  const pay = await prisma.payment.findFirst({
+  let pay = await prisma.payment.findFirst({
     where: { OR: [{ receiptNumber: safeCode }, { code: safeCode }] },
     include: { quotation: true },
   });
 
+  let fallbackProject = null;
   if (!qt && !pay) {
-    return NextResponse.json({ error: "Dokumen tidak ditemukan." }, { status: 404 });
+    const projectCode = safeCode.replace(/^(INV|KWT)-/i, "");
+    fallbackProject = await prisma.project.findFirst({
+      where: { OR: [{ code: safeCode }, { code: projectCode }] },
+      include: {
+        quotation: true,
+        payments: { orderBy: { createdAt: "desc" } },
+      },
+    });
+    if (fallbackProject?.payments.length) {
+      const preferred =
+        fallbackProject.payments.find((p) =>
+          type === "invoice" ? p.termType === "pelunasan" : p.termType === "dp",
+        ) ?? fallbackProject.payments[0];
+      if (preferred && fallbackProject.quotation) {
+        pay = { ...preferred, quotation: fallbackProject.quotation };
+      }
+    }
   }
 
-  const activeQt = qt ?? pay!.quotation;
+  const activeQt = qt ?? pay?.quotation ?? fallbackProject?.quotation ?? null;
+  if (!activeQt) {
+    return NextResponse.json({ error: "Dokumen tidak ditemukan." }, { status: 404 });
+  }
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595, 842]);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);

@@ -94,9 +94,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, email: user.email, tempPassword });
     }
 
+    if (parsed.data.userId === session.userId && !parsed.data.isActive) {
+      return NextResponse.json(
+        { error: "Anda tidak dapat menonaktifkan akun Admin yang sedang digunakan." },
+        { status: 400 },
+      );
+    }
+
     const updated = await prisma.user.update({
       where: { id: parsed.data.userId },
       data: { isActive: parsed.data.isActive },
+    });
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.fullName,
+        role: session.role,
+        action: `${parsed.data.isActive ? "Mengaktifkan kembali" : "Menonaktifkan"} akun ${updated.email}`,
+        entityCode: updated.email,
+      },
     });
     return NextResponse.json({ ok: true, user: updated });
   } catch {

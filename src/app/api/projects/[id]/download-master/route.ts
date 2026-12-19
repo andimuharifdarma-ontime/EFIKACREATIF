@@ -5,10 +5,11 @@ import { canDownloadMasterFile } from "@/lib/domain/business-rules";
 import { readStoredFile } from "@/lib/storage/files";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
+  const shouldRedirectDownload = new URL(request.url).searchParams.get("download") === "1";
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
   const prisma = getPrisma();
 
@@ -65,6 +66,9 @@ export async function GET(
 
   const masterFile = project.files[0];
   if (masterFile?.fileUrl) {
+    if (shouldRedirectDownload) {
+      return NextResponse.redirect(new URL(masterFile.fileUrl, request.url));
+    }
     return NextResponse.json({
       unlocked: true,
       projectCode: project.code,
@@ -78,6 +82,9 @@ export async function GET(
   if (project.masterZipKey) {
     const stored = await readStoredFile(project.masterZipKey);
     if (stored?.redirectUrl) {
+      if (shouldRedirectDownload) {
+        return NextResponse.redirect(new URL(stored.redirectUrl, request.url));
+      }
       return NextResponse.json({
         unlocked: true,
         projectCode: project.code,

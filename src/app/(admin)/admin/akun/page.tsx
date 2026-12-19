@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, ShieldCheck, UserPlus } from "lucide-react";
+import { KeyRound, ShieldCheck, UserCheck, UserPlus, UserX } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CreateStaffModal } from "@/features/admin-ops/components/CreateStaffModal";
 import { ResetPasswordModal } from "@/features/admin-ops/components/ResetPasswordModal";
-import { useDemoState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import type { UserProfile } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,35 @@ export default function AdminAccountsPage() {
   const [tab, setTab] = useState<(typeof ROLE_TABS)[number]["id"]>("all");
   const [targetUser, setTargetUser] = useState<UserProfile | null>(null);
   const [createStaffOpen, setCreateStaffOpen] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  async function handleToggleActive(user: UserProfile) {
+    setTogglingId(user.id);
+    setStatusNotice(null);
+    try {
+      const nextActive = !user.isActive;
+      const res = await fetch("/api/admin/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_active", userId: user.id, isActive: nextActive }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatusNotice({ type: "err", text: data.error || "Gagal memperbarui status akun." });
+      } else {
+        await refreshWorkspaceState();
+        setStatusNotice({
+          type: "ok",
+          text: `Akun ${user.fullName} berhasil ${nextActive ? "diaktifkan kembali" : "dinonaktifkan"}.`,
+        });
+      }
+    } catch {
+      setStatusNotice({ type: "err", text: "Gagal menghubungi server." });
+    } finally {
+      setTogglingId(null);
+    }
+  }
 
   const filtered = state.profiles.filter((u) => {
     if (tab === "all") return true;
@@ -71,6 +100,20 @@ export default function AdminAccountsPage() {
         ))}
       </div>
 
+      {statusNotice && (
+        <div
+          role="status"
+          className={cn(
+            "rounded-2xl border px-4 py-3 text-xs font-medium",
+            statusNotice.type === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700",
+          )}
+        >
+          {statusNotice.text}
+        </div>
+      )}
+
       <div className="space-y-3">
         {filtered.map((user) => (
           <Card key={user.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -90,7 +133,7 @@ export default function AdminAccountsPage() {
                   <p className="text-sm font-bold text-efika-ink">{user.fullName}</p>
                   <StatusBadge
                     label={user.accountStatusLabel}
-                    tone={user.mustChangePassword ? "warning" : "success"}
+                    tone={!user.isActive ? "danger" : user.mustChangePassword ? "warning" : "success"}
                   />
                 </div>
                 <p className="text-xs text-efika-secondary">
@@ -100,7 +143,27 @@ export default function AdminAccountsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {user.id !== state.me?.id && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={togglingId === user.id}
+                  onClick={() => handleToggleActive(user)}
+                >
+                  {user.isActive ? (
+                    <>
+                      <UserX className="h-3.5 w-3.5 text-red-600" strokeWidth={1.75} />
+                      {togglingId === user.id ? "Memproses..." : "Nonaktifkan"}
+                    </>
+                  ) : (
+                    <>
+                      <UserCheck className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.75} />
+                      {togglingId === user.id ? "Memproses..." : "Aktifkan"}
+                    </>
+                  )}
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={() => setTargetUser(user)}>
                 <KeyRound className="h-3.5 w-3.5 text-efika-blue" strokeWidth={1.75} />
                 Reset Password

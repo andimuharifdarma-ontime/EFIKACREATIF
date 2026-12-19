@@ -34,7 +34,9 @@ export function ProjectPaymentCard({
   const dpReceipt =
     payments.find((p) => p.termType === "dp")?.receiptNumber ??
     `KWT-${project.quotationCode}`;
-  const finalInvoice = `INV-${project.code}`;
+  const pelunasanPayment = payments.find((p) => p.termType === "pelunasan");
+  const finalInvoice =
+    pelunasanPayment?.receiptNumber ?? pelunasanPayment?.code ?? `INV-${project.code}`;
 
   return (
     <Card className="p-5 sm:p-6 space-y-5">
@@ -133,7 +135,7 @@ export function ProjectPaymentCard({
 
         {gate.allowed ? (
           <div className="flex flex-wrap gap-2">
-            <a href={`/api/projects/${project.id}/download-master`}>
+            <a href={`/api/projects/${project.id}/download-master?download=1`}>
               <Button variant="coral" size="sm">
                 <Download className="h-4 w-4" strokeWidth={1.75} />
                 Unduh Master .ZIP
