@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  CheckCircle2,
   ExternalLink,
   Eye,
   Lock,
@@ -23,6 +24,7 @@ export default function ClientRevisionsPage() {
   const { state } = useDemoState();
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [lockedProject, setLockedProject] = useState<ProjectRecord | null>(null);
+  const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
 
   const clientProjects = state.projects;
   const clientProjectIds = new Set(clientProjects.map((p) => p.id));
@@ -49,6 +51,16 @@ export default function ClientRevisionsPage() {
           Ajukan Revisi
         </Button>
       </div>
+
+      {submittedNotice && (
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2} />
+          <span>{submittedNotice}</span>
+        </div>
+      )}
 
       <section className="space-y-3">
         <h2 className="text-base font-bold text-efika-ink">
@@ -147,6 +159,11 @@ export default function ClientRevisionsPage() {
         open={revisionOpen}
         onClose={() => setRevisionOpen(false)}
         projects={clientProjects}
+        onSubmitted={(code, ver) =>
+          setSubmittedNotice(
+            `Catatan revisi untuk ${code} (${ver}) berhasil dikirim ke Tim Desain Studio.`,
+          )
+        }
       />
       <MasterFileLockedModal
         open={Boolean(lockedProject)}

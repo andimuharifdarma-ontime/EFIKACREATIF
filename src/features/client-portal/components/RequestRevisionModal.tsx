@@ -17,6 +17,7 @@ interface RequestRevisionModalProps {
   onClose: () => void;
   projects: ProjectRecord[];
   defaultProjectId?: string;
+  onSubmitted?: (projectCode: string, versionLabel: string) => void;
 }
 
 export function RequestRevisionModal({
@@ -24,6 +25,7 @@ export function RequestRevisionModal({
   onClose,
   projects,
   defaultProjectId,
+  onSubmitted,
 }: RequestRevisionModalProps) {
   const activeProjects = projects.filter((p) => p.status !== "selesai");
   const [projectId, setProjectId] = useState(
@@ -69,6 +71,7 @@ export function RequestRevisionModal({
       }
 
       await refreshWorkspaceState();
+      onSubmitted?.(target.code, versionLabel);
       setNotes("");
       setAttachment(null);
       onClose();
