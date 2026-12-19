@@ -26,6 +26,7 @@ export const SEED_PROJECTS: ProjectRecord[] = [
     ndaEnabled: false,
     deadlineAt: "2026-12-14T18:00:00+07:00",
     picDesignerName: "Raka Pratama",
+    supportDesignerIds: [],
     supportDesigners: ["Dina Lestari"],
     milestones: [
       { stepOrder: 1, title: "Brief & DP 50% Sah", isCompleted: true, completedAt: "2026-12-05" },
@@ -52,6 +53,7 @@ export const SEED_PROJECTS: ProjectRecord[] = [
     ndaEnabled: true,
     deadlineAt: "2026-12-16T18:00:00+07:00",
     picDesignerName: "Dina Lestari",
+    supportDesignerIds: [],
     supportDesigners: [],
     milestones: [
       { stepOrder: 1, title: "Brief & DP 50% Sah", isCompleted: true, completedAt: "2026-12-03" },
@@ -78,6 +80,7 @@ export const SEED_PROJECTS: ProjectRecord[] = [
     ndaEnabled: false,
     deadlineAt: "2026-12-18T18:00:00+07:00",
     picDesignerName: undefined,
+    supportDesignerIds: [],
     supportDesigners: [],
     milestones: [
       { stepOrder: 1, title: "Brief & DP 50% Sah", isCompleted: true, completedAt: "2026-12-11" },
@@ -104,6 +107,7 @@ export const SEED_PROJECTS: ProjectRecord[] = [
     ndaEnabled: false,
     deadlineAt: "2026-12-01T18:00:00+07:00",
     picDesignerName: "Raka Pratama",
+    supportDesignerIds: [],
     supportDesigners: ["Dina Lestari"],
     masterZipUrl: "/api/projects/prj-sc-00/download-master",
     figmaMasterUrl: "https://www.figma.com/design/sgdT05T5jcxNTThXyTSOVU/EFIKA-CREATIF",

@@ -183,8 +183,9 @@ model Project {
   quotation       Quotation?    @relation(fields: [quotationId], references: [id], onDelete: SetNull)
   clientId        String
   client          User          @relation("ClientProjects", fields: [clientId], references: [id])
-  picDesignerId   String?
-  picDesigner     User?         @relation("PicProjects", fields: [picDesignerId], references: [id], onDelete: SetNull)
+  picDesignerId      String?
+  picDesigner        User?         @relation("PicProjects", fields: [picDesignerId], references: [id], onDelete: SetNull)
+  supportDesignerIds String[]      @default([])
   brandName       String
   title           String
   serviceCategory String

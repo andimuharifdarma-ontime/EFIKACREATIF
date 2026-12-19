@@ -16,7 +16,7 @@ Dokumen ini disusun selaras dengan **Proposal & Laporan Capstone (`FR-01` s.d. `
 | Sinkronisasi 5 Tahap Milestone, Revisi Langsung Klien↔Studio, Insentif Desainer | **Siap** | Seluruh mutasi tersimpan permanen ke PostgreSQL |
 | Audit Trail Admin (di bawah + pagination `1, 2, ...`) & Dihapus di Klien | **Siap** | Selesai |
 | Docker/VPS Standalone (`Dockerfile`, `docker-compose.prod.yml`, `/api/health`, backup) | **Siap** | Lolos standalone build `53/53` route |
-| **RBAC UI Plotting PIC (khusus CD) & Multi Anggota Tim (`supportDesignerIds[]`)** | **Menunggu Eksekusi** | Plan siap di `efika_cd_team_plotting_rbac_plan.md` |
+| **RBAC UI Plotting PIC (khusus CD) & Multi Anggota Tim (`supportDesignerIds[]`)** | **Siap** | Dibatasi UI + API (`403` untuk non-CD) + checklist multi-desainer |
 | **Custom SMTP Email untuk `/lupa-password`** | **Opsional** | Saat ini memakai fallback bantuan Reset Admin (`/admin/akun`) |
 
 ---
@@ -93,7 +93,7 @@ Dokumen ini disusun selaras dengan **Proposal & Laporan Capstone (`FR-01` s.d. `
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | `TC-17` | Verifikasi DP → Tahap 1 | Admin verifikasi DP di `/admin/pembayaran` | Status proyek `berjalan`, **Tahap 1 Milestone (20%)** hijau | | ☐ |
 | `TC-18` | Plotting PIC Khusus CD | Login sebagai `creative_director` vs `designer` di `/studio` | CD bisa plotting PIC; `designer` ditolak (`403`) & tidak melihat aksi plotting* | | ☐ |
-| `TC-19` | Multi-Anggota Tim & Tugas Saya | CD tugaskan 1 PIC + anggota pendukung (`supportDesignerIds[]`) | Muncul di proyek, kalender & `/studio/tugas` *(setelah plan tim dieksekusi)* | | ☐ |
+| `TC-19` | Multi-Anggota Tim & Tugas Saya | CD tugaskan 1 PIC + anggota pendukung (`supportDesignerIds[]`) | Muncul di proyek, kalender & `/studio/tugas` | | ☐ |
 | `TC-20` | Upload Draft v1 → Tahap 3 | Desainer unggah Draft v1 di `/studio/proyek/[id]` atau `/studio/file` | Tampil di `/client/revisi` & **Tahap 1–3 (60%)** otomatis hijau | | ☐ |
 | `TC-21` | Revisi Langsung Klien → Studio | Klien kirim revisi → Desainer klik **Tandai Revisi Selesai** → refresh | Status tetap `Selesai`, balasan tersimpan, **Tahap 4 (80%)** hijau | | ☐ |
 

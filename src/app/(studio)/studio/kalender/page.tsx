@@ -37,6 +37,7 @@ export default function StudioCalendarPage() {
                 </p>
                 <p className="text-xs text-efika-secondary">
                   PIC: {prj.picDesignerName ?? "Belum ditentukan"}
+                  {prj.supportDesigners.length > 0 && ` · Tim: ${prj.supportDesigners.join(", ")}`}
                 </p>
               </div>
               <StatusBadge

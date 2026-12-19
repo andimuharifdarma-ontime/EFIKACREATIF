@@ -15,6 +15,7 @@ import { formatDateWib } from "@/lib/utils";
 export default function StudioProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { state } = useDemoState();
+  const isCreativeDirector = state.me?.role === "creative_director";
   const project = state.projects.find((p) => p.id === id) ?? state.projects[0];
 
   const [plotOpen, setPlotOpen] = useState(false);
@@ -77,14 +78,22 @@ export default function StudioProjectDetailPage() {
           <p className="text-sm text-efika-secondary">
             Klien: {project.clientName} ({project.brandName}) · PIC Utama:{" "}
             <strong>{project.picDesignerName ?? "Belum di-plot"}</strong>
+            {project.supportDesigners.length > 0 && (
+              <>
+                {" "}· Anggota Tim:{" "}
+                <strong>{project.supportDesigners.join(", ")}</strong>
+              </>
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setPlotOpen(true)}>
-            <Users className="h-4 w-4" strokeWidth={1.75} />
-            Plotting PIC (CD)
-          </Button>
+          {isCreativeDirector && (
+            <Button variant="outline" size="sm" onClick={() => setPlotOpen(true)}>
+              <Users className="h-4 w-4" strokeWidth={1.75} />
+              {project.picDesignerName ? "Atur PIC & Tim" : "Plotting PIC & Tim"}
+            </Button>
+          )}
           <Button variant="orange" size="sm" onClick={() => setUploadOpen(true)}>
             <Upload className="h-4 w-4" strokeWidth={1.75} />
             Unggah Draft / Master
@@ -179,7 +188,9 @@ export default function StudioProjectDetailPage() {
         </Card>
       </div>
 
-      <PlotPicModal project={plotOpen ? project : null} onClose={() => setPlotOpen(false)} />
+      {isCreativeDirector && (
+        <PlotPicModal project={plotOpen ? project : null} onClose={() => setPlotOpen(false)} />
+      )}
       <UploadVersionModal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}

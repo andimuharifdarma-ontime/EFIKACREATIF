@@ -184,7 +184,9 @@ export interface ProjectRecord {
   paymentStatus: PaymentStage;
   ndaEnabled: boolean;
   deadlineAt: string;
+  picDesignerId?: string;
   picDesignerName?: string;
+  supportDesignerIds: string[];
   supportDesigners: string[];
   milestones: ProjectMilestone[];
   masterZipUrl?: string;

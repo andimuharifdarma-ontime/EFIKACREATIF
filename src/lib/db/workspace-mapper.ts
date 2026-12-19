@@ -121,6 +121,8 @@ export async function loadRoleScopedWorkspace(
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
 
+  const userNameById = new Map(users.map((u) => [u.id, u.fullName]));
+
   return {
     me: meRow ? mapUserRow(meRow) : null,
     profiles: isClient && meRow ? [mapUserRow(meRow)] : users.map(mapUserRow),
@@ -176,8 +178,12 @@ export async function loadRoleScopedWorkspace(
       paymentStatus: p.paymentStatus,
       ndaEnabled: p.ndaEnabled,
       deadlineAt: p.deadlineAt.toISOString(),
+      picDesignerId: p.picDesignerId ?? undefined,
       picDesignerName: p.picDesigner?.fullName,
-      supportDesigners: [],
+      supportDesignerIds: p.supportDesignerIds ?? [],
+      supportDesigners: (p.supportDesignerIds ?? [])
+        .map((id) => userNameById.get(id))
+        .filter((name): name is string => Boolean(name)),
       milestones: p.milestones.map((m) => ({
         stepOrder: m.stepOrder,
         title: m.title,

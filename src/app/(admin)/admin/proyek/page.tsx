@@ -45,6 +45,9 @@ export default function AdminProjectsPage() {
               <p className="text-xs text-efika-secondary">
                 Klien: {prj.clientName} ({prj.brandName}) · PIC:{" "}
                 <strong>{prj.picDesignerName ?? "Menunggu Plotting CD"}</strong>
+                {prj.supportDesigners.length > 0 && (
+                  <> · Tim: <strong>{prj.supportDesigners.join(", ")}</strong></>
+                )}
               </p>
             </div>
 

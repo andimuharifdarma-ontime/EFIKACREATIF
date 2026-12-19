@@ -10,7 +10,16 @@ import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 export default function StudioMyTasksPage() {
   const { state } = useDemoState();
   const [savingKey, setSavingKey] = useState<string | null>(null);
-  const activeProjects = state.projects.filter((p) => p.status !== "selesai");
+  const myId = state.me?.id;
+  const isDesigner = state.me?.role === "designer";
+
+  const activeProjects = state.projects.filter((p) => {
+    if (p.status === "selesai") return false;
+    if (isDesigner && myId) {
+      return p.picDesignerId === myId || p.supportDesignerIds.includes(myId);
+    }
+    return true;
+  });
 
   async function handleStepClick(projectId: string, stepOrder: number) {
     const key = `${projectId}-${stepOrder}`;
@@ -57,12 +66,20 @@ export default function StudioMyTasksPage() {
           {activeProjects.map((prj) => (
             <Card key={prj.id} className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <Link
-                  href={`/studio/proyek/${prj.id}`}
-                  className="text-base font-bold text-efika-ink hover:text-efika-orange"
-                >
-                  {prj.code} · {prj.brandName}
-                </Link>
+                <div className="min-w-0 space-y-0.5">
+                  <Link
+                    href={`/studio/proyek/${prj.id}`}
+                    className="block truncate text-base font-bold text-efika-ink hover:text-efika-orange"
+                  >
+                    {prj.code} · {prj.brandName}
+                  </Link>
+                  {isDesigner && myId && (
+                    <span className="text-[11px] font-semibold text-efika-orange">
+                      Peran Anda:{" "}
+                      {prj.picDesignerId === myId ? "PIC Utama" : "Anggota Tim Pendukung"}
+                    </span>
+                  )}
+                </div>
                 <StatusBadge label={`${prj.progressPct}%`} tone="orange" showDot={false} />
               </div>
               <ul className="space-y-2 text-sm">

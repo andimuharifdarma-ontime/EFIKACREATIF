@@ -11,6 +11,7 @@ import type { ProjectRecord } from "@/lib/domain/types";
 
 export default function StudioDashboardPage() {
   const { state } = useDemoState();
+  const isCreativeDirector = state.me?.role === "creative_director";
   const [filter, setFilter] = useState<"all" | "unassigned" | "active" | "revisi">("all");
   const [plotProject, setPlotProject] = useState<ProjectRecord | null>(null);
 
@@ -28,6 +29,15 @@ export default function StudioDashboardPage() {
   const unassignedCount = sorted.filter((p) => !p.picDesignerName).length;
   const openRevisions = state.revisions.filter((r) => r.status !== "selesai").length;
 
+  const filterTabs = [
+    { id: "all" as const, label: `Urut Deadline Terdekat (${sorted.length})` },
+    ...(isCreativeDirector
+      ? [{ id: "unassigned" as const, label: `Perlu Plotting CD (${unassignedCount})` }]
+      : []),
+    { id: "active" as const, label: "Sedang Diproduksi" },
+    { id: "revisi" as const, label: "Ada Revisi Klien" },
+  ];
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -40,14 +50,18 @@ export default function StudioDashboardPage() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPlotProject(sorted.find((p) => !p.picDesignerName) ?? sorted[0] ?? null)}
-          className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff8528] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#ea741c] cursor-pointer"
-        >
-          <span>Plotting PIC (Khusus CD)</span>
-          <Users className="h-[15px] w-[15px]" strokeWidth={2} />
-        </button>
+        {isCreativeDirector && sorted.length > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              setPlotProject(sorted.find((p) => !p.picDesignerName) ?? sorted[0] ?? null)
+            }
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff8528] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#ea741c] cursor-pointer"
+          >
+            <span>Atur PIC &amp; Tim Proyek</span>
+            <Users className="h-[15px] w-[15px]" strokeWidth={2} />
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
@@ -59,10 +73,10 @@ export default function StudioDashboardPage() {
         <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
           <p className="text-[12px] font-medium text-[#8a847d]">Deadline Mendesak</p>
           <p className="text-[24px] font-bold text-[#dc2626] tabular-nums">{urgentCount}</p>
-          <p className="text-[11.5px] text-[#57534e]">Kopi Senja jatuh tempo dekat</p>
+          <p className="text-[11.5px] text-[#57534e]">Proyek tenggat ≤ 3 hari</p>
         </div>
         <div className="rounded-[14px] border border-[#e4ddd6] bg-white p-4 space-y-1">
-          <p className="text-[12px] font-medium text-[#8a847d]">Perlu Plotting PIC (CD)</p>
+          <p className="text-[12px] font-medium text-[#8a847d]">Belum Ada PIC</p>
           <p className="text-[24px] font-bold text-[#ff8528] tabular-nums">{unassignedCount}</p>
           <p className="text-[11.5px] text-[#57534e]">Menunggu penugasan CD</p>
         </div>
@@ -74,12 +88,7 @@ export default function StudioDashboardPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {[
-          { id: "all" as const, label: `Urut Deadline Terdekat (${sorted.length})` },
-          { id: "unassigned" as const, label: `Perlu Plotting CD (${unassignedCount})` },
-          { id: "active" as const, label: "Sedang Diproduksi" },
-          { id: "revisi" as const, label: "Ada Revisi Klien" },
-        ].map((tab) => (
+        {filterTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -97,16 +106,25 @@ export default function StudioDashboardPage() {
       </div>
 
       <div className="space-y-3.5">
-        {visible.map((project) => (
-          <StudioProjectRow
-            key={project.id}
-            project={project}
-            onPlotPic={setPlotProject}
-          />
-        ))}
+        {visible.length === 0 ? (
+          <div className="rounded-[16px] border border-[#e4ddd6] bg-white p-8 text-center text-sm text-[#57534e]">
+            Belum ada proyek yang sesuai filter ini.
+          </div>
+        ) : (
+          visible.map((project) => (
+            <StudioProjectRow
+              key={project.id}
+              project={project}
+              canManageTeam={isCreativeDirector}
+              onPlotPic={setPlotProject}
+            />
+          ))
+        )}
       </div>
 
-      <PlotPicModal project={plotProject} onClose={() => setPlotProject(null)} />
+      {isCreativeDirector && (
+        <PlotPicModal project={plotProject} onClose={() => setPlotProject(null)} />
+      )}
     </div>
   );
 }
