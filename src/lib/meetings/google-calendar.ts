@@ -85,6 +85,17 @@ export async function exchangeGoogleAuthCode(code: string): Promise<{
     );
   }
 
+  const grantedScope = String(tokenData.scope || "");
+  if (
+    grantedScope &&
+    !grantedScope.includes("calendar.events") &&
+    !grantedScope.includes("/auth/calendar")
+  ) {
+    throw new Error(
+      "Izin Google Calendar belum dicentang saat login Google. Klik Putuskan lalu Hubungkan ulang dan pastikan kotak akses Kalender dicentang.",
+    );
+  }
+
   let email = "Akun Google Studio";
   try {
     const infoRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
