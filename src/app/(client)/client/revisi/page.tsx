@@ -3,9 +3,6 @@
 import { useState } from "react";
 import {
   CheckCircle2,
-  ExternalLink,
-  Eye,
-  Lock,
   MessageSquarePlus,
   Send,
 } from "lucide-react";
@@ -19,6 +16,7 @@ import { formatDateTimeWib } from "@/lib/utils";
 import type { ProjectRecord } from "@/lib/domain/types";
 import { RequestRevisionModal } from "@/features/client-portal/components/RequestRevisionModal";
 import { MasterFileLockedModal } from "@/features/client-portal/components/MasterFileLockedModal";
+import { RevisionPreviewCard } from "@/features/client-portal/components/RevisionPreviewCard";
 
 export default function ClientRevisionsPage() {
   const { state } = useDemoState();
@@ -64,53 +62,20 @@ export default function ClientRevisionsPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-bold text-efika-ink">
-          Mode Tinjau Detail — Preview View-Only (Figma &amp; Google Drive)
+          Mode Tinjau Detail — Preview Desain (Gambar / PDF, Figma &amp; Google Drive)
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {files.map((file) => {
             const project = clientProjects.find((p) => p.id === file.projectId) ?? null;
             const unlocked = project ? canDownloadMasterFile(project).allowed : false;
             return (
-              <Card key={file.id} className="p-5 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="inline-flex rounded-full bg-efika-coral-soft px-2.5 py-0.5 text-[11px] font-bold text-efika-coral">
-                      {file.versionLabel} · {project?.code}
-                    </span>
-                    <h3 className="mt-1.5 text-sm font-bold text-efika-ink">{file.title}</h3>
-                    <p className="mt-0.5 text-xs text-efika-muted">
-                      Diunggah oleh {file.uploadedBy} · {formatDateTimeWib(file.uploadedAt)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <a href={file.previewFigmaUrl} target="_blank" rel="noreferrer">
-                    <Button variant="dark" size="sm">
-                      <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      Preview Figma
-                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </Button>
-                  </a>
-                  <a href={file.previewDriveUrl} target="_blank" rel="noreferrer">
-                    <Button variant="outline" size="sm">
-                      Preview Drive
-                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </Button>
-                  </a>
-                  {!unlocked && project && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setLockedProject(project)}
-                      className="text-efika-coral"
-                    >
-                      <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      Master .ZIP Terkunci
-                    </Button>
-                  )}
-                </div>
-              </Card>
+              <RevisionPreviewCard
+                key={file.id}
+                file={file}
+                project={project}
+                unlocked={unlocked}
+                onShowLocked={(prj) => setLockedProject(prj)}
+              />
             );
           })}
         </div>

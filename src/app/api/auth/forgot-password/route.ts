@@ -3,27 +3,24 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPrisma } from "@/lib/db/prisma";
 import { hashSecretToken } from "@/lib/auth/password";
+import { isSmtpConfigured } from "@/lib/env";
+import { sendPasswordResetOtpEmail } from "@/lib/mail/send-otp";
 
 const forgotSchema = z.object({
-  identifier: z.string().trim().min(5, "Masukkan email atau nomor WhatsApp terdaftar."),
-  channel: z.enum(["whatsapp", "email"]).default("whatsapp"),
+  identifier: z
+    .string()
+    .trim()
+    .email("Masukkan alamat email terdaftar yang valid (contoh: nama@email.com)."),
 });
-
-function buildExactPhoneCandidates(raw: string): string[] {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.length < 9) return [];
-  const local = digits.startsWith("62") ? `0${digits.slice(2)}` : digits.startsWith("0") ? digits : `0${digits}`;
-  const intl = `62${local.slice(1)}`;
-  return [raw.trim(), local, intl, `+${intl}`];
-}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const parsed = forgotSchema.safeParse(body);
+    const rawEmail = String(body?.email ?? body?.identifier ?? "").trim();
+    const parsed = forgotSchema.safeParse({ identifier: rawEmail });
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Input tidak valid." },
+        { error: parsed.error.issues[0]?.message ?? "Masukkan alamat email yang valid." },
         { status: 400 },
       );
     }
@@ -33,24 +30,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
     }
 
-    const ident = parsed.data.identifier.trim().toLowerCase();
-    const isEmail = ident.includes("@");
-    const phoneCandidates = isEmail ? [] : buildExactPhoneCandidates(ident);
+    if (!isSmtpConfigured() && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        {
+          error:
+            "Layanan pengiriman email OTP belum aktif. Silakan gunakan tombol Bantuan Reset via WhatsApp Admin di bawah.",
+        },
+        { status: 503 },
+      );
+    }
 
-    const user =
-      isEmail || phoneCandidates.length > 0
-        ? await prisma.user.findFirst({
-            where: {
-              ...(isEmail ? { email: ident } : { phoneWa: { in: phoneCandidates } }),
-              isActive: true,
-            },
-          })
-        : null;
+    const email = parsed.data.identifier.toLowerCase();
+    const user = await prisma.user.findFirst({
+      where: { email, isActive: true },
+    });
 
     if (!user) {
       return NextResponse.json({
         ok: true,
-        message: "Jika akun terdaftar, kode OTP 6 digit telah dikirim.",
+        channel: "email",
+        message: "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda (berlaku 15 menit).",
       });
     }
 
@@ -63,11 +62,32 @@ export async function POST(request: Request) {
       data: { resetTokenHash, resetTokenExpires },
     });
 
+    if (isSmtpConfigured()) {
+      try {
+        await sendPasswordResetOtpEmail({
+          to: user.email,
+          fullName: user.fullName,
+          otp,
+        });
+      } catch (mailError) {
+        console.error("[forgot-password] SMTP send error:", mailError);
+        return NextResponse.json(
+          {
+            error:
+              "Gagal mengirim email OTP saat ini. Coba lagi sebentar atau hubungi WhatsApp Admin untuk reset cepat.",
+          },
+          { status: 502 },
+        );
+      }
+    }
+
     return NextResponse.json({
       ok: true,
-      channel: parsed.data.channel,
-      message: "Jika akun terdaftar, kode OTP 6 digit telah dikirim (berlaku 15 menit).",
-      ...(process.env.NODE_ENV !== "production" ? { devOtpPreview: otp } : {}),
+      channel: "email",
+      message: "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda (berlaku 15 menit).",
+      ...(process.env.NODE_ENV !== "production" && !isSmtpConfigured()
+        ? { devOtpPreview: otp }
+        : {}),
     });
   } catch {
     return NextResponse.json({ error: "Gagal memproses permintaan reset." }, { status: 500 });

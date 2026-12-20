@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, KeyRound, MessageCircle } from "lucide-react";
+import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
@@ -12,19 +12,19 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 
 export default function LupaPasswordPage() {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("");
-  const [channel, setChannel] = useState<"whatsapp" | "email">("whatsapp");
+  const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const waHelpUrl = buildWhatsAppUrl(
-    `Halo Admin Efika Creative, saya butuh bantuan reset kata sandi untuk akun portal (${identifier || "lupa email terdaftar"}). Terima kasih!`,
+    `Halo Admin Efika Creative, saya butuh bantuan reset kata sandi untuk akun portal (${email || "lupa email terdaftar"}). Terima kasih!`,
   );
 
   async function handleSendReset(e: React.FormEvent) {
     e.preventDefault();
-    if (identifier.trim().length < 4) {
-      setError("Masukkan email atau nomor WhatsApp terdaftar.");
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned.includes("@") || cleaned.length < 5) {
+      setError("Masukkan alamat email terdaftar yang valid.");
       return;
     }
 
@@ -34,17 +34,17 @@ export default function LupaPasswordPage() {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: identifier.trim(), channel }),
+        body: JSON.stringify({ identifier: cleaned, email: cleaned }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Gagal memproses permintaan reset.");
+        setError(data.error || "Gagal mengirim kode OTP ke email.");
         setSubmitting(false);
         return;
       }
 
       const nextUrl = new URLSearchParams({
-        identifier: identifier.trim(),
+        identifier: cleaned,
         ...(data.devOtpPreview ? { hint: data.devOtpPreview } : {}),
       });
       router.push(`/reset-password?${nextUrl.toString()}`);
@@ -63,57 +63,39 @@ export default function LupaPasswordPage() {
             Lupa Kata Sandi?
           </h1>
           <p className="text-sm text-efika-secondary leading-relaxed">
-            Masukkan email atau nomor WhatsApp terdaftar untuk menerima kode verifikasi 6 digit.
+            Masukkan alamat email yang terdaftar. Sistem akan mengirim kode OTP 6 digit langsung ke
+            inbox email Anda (berlaku 15 menit).
           </p>
         </div>
 
         <form onSubmit={handleSendReset} className="space-y-4">
           <FieldGroup
-            label="Email atau Nomor WhatsApp Terdaftar"
-            htmlFor="forgot-ident"
+            label="Email Terdaftar"
+            htmlFor="forgot-email"
             required
             error={error}
           >
             <Input
-              id="forgot-ident"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="nama@perusahaan.id atau 0812..."
+              id="forgot-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@perusahaan.id"
+              required
             />
           </FieldGroup>
 
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                { id: "whatsapp", label: "OTP WhatsApp" },
-                { id: "email", label: "Kode via Email" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setChannel(opt.id)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  channel === opt.id
-                    ? "border-efika-coral bg-efika-coral-soft text-efika-coral"
-                    : "border-efika-border bg-white text-efika-secondary"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-
           <Button type="submit" variant="coral" className="w-full" disabled={submitting}>
-            <KeyRound className="h-4 w-4" strokeWidth={1.75} />
-            {submitting ? "Mengirim Kode..." : "Kirim Kode Verifikasi 6-Digit"}
+            <Mail className="h-4 w-4" strokeWidth={1.75} />
+            {submitting ? "Mengirim Kode OTP..." : "Kirim Kode OTP ke Email"}
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Button>
         </form>
 
         <div className="border-t border-efika-border pt-5 space-y-3">
           <p className="text-xs font-medium text-efika-secondary">
-            Lupa email atau kesulitan menerima kode?
+            Lupa email terdaftar atau butuh bantuan cepat?
           </p>
           <a
             href={waHelpUrl}

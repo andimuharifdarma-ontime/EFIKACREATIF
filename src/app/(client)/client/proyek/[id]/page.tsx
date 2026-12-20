@@ -135,7 +135,7 @@ export default function ClientProjectDetailPage({
                 Proyek sudah 100% selesai dan pembayaran lunas. Seluruh file final terbuka untuk diunduh.
               </p>
               <div className="flex flex-wrap gap-2">
-                <a href={`/api/projects/${project.id}/download-master`}>
+                <a href={`/api/projects/${project.id}/download-master?download=1`}>
                   <Button variant="coral" size="sm">
                     <Download className="h-4 w-4" strokeWidth={1.75} />
                     Unduh Master .ZIP

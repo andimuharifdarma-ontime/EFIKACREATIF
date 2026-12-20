@@ -93,6 +93,15 @@ export async function POST(request: Request) {
           isPublished: true,
         },
       });
+      await prisma.auditLog.create({
+        data: {
+          actorId: session.userId,
+          actorName: session.fullName,
+          role: session.role,
+          action: `Menambahkan portofolio publik "${portfolio.title}"`,
+          entityCode: "KONTEN",
+        },
+      });
       return NextResponse.json({ ok: true, portfolio }, { status: 201 });
     }
 
@@ -120,9 +129,118 @@ export async function POST(request: Request) {
         isPublished: true,
       },
     });
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.fullName,
+        role: session.role,
+        action: `Menerbitkan artikel jurnal "${article.title}"`,
+        entityCode: "KONTEN",
+      },
+    });
 
     return NextResponse.json({ ok: true, article }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Gagal memublikasikan konten." }, { status: 500 });
+  }
+}
+
+const toggleContentSchema = z.object({
+  kind: z.enum(["portfolio", "article"]),
+  id: z.string().min(1),
+  isPublished: z.boolean(),
+});
+
+export async function PATCH(request: Request) {
+  const session = await getCurrentSession();
+  if (!session || session.role === "client") {
+    return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
+  }
+  const prisma = getPrisma();
+  if (!prisma) return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
+
+  try {
+    const parsed = toggleContentSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 });
+    }
+    const { kind, id, isPublished } = parsed.data;
+    if (kind === "portfolio") {
+      const updated = await prisma.portfolioShowcase.update({
+        where: { id },
+        data: { isPublished },
+      });
+      await prisma.auditLog.create({
+        data: {
+          actorId: session.userId,
+          actorName: session.fullName,
+          role: session.role,
+          action: `${isPublished ? "Menayangkan" : "Menyembunyikan"} portofolio "${updated.title}"`,
+          entityCode: "KONTEN",
+        },
+      });
+      return NextResponse.json({ ok: true, portfolio: updated });
+    }
+    const updated = await prisma.article.update({
+      where: { id },
+      data: { isPublished },
+    });
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.fullName,
+        role: session.role,
+        action: `${isPublished ? "Menayangkan" : "Menyembunyikan"} artikel "${updated.title}"`,
+        entityCode: "KONTEN",
+      },
+    });
+    return NextResponse.json({ ok: true, article: updated });
+  } catch {
+    return NextResponse.json({ error: "Konten tidak ditemukan." }, { status: 404 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const session = await getCurrentSession();
+  if (!session || session.role === "client") {
+    return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
+  }
+  const prisma = getPrisma();
+  if (!prisma) return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
+
+  const { searchParams } = new URL(request.url);
+  const kind = searchParams.get("kind");
+  const id = searchParams.get("id");
+  if ((kind !== "portfolio" && kind !== "article") || !id) {
+    return NextResponse.json({ error: "Parameter penghapusan tidak valid." }, { status: 400 });
+  }
+
+  try {
+    if (kind === "portfolio") {
+      const deleted = await prisma.portfolioShowcase.delete({ where: { id } });
+      await prisma.auditLog.create({
+        data: {
+          actorId: session.userId,
+          actorName: session.fullName,
+          role: session.role,
+          action: `Menghapus portofolio "${deleted.title}"`,
+          entityCode: "KONTEN",
+        },
+      });
+      return NextResponse.json({ ok: true });
+    }
+    const deleted = await prisma.article.delete({ where: { id } });
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.fullName,
+        role: session.role,
+        action: `Menghapus artikel "${deleted.title}"`,
+        entityCode: "KONTEN",
+      },
+    });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Konten tidak ditemukan." }, { status: 404 });
   }
 }

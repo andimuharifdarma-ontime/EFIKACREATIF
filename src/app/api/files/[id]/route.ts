@@ -24,10 +24,7 @@ export async function GET(
       return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
     }
 
-    if (record.category === "master_zip" && session.role === "client") {
-      if (!record.projectId) {
-        return NextResponse.json({ error: "Akses berkas ditolak." }, { status: 403 });
-      }
+    if (session.role === "client" && record.projectId) {
       const project = await prisma.project.findUnique({
         where: { id: record.projectId },
         select: { clientId: true, paymentStatus: true },
@@ -35,7 +32,7 @@ export async function GET(
       if (!project || project.clientId !== session.userId) {
         return NextResponse.json({ error: "Akses berkas ditolak." }, { status: 403 });
       }
-      if (project.paymentStatus !== "paid_full") {
+      if (record.category === "master_zip" && project.paymentStatus !== "paid_full") {
         return NextResponse.json(
           {
             error: "MASTER_FILE_LOCKED",
@@ -44,6 +41,8 @@ export async function GET(
           { status: 403 },
         );
       }
+    } else if (record.category === "master_zip" && session.role === "client") {
+      return NextResponse.json({ error: "Akses berkas ditolak." }, { status: 403 });
     }
   }
 

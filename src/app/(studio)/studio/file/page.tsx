@@ -43,24 +43,39 @@ export default function StudioFilesPage() {
               <h2 className="text-sm font-bold text-efika-ink">{file.title}</h2>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a
-                href={file.previewFigmaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-efika-border bg-white px-3 text-xs font-semibold text-efika-ink hover:bg-efika-canvas"
-              >
-                Preview Figma
-                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </a>
-              <a
-                href={file.previewDriveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-efika-border bg-white px-3 text-xs font-semibold text-efika-ink hover:bg-efika-canvas"
-              >
-                Preview Drive
-                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </a>
+              {file.fileUrl && (
+                <a
+                  href={file.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-efika-orange/40 bg-orange-50 px-3 text-xs font-semibold text-efika-orange hover:bg-orange-100"
+                >
+                  {file.isMaster ? "Master File" : file.fileName || "Lihat Preview"}
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </a>
+              )}
+              {file.previewFigmaUrl && (
+                <a
+                  href={file.previewFigmaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-efika-border bg-white px-3 text-xs font-semibold text-efika-ink hover:bg-efika-canvas"
+                >
+                  Preview Figma
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </a>
+              )}
+              {file.previewDriveUrl && (
+                <a
+                  href={file.previewDriveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-efika-border bg-white px-3 text-xs font-semibold text-efika-ink hover:bg-efika-canvas"
+                >
+                  Preview Drive
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </a>
+              )}
             </div>
           </Card>
         ))}

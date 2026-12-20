@@ -67,8 +67,9 @@ function ResetPasswordInner() {
             Verifikasi Kode &amp; Password Baru
           </h1>
           <p className="text-sm text-efika-secondary">
-            Masukkan kode 6-digit untuk akun{" "}
-            <strong className="text-efika-ink">{identifier || "Anda"}</strong>.
+            Masukkan kode OTP 6 digit yang telah dikirim ke email{" "}
+            <strong className="text-efika-ink">{identifier || "Anda"}</strong> (cek folder Inbox
+            atau Spam).
           </p>
         </div>
 

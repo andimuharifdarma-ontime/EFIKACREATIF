@@ -17,6 +17,11 @@ export const appEnv = {
   googleClientId: process.env.GOOGLE_CLIENT_ID || "",
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
   googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || "",
+  smtpHost: process.env.SMTP_HOST || "",
+  smtpPort: Number(process.env.SMTP_PORT || "465"),
+  smtpUser: process.env.SMTP_USER || "",
+  smtpPass: process.env.SMTP_PASS || "",
+  smtpFrom: process.env.SMTP_FROM || process.env.SMTP_USER || "",
   isDemoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",
 } as const;
 
@@ -39,6 +44,10 @@ export function isGeminiConfigured(): boolean {
 
 export function isGoogleOAuthConfigured(): boolean {
   return Boolean(appEnv.googleClientId && appEnv.googleClientSecret);
+}
+
+export function isSmtpConfigured(): boolean {
+  return Boolean(appEnv.smtpUser && appEnv.smtpPass);
 }
 
 export function getGoogleRedirectUri(): string {
