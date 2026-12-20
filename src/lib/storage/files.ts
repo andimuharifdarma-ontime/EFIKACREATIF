@@ -37,6 +37,9 @@ function getS3Client(): S3Client | null {
         accessKeyId: appEnv.s3AccessKeyId,
         secretAccessKey: appEnv.s3SecretAccessKey,
       },
+      // Required for Cloudflare R2 compatibility with @aws-sdk/client-s3 >= 3.729
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
   }
   return cachedClient;
@@ -86,12 +89,18 @@ export async function storeUploadedBuffer(params: {
 
 export async function readStoredFile(
   storageKey: string,
+  options?: { downloadFilename?: string; inline?: boolean },
 ): Promise<{ buffer?: Buffer; redirectUrl?: string } | null> {
   const s3 = getS3Client();
   if (s3) {
+    const safeDownloadName = options?.downloadFilename?.replace(/["\r\n]/g, "");
+    const disposition = safeDownloadName
+      ? `${options?.inline ? "inline" : "attachment"}; filename="${safeDownloadName}"`
+      : undefined;
     const command = new GetObjectCommand({
       Bucket: appEnv.s3Bucket,
       Key: storageKey,
+      ...(disposition ? { ResponseContentDisposition: disposition } : {}),
     });
     const redirectUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
     return { redirectUrl };

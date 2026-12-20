@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/db/prisma";
+import { isS3StorageConfigured } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export async function GET() {
     return NextResponse.json({
       status: "ok",
       database: "connected",
+      storage: isS3StorageConfigured() ? "r2_s3" : "local_disk",
       uptimeSec,
     });
   } catch {

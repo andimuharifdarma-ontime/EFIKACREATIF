@@ -5,8 +5,8 @@ const prisma = new PrismaClient();
 
 /**
  * Clean Production Zero-Data Seed:
- * - Creates ONLY the 2 initial internal staff accounts (Admin & Creative Director)
- *   and default Studio Settings so the team can log in and start from 0.
+ * - Creates ONLY the 4 initial internal staff accounts (Admin, Creative Director,
+ *   and 2 Designers) plus default Studio Settings so the team can log in and start from 0.
  * - All operational tables (leads, quotations, clients, projects, payments, files,
  *   revisions, meetings, incentives, portfolios, articles, services, audit logs)
  *   intentionally start at 0.
@@ -18,36 +18,53 @@ async function main() {
   const studioHash = await hashPassword(
     process.env.SEED_STUDIO_PASSWORD || "EfikaStudio2026!",
   );
+  const designerHash = await hashPassword(
+    process.env.SEED_DESIGNER_PASSWORD || "EfikaDesign2026!",
+  );
 
-  await prisma.user.upsert({
-    where: { email: "admin@efikacreative.id" },
-    update: {},
-    create: {
+  const staffAccounts = [
+    {
       email: "admin@efikacreative.id",
       passwordHash: adminHash,
       fullName: "Admin Efika Creative",
       phoneWa: "+62 813-8267-0872",
-      companyName: "Efika Creative Studio",
-      role: "admin",
-      mustChangePassword: false,
-      isActive: true,
+      role: "admin" as const,
     },
-  });
-
-  await prisma.user.upsert({
-    where: { email: "studio@efikacreative.id" },
-    update: {},
-    create: {
+    {
       email: "studio@efikacreative.id",
       passwordHash: studioHash,
       fullName: "Creative Director Efika",
-      phoneWa: "+62 813-8267-0872",
-      companyName: "Efika Creative Studio",
-      role: "creative_director",
-      mustChangePassword: false,
-      isActive: true,
+      phoneWa: "+62 813-8267-0873",
+      role: "creative_director" as const,
     },
-  });
+    {
+      email: "designer1@efikacreative.id",
+      passwordHash: designerHash,
+      fullName: "Arif Pratama",
+      phoneWa: "+62 813-8267-0874",
+      role: "designer" as const,
+    },
+    {
+      email: "designer2@efikacreative.id",
+      passwordHash: designerHash,
+      fullName: "Nadia Rahma",
+      phoneWa: "+62 813-8267-0875",
+      role: "designer" as const,
+    },
+  ];
+
+  for (const account of staffAccounts) {
+    await prisma.user.upsert({
+      where: { email: account.email },
+      update: {},
+      create: {
+        ...account,
+        companyName: "Efika Creative Studio",
+        mustChangePassword: false,
+        isActive: true,
+      },
+    });
+  }
 
   await prisma.studioSetting.upsert({
     where: { id: "default" },
@@ -56,7 +73,7 @@ async function main() {
   });
 
   console.log(
-    "Clean production seed complete: 2 staff accounts initialized (all operational data = 0).",
+    "Clean production seed complete: 4 staff accounts initialized (all operational data = 0).",
   );
 }
 

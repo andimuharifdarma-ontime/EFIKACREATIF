@@ -47,7 +47,13 @@ export async function GET(
     }
   }
 
-  const stored = await readStoredFile(record.storageKey);
+  const isInline =
+    record.mimeType.startsWith("image/") || record.mimeType === "application/pdf";
+
+  const stored = await readStoredFile(record.storageKey, {
+    downloadFilename: record.originalName,
+    inline: isInline,
+  });
   if (!stored) {
     return NextResponse.json({ error: "Berkas fisik tidak ditemukan." }, { status: 404 });
   }
@@ -56,10 +62,7 @@ export async function GET(
     return NextResponse.redirect(stored.redirectUrl);
   }
 
-  const disposition =
-    record.mimeType.startsWith("image/") || record.mimeType === "application/pdf"
-      ? "inline"
-      : "attachment";
+  const disposition = isInline ? "inline" : "attachment";
 
   return new NextResponse(new Uint8Array(stored.buffer!), {
     status: 200,

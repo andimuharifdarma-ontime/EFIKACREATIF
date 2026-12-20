@@ -29,6 +29,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-efika}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-efika_creative}?schema=public
+      DATABASE_URL_UNPOOLED: postgresql://${POSTGRES_USER:-efika}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-efika_creative}?schema=public
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://efikacreative.id}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://efikacreative.id}
       NEXT_PUBLIC_ADMIN_WA_PHONE: ${NEXT_PUBLIC_ADMIN_WA_PHONE:-6281382670872}
