@@ -8,5 +8,6 @@ storage/uploads
 coverage
 test-results
 playwright-report
+testsprite_tests
 *.log
 .DS_Store
