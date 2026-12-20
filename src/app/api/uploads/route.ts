@@ -63,7 +63,9 @@ export async function POST(request: Request) {
         (category === "master_zip" ||
           category === "design_preview" ||
           category === "portfolio_cover" ||
-          category === "article_cover") &&
+          category === "article_cover" ||
+          category === "service_cover" ||
+          category === "qris") &&
         session.role === "client"
       ) {
         return NextResponse.json({ error: "Akses unggah ditolak." }, { status: 403 });

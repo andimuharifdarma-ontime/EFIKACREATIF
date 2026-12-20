@@ -32,7 +32,7 @@ function getS3Client(): S3Client | null {
   if (!cachedClient) {
     cachedClient = new S3Client({
       region: appEnv.s3Region,
-      endpoint: appEnv.s3Endpoint,
+      endpoint: appEnv.s3Endpoint.replace(/\/+$/, ""),
       credentials: {
         accessKeyId: appEnv.s3AccessKeyId,
         secretAccessKey: appEnv.s3SecretAccessKey,
