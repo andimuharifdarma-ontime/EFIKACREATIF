@@ -25,7 +25,8 @@ export const PUBLIC_UPLOAD_CATEGORIES = new Set([
   "qris",
 ]);
 
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+import { MAX_UPLOAD_BYTES } from "./upload-guard";
+export { MAX_UPLOAD_BYTES };
 
 function getS3Client(): S3Client | null {
   if (!isS3StorageConfigured()) return null;

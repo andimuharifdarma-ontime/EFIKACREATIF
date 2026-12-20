@@ -37,7 +37,7 @@ export function FileUploadField({
   label,
   category,
   accept = "image/png,image/jpeg,image/webp,application/pdf,.zip",
-  helperText = "PNG, JPG, WEBP, PDF, atau ZIP · Maks. 25 MB",
+  helperText = "PNG, JPG, WEBP, PDF, atau ZIP · Maks. 4 MB",
   dealToken,
   projectId,
   allowReferenceUrl = false,
@@ -78,6 +78,11 @@ export function FileUploadField({
 
   async function handleFileSelect(file: File | undefined) {
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Ukuran file melebihi batas 4 MB. Kompres berkas atau gunakan tautan Google Drive / Figma.");
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     setError("");
     setUploading(true);
     try {

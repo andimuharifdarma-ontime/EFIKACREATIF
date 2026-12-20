@@ -108,7 +108,7 @@ export function UploadPelunasanModal({
             category="payment_proof"
             projectId={project.id}
             accept="image/png,image/jpeg,image/webp,application/pdf"
-            helperText="Format PNG, JPG, WEBP, atau PDF (maks. 25 MB)"
+            helperText="Format PNG, JPG, WEBP, atau PDF (maks. 4 MB)"
             value={proof}
             onUploaded={setProof}
           />

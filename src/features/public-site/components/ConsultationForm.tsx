@@ -232,7 +232,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
             label="Lampiran Referensi / Brief PDF (Opsional)"
             category="brief_attachment"
             accept="image/png,image/jpeg,image/webp,application/pdf"
-            helperText="Unggah moodboard, logo lama, brief PDF (maks. 25 MB), atau tempel tautan Google Drive / Figma"
+            helperText="Unggah moodboard, logo lama, brief PDF (maks. 4 MB), atau tempel tautan Google Drive / Figma"
             allowReferenceUrl
             value={attachment}
             onUploaded={setAttachment}

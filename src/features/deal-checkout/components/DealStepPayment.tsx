@@ -80,7 +80,7 @@ export function DealStepPayment({
           category="payment_proof"
           dealToken={quotation.dealToken}
           accept="image/png,image/jpeg,image/webp,application/pdf"
-          helperText="Format PNG, JPG, WEBP, atau PDF (maks. 25 MB)"
+          helperText="Format PNG, JPG, WEBP, atau PDF (maks. 4 MB)"
           value={proof}
           onUploaded={onProofChange}
         />

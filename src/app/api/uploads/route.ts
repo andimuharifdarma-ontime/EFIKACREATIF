@@ -8,6 +8,11 @@ import {
   sanitizeCategory,
   storeUploadedBuffer,
 } from "@/lib/storage/files";
+import {
+  checkPublicUploadRateLimit,
+  checkStorageQuota,
+  getUploadClientIp,
+} from "@/lib/storage/upload-guard";
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +34,10 @@ export async function POST(request: Request) {
 
     if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "Ukuran file harus antara 1 byte hingga 25 MB." },
+        {
+          error:
+            "Ukuran file harus antara 1 byte hingga 4 MB. Untuk file berukuran besar, gunakan tautan Google Drive atau Figma.",
+        },
         { status: 400 },
       );
     }
@@ -46,8 +54,29 @@ export async function POST(request: Request) {
 
     // Authorization per upload category
     if (category === "brief_attachment") {
-      // Public brief submission allowed
+      if (!session) {
+        const rate = checkPublicUploadRateLimit(getUploadClientIp(request));
+        if (!rate.allowed) {
+          return NextResponse.json(
+            {
+              error: `Terlalu banyak unggahan dalam waktu singkat. Coba lagi dalam ${Math.ceil(rate.retryAfterSeconds / 60)} menit.`,
+            },
+            { status: 429 },
+          );
+        }
+      }
     } else if (category === "payment_proof" && dealToken) {
+      if (!session) {
+        const rate = checkPublicUploadRateLimit(getUploadClientIp(request));
+        if (!rate.allowed) {
+          return NextResponse.json(
+            {
+              error: `Terlalu banyak unggahan dalam waktu singkat. Coba lagi dalam ${Math.ceil(rate.retryAfterSeconds / 60)} menit.`,
+            },
+            { status: 429 },
+          );
+        }
+      }
       const validDeal = await prisma.quotation.findUnique({ where: { dealToken } });
       if (!validDeal) {
         return NextResponse.json({ error: "Tautan penawaran tidak valid." }, { status: 403 });
@@ -70,6 +99,21 @@ export async function POST(request: Request) {
       ) {
         return NextResponse.json({ error: "Akses unggah ditolak." }, { status: 403 });
       }
+    }
+
+    // Hard-cap total storage (8.5 GB dari kuota gratis 10 GB R2)
+    const storageSum = await prisma.uploadedFile.aggregate({
+      _sum: { sizeBytes: true },
+    });
+    const quota = checkStorageQuota(storageSum._sum.sizeBytes ?? 0, file.size);
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Kapasitas penyimpanan studio mencapai batas aman gratis (8,5 GB). Hubungi Admin untuk membersihkan file lama atau gunakan tautan Google Drive.",
+        },
+        { status: 507 },
+      );
     }
 
     const arrayBuffer = await file.arrayBuffer();
