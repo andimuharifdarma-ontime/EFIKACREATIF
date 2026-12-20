@@ -12,8 +12,18 @@ export async function hashPassword(plainPassword: string): Promise<string> {
   if (plainPassword.length < 8) {
     throw new Error("Password minimal 8 karakter.");
   }
+  return hashSecretToken(plainPassword);
+}
+
+/**
+ * Hash short high-entropy secrets such as 6-digit OTPs using scrypt + random 16-byte salt.
+ */
+export async function hashSecretToken(plainSecret: string): Promise<string> {
+  if (!plainSecret) {
+    throw new Error("Token tidak boleh kosong.");
+  }
   const salt = randomBytes(16).toString("hex");
-  const derived = (await scryptAsync(plainPassword, salt, KEY_LENGTH)) as Buffer;
+  const derived = (await scryptAsync(plainSecret, salt, KEY_LENGTH)) as Buffer;
   return `${salt}:${derived.toString("hex")}`;
 }
 

@@ -2,12 +2,20 @@ import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPrisma } from "@/lib/db/prisma";
-import { hashPassword } from "@/lib/auth/password";
+import { hashSecretToken } from "@/lib/auth/password";
 
 const forgotSchema = z.object({
-  identifier: z.string().min(4, "Masukkan email atau nomor WhatsApp terdaftar."),
+  identifier: z.string().trim().min(5, "Masukkan email atau nomor WhatsApp terdaftar."),
   channel: z.enum(["whatsapp", "email"]).default("whatsapp"),
 });
+
+function buildExactPhoneCandidates(raw: string): string[] {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length < 9) return [];
+  const local = digits.startsWith("62") ? `0${digits.slice(2)}` : digits.startsWith("0") ? digits : `0${digits}`;
+  const intl = `62${local.slice(1)}`;
+  return [raw.trim(), local, intl, `+${intl}`];
+}
 
 export async function POST(request: Request) {
   try {
@@ -26,15 +34,20 @@ export async function POST(request: Request) {
     }
 
     const ident = parsed.data.identifier.trim().toLowerCase();
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [{ email: ident }, { phoneWa: { contains: ident.replace(/^0/, "") } }],
-        isActive: true,
-      },
-    });
+    const isEmail = ident.includes("@");
+    const phoneCandidates = isEmail ? [] : buildExactPhoneCandidates(ident);
+
+    const user =
+      isEmail || phoneCandidates.length > 0
+        ? await prisma.user.findFirst({
+            where: {
+              ...(isEmail ? { email: ident } : { phoneWa: { in: phoneCandidates } }),
+              isActive: true,
+            },
+          })
+        : null;
 
     if (!user) {
-      // Return generic success to avoid account enumeration
       return NextResponse.json({
         ok: true,
         message: "Jika akun terdaftar, kode OTP 6 digit telah dikirim.",
@@ -42,7 +55,7 @@ export async function POST(request: Request) {
     }
 
     const otp = String(randomInt(100000, 999999));
-    const resetTokenHash = await hashPassword(otp);
+    const resetTokenHash = await hashSecretToken(otp);
     const resetTokenExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     await prisma.user.update({
@@ -52,9 +65,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      email: user.email,
       channel: parsed.data.channel,
-      message: "Kode OTP 6 digit telah diterbitkan (berlaku 15 menit).",
+      message: "Jika akun terdaftar, kode OTP 6 digit telah dikirim (berlaku 15 menit).",
       ...(process.env.NODE_ENV !== "production" ? { devOtpPreview: otp } : {}),
     });
   } catch {

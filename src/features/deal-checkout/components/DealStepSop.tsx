@@ -35,7 +35,7 @@ export function DealStepSop({
             </h2>
           </div>
           <a
-            href={`/api/pdf/quotation/${quotation.code}`}
+            href={`/api/pdf/quotation/${encodeURIComponent(quotation.code)}?token=${encodeURIComponent(quotation.dealToken)}`}
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-efika-border bg-efika-canvas px-3.5 text-xs font-semibold text-efika-ink hover:bg-efika-linen-soft"
           >
             <Download className="h-3.5 w-3.5 text-efika-coral" strokeWidth={1.75} />

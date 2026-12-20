@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/auth/rbac";
+import { getSessionCookieOptions } from "@/lib/auth/session";
 import { appEnv, isGoogleOAuthConfigured } from "@/lib/env";
 import { buildGoogleOAuthAuthorizeUrl } from "@/lib/meetings/google-calendar";
 
@@ -22,13 +23,7 @@ export async function GET() {
   const authUrl = buildGoogleOAuthAuthorizeUrl(state);
   const res = NextResponse.redirect(authUrl);
 
-  res.cookies.set(STATE_COOKIE, state, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 600,
-  });
+  res.cookies.set(STATE_COOKIE, state, getSessionCookieOptions(600));
 
   return res;
 }

@@ -29,9 +29,10 @@ export function DealStepReceipt({
   onCopy,
 }: DealStepReceiptProps) {
   const isVerified = quotation.status === "verified";
+  const tokenParam = `?token=${encodeURIComponent(quotation.dealToken)}`;
   const pdfHref = receiptCode
-    ? `/api/pdf/receipt/${encodeURIComponent(receiptCode)}`
-    : `/api/pdf/quotation/${encodeURIComponent(quotation.code)}`;
+    ? `/api/pdf/receipt/${encodeURIComponent(receiptCode)}${tokenParam}`
+    : `/api/pdf/quotation/${encodeURIComponent(quotation.code)}${tokenParam}`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">

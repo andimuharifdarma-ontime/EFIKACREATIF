@@ -3,9 +3,33 @@ import { z } from "zod";
 import { getPrisma } from "@/lib/db/prisma";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_WINDOW_MS = 15 * 60 * 1000;
+const otpAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkOtpRateLimit(key: string): boolean {
+  const now = Date.now();
+  const entry = otpAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    otpAttempts.set(key, { count: 1, resetAt: now + OTP_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= OTP_MAX_ATTEMPTS) return false;
+  entry.count += 1;
+  return true;
+}
+
+function buildExactPhoneCandidates(raw: string): string[] {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length < 9) return [];
+  const local = digits.startsWith("62") ? `0${digits.slice(2)}` : digits.startsWith("0") ? digits : `0${digits}`;
+  const intl = `62${local.slice(1)}`;
+  return [raw.trim(), local, intl, `+${intl}`];
+}
+
 const resetSchema = z
   .object({
-    identifier: z.string().min(4),
+    identifier: z.string().trim().min(5),
     otp: z.string().length(6, "Kode OTP wajib 6 digit angka."),
     newPassword: z
       .string()
@@ -30,18 +54,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const ident = parsed.data.identifier.trim().toLowerCase();
+    if (!checkOtpRateLimit(ident)) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan OTP. Silakan coba lagi setelah 15 menit." },
+        { status: 429 },
+      );
+    }
+
     const prisma = getPrisma();
     if (!prisma) {
       return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
     }
 
-    const ident = parsed.data.identifier.trim().toLowerCase();
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [{ email: ident }, { phoneWa: { contains: ident.replace(/^0/, "") } }],
-        isActive: true,
-      },
-    });
+    const isEmail = ident.includes("@");
+    const phoneCandidates = isEmail ? [] : buildExactPhoneCandidates(ident);
+    const user =
+      isEmail || phoneCandidates.length > 0
+        ? await prisma.user.findFirst({
+            where: {
+              ...(isEmail ? { email: ident } : { phoneWa: { in: phoneCandidates } }),
+              isActive: true,
+            },
+          })
+        : null;
 
     if (!user || !user.resetTokenHash || !user.resetTokenExpires) {
       return NextResponse.json(

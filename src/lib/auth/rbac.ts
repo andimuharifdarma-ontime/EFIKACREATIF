@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { UserRole } from "@/lib/domain/types";
+import { getPrisma } from "@/lib/db/prisma";
 import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
@@ -10,7 +11,20 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   try {
     const cookieStore = await cookies();
     const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    return verifySessionToken(raw);
+    const session = await verifySessionToken(raw);
+    if (!session) return null;
+
+    const prisma = getPrisma();
+    if (prisma) {
+      const user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { isActive: true, role: true },
+      });
+      if (!user || !user.isActive || user.role !== session.role) {
+        return null;
+      }
+    }
+    return session;
   } catch {
     return null;
   }

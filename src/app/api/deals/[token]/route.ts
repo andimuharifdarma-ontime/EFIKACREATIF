@@ -1,17 +1,8 @@
-import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { hashPassword } from "@/lib/auth/password";
+import { ensureClientAccountAndProject } from "@/lib/db/deal-provisioning";
 import { getPrisma } from "@/lib/db/prisma";
 import { createWithUniqueCode } from "@/lib/db/unique-code";
-
-const DEFAULT_MILESTONES = [
-  "Kickoff & Pemahaman Brief",
-  "Eksplorasi Konsep Visual",
-  "Presentasi Draft Awal",
-  "Tahap Revisi & Penyempurnaan",
-  "Finalisasi & Persiapan Master File",
-];
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({
@@ -29,89 +20,6 @@ const actionSchema = z.discriminatedUnion("action", [
     action: z.literal("ensure_client_access"),
   }),
 ]);
-
-async function ensureClientAccountAndProject(quotation: {
-  id: string;
-  code: string;
-  clientName: string;
-  brandName: string;
-  clientEmail: string;
-  clientWa: string;
-  serviceTitle: string;
-  scopeBrief: string;
-  totalAmount: number;
-  ndaEnabled: boolean;
-}) {
-  const prisma = getPrisma()!;
-  const email = quotation.clientEmail.trim().toLowerCase();
-  let clientUser = await prisma.user.findUnique({ where: { email } });
-  let tempPassword: string | null = null;
-  let existingPersonalAccount = false;
-
-  if (!clientUser) {
-    tempPassword = `EFK-${randomInt(1000, 9999)}-TMP`;
-    const passwordHash = await hashPassword(tempPassword);
-    clientUser = await prisma.user.create({
-      data: {
-        email,
-        passwordHash,
-        fullName: quotation.clientName,
-        phoneWa: quotation.clientWa,
-        companyName: quotation.brandName,
-        role: "client",
-        mustChangePassword: true,
-        isActive: true,
-      },
-    });
-  } else if (clientUser.mustChangePassword) {
-    tempPassword = `EFK-${randomInt(1000, 9999)}-TMP`;
-    const passwordHash = await hashPassword(tempPassword);
-    clientUser = await prisma.user.update({
-      where: { id: clientUser.id },
-      data: { passwordHash },
-    });
-  } else {
-    existingPersonalAccount = true;
-  }
-
-  let project = await prisma.project.findFirst({
-    where: { quotationId: quotation.id },
-  });
-
-  if (!project) {
-    project = await createWithUniqueCode(
-      "PRJ-",
-      () => prisma.project.count(),
-      (projCode) =>
-        prisma.project.create({
-          data: {
-            code: projCode,
-            quotationId: quotation.id,
-            clientId: clientUser.id,
-            brandName: quotation.brandName,
-            title: `${quotation.serviceTitle} — ${quotation.brandName}`,
-            serviceCategory: quotation.serviceTitle,
-            briefFinal: quotation.scopeBrief,
-            totalValue: quotation.totalAmount,
-            progressPct: 0,
-            status: "menunggu_dp",
-            paymentStatus: "unpaid",
-            ndaEnabled: quotation.ndaEnabled,
-            deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-            milestones: {
-              create: DEFAULT_MILESTONES.map((title, idx) => ({
-                stepOrder: idx + 1,
-                title,
-                isCompleted: false,
-              })),
-            },
-          },
-        }),
-    );
-  }
-
-  return { clientUser, project, tempPassword, existingPersonalAccount };
-}
 
 export async function GET(
   _request: Request,
@@ -132,7 +40,19 @@ export async function GET(
     return NextResponse.json({ error: "Tautan penawaran tidak ditemukan." }, { status: 404 });
   }
 
-  const settings = await prisma.studioSetting.findUnique({ where: { id: "default" } });
+  const settings = await prisma.studioSetting.findUnique({
+    where: { id: "default" },
+    select: {
+      studioName: true,
+      waPhone: true,
+      bankName: true,
+      bankAccount: true,
+      bankHolder: true,
+      qrisUrl: true,
+      sopTemplate: true,
+      ndaTemplate: true,
+    },
+  });
 
   return NextResponse.json({
     quotation: {
@@ -188,6 +108,17 @@ export async function POST(
     const parsed = actionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Input tidak valid." }, { status: 400 });
+    }
+
+    if (
+      (parsed.data.action === "accept_sop" || parsed.data.action === "submit_dp") &&
+      quotation.status !== "verified" &&
+      quotation.expiresAt.getTime() < Date.now()
+    ) {
+      return NextResponse.json(
+        { error: "Tautan penawaran sudah kedaluwarsa. Hubungi Admin untuk penerbitan ulang." },
+        { status: 410 },
+      );
     }
 
     if (parsed.data.action === "accept_sop") {

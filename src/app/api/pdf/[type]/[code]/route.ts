@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { getCurrentSession } from "@/lib/auth/rbac";
 import { getPrisma } from "@/lib/db/prisma";
 import { formatRupiah } from "@/lib/utils";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ type: string; code: string }> },
 ) {
   const { type, code } = await context.params;
+  const dealTokenQuery = new URL(request.url).searchParams.get("token")?.trim() || "";
   if (type !== "quotation" && type !== "receipt" && type !== "invoice") {
     return NextResponse.json({ error: "Jenis dokumen tidak valid." }, { status: 400 });
   }
@@ -55,6 +57,31 @@ export async function GET(
   const activeQt = qt ?? pay?.quotation ?? fallbackProject?.quotation ?? null;
   if (!activeQt) {
     return NextResponse.json({ error: "Dokumen tidak ditemukan." }, { status: 404 });
+  }
+
+  // Authorize: matching unguessable dealToken OR authenticated staff/owner session
+  const tokenMatches =
+    Boolean(activeQt.dealToken) &&
+    (safeCode === activeQt.dealToken || dealTokenQuery === activeQt.dealToken);
+
+  if (!tokenMatches) {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Autentikasi diperlukan untuk mengunduh dokumen ini." },
+        { status: 401 },
+      );
+    }
+    const isStaff =
+      session.role === "admin" ||
+      session.role === "designer" ||
+      session.role === "creative_director";
+    if (!isStaff && activeQt.clientEmail.toLowerCase() !== session.email.toLowerCase()) {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin mengakses dokumen ini." },
+        { status: 403 },
+      );
+    }
   }
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595, 842]);

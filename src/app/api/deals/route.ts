@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         prisma.quotation.create({
           data: {
             code,
-            dealToken: `efk-${slug || "deal"}-${randomBytes(3).toString("hex")}`,
+            dealToken: `efk-${slug || "deal"}-${randomBytes(12).toString("hex")}`,
             leadId: parsed.data.leadId || null,
             clientName: parsed.data.clientName,
             brandName: parsed.data.brandName,

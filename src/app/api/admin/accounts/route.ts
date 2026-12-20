@@ -24,6 +24,18 @@ const accountActionSchema = z.discriminatedUnion("action", [
   }),
 ]);
 
+const SAFE_USER_SELECT = {
+  id: true,
+  email: true,
+  fullName: true,
+  phoneWa: true,
+  companyName: true,
+  role: true,
+  mustChangePassword: true,
+  isActive: true,
+  createdAt: true,
+} as const;
+
 export async function POST(request: Request) {
   const session = await getCurrentSession();
   if (!session || session.role !== "admin") {
@@ -62,6 +74,7 @@ export async function POST(request: Request) {
           mustChangePassword: true,
           isActive: true,
         },
+        select: SAFE_USER_SELECT,
       });
       await prisma.auditLog.create({
         data: {
@@ -104,6 +117,7 @@ export async function POST(request: Request) {
     const updated = await prisma.user.update({
       where: { id: parsed.data.userId },
       data: { isActive: parsed.data.isActive },
+      select: SAFE_USER_SELECT,
     });
     await prisma.auditLog.create({
       data: {

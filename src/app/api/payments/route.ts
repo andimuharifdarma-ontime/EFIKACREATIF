@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     if (!prisma) return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
 
     let quotationId = parsed.data.quotationId;
-    if (!quotationId && parsed.data.projectId) {
+    if (parsed.data.projectId) {
       const proj = await prisma.project.findUnique({ where: { id: parsed.data.projectId } });
       if (!proj?.quotationId) {
         return NextResponse.json({ error: "Proyek tidak memiliki penawaran terkait." }, { status: 404 });
@@ -53,11 +53,24 @@ export async function POST(request: Request) {
       if (session.role === "client" && proj.clientId !== session.userId) {
         return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
       }
+      if (quotationId && quotationId !== proj.quotationId) {
+        return NextResponse.json({ error: "Penawaran tidak sesuai dengan proyek." }, { status: 403 });
+      }
       quotationId = proj.quotationId;
     }
 
     if (!quotationId) {
       return NextResponse.json({ error: "Quotation tidak ditemukan." }, { status: 400 });
+    }
+
+    if (session.role === "client") {
+      const qt = await prisma.quotation.findUnique({
+        where: { id: quotationId },
+        select: { clientEmail: true },
+      });
+      if (!qt || qt.clientEmail.toLowerCase() !== session.email.toLowerCase()) {
+        return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
+      }
     }
 
     const payment = await createWithUniqueCode(
