@@ -56,6 +56,7 @@ export function mapServiceRow(s: {
   basePrice: number;
   deliverables: string[];
   imageUrl: string | null;
+  isActive?: boolean;
 }): ServiceItem {
   const daysMatch = s.durationDays.match(/\d+/);
   return {
@@ -72,6 +73,7 @@ export function mapServiceRow(s: {
     durationLabel: s.durationDays,
     imageUrl: s.imageUrl || "/images/figma/svc-brand-identity.png",
     accentHex: "#FF4632",
+    isActive: s.isActive ?? true,
   };
 }
 

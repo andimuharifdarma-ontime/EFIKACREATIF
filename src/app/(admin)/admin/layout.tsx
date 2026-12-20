@@ -32,7 +32,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { href: "/admin/proyek", label: "Proyek & Delivery", icon: <FolderKanban className="h-4 w-4" strokeWidth={1.75} /> },
     { href: "/admin/pembayaran", label: "Penawaran & Bayar", icon: <Wallet className="h-4 w-4" strokeWidth={1.75} />, badge: pendingPayments || undefined },
     { href: "/admin/jadwal", label: "Jadwal & Log", icon: <Calendar className="h-4 w-4" strokeWidth={1.75} />, badge: pendingMeetings || undefined },
-    { href: "/admin/konten", label: "Portofolio & Artikel", icon: <BookOpen className="h-4 w-4" strokeWidth={1.75} /> },
+    { href: "/admin/konten", label: "Layanan & Konten", icon: <BookOpen className="h-4 w-4" strokeWidth={1.75} /> },
     { href: "/admin/insentif", label: "Tarif & Insentif", icon: <Award className="h-4 w-4" strokeWidth={1.75} /> },
     { href: "/admin/akun", label: "Kelola Akun", icon: <ShieldCheck className="h-4 w-4" strokeWidth={1.75} /> },
     { href: "/admin/pengaturan", label: "Pengaturan", icon: <Settings className="h-4 w-4" strokeWidth={1.75} /> },

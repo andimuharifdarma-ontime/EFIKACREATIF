@@ -1,16 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, CheckCircle2, FileText, Image as ImageIcon, Plus } from "lucide-react";
+import { BookOpen, CheckCircle2, FileText, Image as ImageIcon, Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PublishContentModal } from "@/features/studio-workspace/components/PublishContentModal";
 import { AdminContentList } from "@/features/admin-ops/components/AdminContentList";
+import { AdminServiceList } from "@/features/admin-ops/components/AdminServiceList";
+import { ServiceFormModal } from "@/features/admin-ops/components/ServiceFormModal";
 import { useDemoState } from "@/lib/data/demo-store";
+import type { ServiceItem } from "@/lib/domain/types";
 
 export default function AdminContentPage() {
   const { state } = useDemoState();
-  const [activeTab, setActiveTab] = useState<"portfolio" | "article">("portfolio");
-  const [modalMode, setModalMode] = useState<"portfolio" | "article" | null>(null);
+  const [activeTab, setActiveTab] = useState<"service" | "portfolio" | "article">("service");
+  const [contentModalMode, setContentModalMode] = useState<"portfolio" | "article" | null>(null);
+  const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [editingService, setEditingService] = useState<ServiceItem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   return (
@@ -18,24 +23,36 @@ export default function AdminContentPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-efika-blue">
-            Manajemen Konten Publik
+            Manajemen Katalog &amp; Konten Publik
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-efika-ink">
-            Portofolio &amp; Artikel Jurnal
+            Layanan Desain, Portofolio &amp; Artikel
           </h1>
           <p className="mt-1 text-sm text-efika-secondary">
-            Tambahkan karya portofolio manual atau artikel edukasi baru langsung ke halaman publik website.
+            Kelola katalog paket layanan (/layanan), karya portofolio manual (/portofolio), dan
+            artikel jurnal (/artikel) dari satu tempat.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setModalMode("article")}>
-            <FileText className="h-4 w-4" strokeWidth={1.75} />
-            Tulis Artikel Baru
-          </Button>
-          <Button variant="blue" size="sm" onClick={() => setModalMode("portfolio")}>
+          <Button
+            variant="blue"
+            size="sm"
+            onClick={() => {
+              setEditingService(null);
+              setServiceModalOpen(true);
+            }}
+          >
             <Plus className="h-4 w-4" strokeWidth={1.75} />
-            Tambah Portofolio Manual
+            Tambah Layanan Desain
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setContentModalMode("portfolio")}>
+            <ImageIcon className="h-4 w-4" strokeWidth={1.75} />
+            Tambah Portofolio
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setContentModalMode("article")}>
+            <FileText className="h-4 w-4" strokeWidth={1.75} />
+            Tulis Artikel
           </Button>
         </div>
       </div>
@@ -50,7 +67,19 @@ export default function AdminContentPage() {
         </div>
       )}
 
-      <div className="inline-flex rounded-xl border border-efika-border bg-white p-1 gap-1">
+      <div className="inline-flex flex-wrap rounded-xl border border-efika-border bg-white p-1 gap-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab("service")}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+            activeTab === "service"
+              ? "bg-efika-blue text-white"
+              : "text-efika-secondary hover:text-efika-ink"
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" />
+          Layanan Desain ({state.services.length})
+        </button>
         <button
           type="button"
           onClick={() => setActiveTab("portfolio")}
@@ -77,17 +106,38 @@ export default function AdminContentPage() {
         </button>
       </div>
 
-      <AdminContentList
-        tab={activeTab}
-        portfolios={state.portfolios}
-        articles={state.articles}
-        onNotice={setNotice}
+      {activeTab === "service" ? (
+        <AdminServiceList
+          services={state.services}
+          onEdit={(svc) => {
+            setEditingService(svc);
+            setServiceModalOpen(true);
+          }}
+          onNotice={setNotice}
+        />
+      ) : (
+        <AdminContentList
+          tab={activeTab}
+          portfolios={state.portfolios}
+          articles={state.articles}
+          onNotice={setNotice}
+        />
+      )}
+
+      <ServiceFormModal
+        open={serviceModalOpen}
+        editing={editingService}
+        onClose={() => {
+          setServiceModalOpen(false);
+          setEditingService(null);
+        }}
+        onSaved={setNotice}
       />
 
       <PublishContentModal
-        open={Boolean(modalMode)}
-        mode={modalMode ?? "portfolio"}
-        onClose={() => setModalMode(null)}
+        open={Boolean(contentModalMode)}
+        mode={contentModalMode ?? "portfolio"}
+        onClose={() => setContentModalMode(null)}
       />
     </div>
   );

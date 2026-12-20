@@ -58,6 +58,7 @@ export interface ServiceItem {
   durationLabel: string;
   imageUrl: string;
   accentHex: string;
+  isActive?: boolean;
 }
 
 export interface PortfolioItem {
