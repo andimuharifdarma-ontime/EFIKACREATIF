@@ -7,9 +7,9 @@ interface EfikaLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { icon: 20, text: "text-[17px]" },
-  md: { icon: 24, text: "text-[19px]" },
-  lg: { icon: 28, text: "text-[22px]" },
+  sm: { width: 83, height: 24, className: "h-6 w-auto" },
+  md: { width: 97, height: 28, className: "h-7 w-auto" },
+  lg: { width: 124, height: 36, className: "h-9 w-auto" },
 };
 
 export function EfikaLogo({
@@ -17,25 +17,22 @@ export function EfikaLogo({
   size = "md",
   className,
 }: EfikaLogoProps) {
-  const { icon, text } = SIZE_MAP[size];
+  const dims = SIZE_MAP[size];
+  const src =
+    variant === "dark"
+      ? "/images/brand/efika-logo-dark.png"
+      : "/images/brand/efika-logo-light.png";
+
   return (
-    <span className={cn("inline-flex items-center gap-2 select-none", className)}>
+    <span className={cn("inline-flex items-center select-none", className)}>
       <img
-        src="/images/figma/efika-mark.svg"
-        alt=""
-        width={icon}
-        height={icon}
-        className="shrink-0"
+        src={src}
+        alt="Efika Creative"
+        width={dims.width}
+        height={dims.height}
+        decoding="async"
+        className={cn("shrink-0 object-contain", dims.className)}
       />
-      <span
-        className={cn(
-          "font-bold tracking-[-0.02em] leading-none",
-          text,
-          variant === "dark" ? "text-white" : "text-[#1c1c1e]",
-        )}
-      >
-        efika
-      </span>
     </span>
   );
 }

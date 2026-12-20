@@ -35,7 +35,7 @@ export function buildEfikaJsonLd() {
         name: "Efika Creative",
         alternateName: ["Efika Creative Studio", "Efika Kreatif"],
         url: baseUrl,
-        logo: `${baseUrl}/images/figma/efika-mark.svg`,
+        logo: `${baseUrl}/images/brand/efika-logo-light.png`,
         image: `${baseUrl}/images/figma/hero-showreel-kopi-senja.png`,
         slogan: "Good Journey is By Design",
         description:
