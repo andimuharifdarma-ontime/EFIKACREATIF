@@ -13,7 +13,14 @@ const createLeadSchema = z.object({
   targetDuration: z.string().trim().min(2),
   budgetRange: z.string().trim().min(2),
   briefSummary: z.string().trim().min(5),
-  attachmentUrl: z.string().optional(),
+  attachmentUrl: z
+    .string()
+    .trim()
+    .refine(
+      (val) => !val || val.startsWith("/api/files/") || /^https?:\/\/\S+$/i.test(val),
+      "URL lampiran tidak valid.",
+    )
+    .optional(),
   attachmentName: z.string().optional(),
   source: z.enum(["web_form", "whatsapp", "ai_escalation"]).default("web_form"),
 });
