@@ -28,6 +28,7 @@ interface CreateDealModalProps {
     clientWa: string;
     serviceTitle: string;
     scopeBrief: string;
+    targetDeadline?: string;
   };
 }
 
@@ -40,6 +41,9 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
     defaultClient?.serviceTitle ?? "Visual Brand Identity",
   );
   const [totalAmount, setTotalAmount] = useState("");
+  const [targetDeadline, setTargetDeadline] = useState(
+    defaultClient?.targetDeadline ? defaultClient.targetDeadline.slice(0, 10) : "",
+  );
   const [scopeBrief, setScopeBrief] = useState(defaultClient?.scopeBrief ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -69,6 +73,7 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
           serviceTitle,
           scopeBrief,
           totalAmount: num,
+          ...(targetDeadline ? { targetDeadline } : {}),
           deliverables: [
             "Brief Final Sesuai Hasil Diskusi",
             "Draft Preview View-Only Figma & Drive",
@@ -258,6 +263,18 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
             />
           </FieldGroup>
         </div>
+
+        <FieldGroup
+          label="Target Deadline Proyek (Opsional — kosongkan untuk estimasi otomatis +14 hari)"
+          htmlFor="cd-deadline"
+        >
+          <Input
+            id="cd-deadline"
+            type="date"
+            value={targetDeadline}
+            onChange={(e) => setTargetDeadline(e.target.value)}
+          />
+        </FieldGroup>
 
         <FieldGroup label="Brief Final Hasil Diskusi" htmlFor="cd-brief" required>
           <Textarea

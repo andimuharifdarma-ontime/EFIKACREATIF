@@ -13,6 +13,8 @@ const patchProjectSchema = z.object({
   figmaMasterUrl: z.string().optional(),
   driveFinalUrl: z.string().optional(),
   completedStepOrder: z.number().int().min(1).max(5).optional(),
+  deadlineAt: z.string().trim().min(8).optional(),
+  deadlineReason: z.string().trim().max(240).optional(),
 });
 
 export async function PATCH(
@@ -71,6 +73,34 @@ export async function PATCH(
         { error: "Plotting PIC & anggota tim hanya dapat dilakukan oleh Creative Director." },
         { status: 403 },
       );
+    }
+
+    let nextDeadlineDate: Date | undefined = undefined;
+    let deadlineAuditNote: string | null = null;
+    if (parsed.data.deadlineAt !== undefined) {
+      if (session.role !== "admin" && session.role !== "creative_director") {
+        return NextResponse.json(
+          { error: "Penyesuaian tanggal deadline hanya dapat dilakukan oleh Admin atau Creative Director." },
+          { status: 403 },
+        );
+      }
+      const d = new Date(
+        parsed.data.deadlineAt.length === 10
+          ? `${parsed.data.deadlineAt}T18:00:00+07:00`
+          : parsed.data.deadlineAt,
+      );
+      if (Number.isNaN(d.getTime())) {
+        return NextResponse.json({ error: "Format tanggal deadline tidak valid." }, { status: 400 });
+      }
+      nextDeadlineDate = d;
+      const formattedDate = d.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+      deadlineAuditNote = parsed.data.deadlineReason
+        ? `Menyesuaikan deadline ${project.code} menjadi ${formattedDate} (Alasan: ${parsed.data.deadlineReason})`
+        : `Menyesuaikan deadline ${project.code} menjadi ${formattedDate}`;
     }
 
     // Validate all plotted IDs are active internal studio members (designer / creative_director)
@@ -158,6 +188,7 @@ export async function PATCH(
         ...(derivedStatus ? { status: derivedStatus } : {}),
         ...(parsed.data.figmaMasterUrl !== undefined ? { figmaMasterUrl: parsed.data.figmaMasterUrl } : {}),
         ...(parsed.data.driveFinalUrl !== undefined ? { driveFinalUrl: parsed.data.driveFinalUrl } : {}),
+        ...(nextDeadlineDate ? { deadlineAt: nextDeadlineDate } : {}),
       },
     });
 
@@ -169,13 +200,15 @@ export async function PATCH(
       await syncProjectMilestones(prisma, id, 1, "at_least");
     }
 
+    const combinedAudit = [teamAuditNote, deadlineAuditNote].filter(Boolean).join(" · ");
+
     await prisma.auditLog.create({
       data: {
         actorId: session.userId,
         actorName: session.fullName,
         role: session.role,
         action:
-          teamAuditNote ??
+          combinedAudit ||
           `Memperbarui progres/detail proyek ${project.code} (${updated.progressPct}%)`,
         entityCode: project.code,
       },

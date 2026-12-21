@@ -15,6 +15,7 @@ const createDealSchema = z.object({
   scopeBrief: z.string().trim().min(5),
   deliverables: z.array(z.string().trim().min(1)).default([]),
   totalAmount: z.number().int().positive(),
+  targetDeadline: z.string().trim().optional(),
 });
 
 export async function POST(request: Request) {
@@ -47,6 +48,12 @@ export async function POST(request: Request) {
       .slice(0, 20);
     const dpAmount = Math.round(parsed.data.totalAmount * 0.5);
 
+    const parsedDeadline = parsed.data.targetDeadline
+      ? new Date(`${parsed.data.targetDeadline.slice(0, 10)}T18:00:00+07:00`)
+      : null;
+    const validTargetDeadline =
+      parsedDeadline && !Number.isNaN(parsedDeadline.getTime()) ? parsedDeadline : null;
+
     const quotation = await createWithUniqueCode(
       `QT-${year}-`,
       () => prisma.quotation.count(),
@@ -68,6 +75,7 @@ export async function POST(request: Request) {
                 : [parsed.data.serviceTitle, "Preview View-Only", "Master File Final (.ZIP)"],
             totalAmount: parsed.data.totalAmount,
             dpAmount,
+            targetDeadline: validTargetDeadline,
             status: "sent",
             expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
           },

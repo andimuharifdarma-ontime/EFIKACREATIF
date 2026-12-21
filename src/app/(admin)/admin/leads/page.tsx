@@ -105,6 +105,7 @@ export default function AdminLeadsPage() {
                 clientWa: selectedLead.phoneWa,
                 serviceTitle: selectedLead.serviceCategory,
                 scopeBrief: selectedLead.briefSummary,
+                targetDeadline: selectedLead.targetDeadline,
               }
             : undefined
         }

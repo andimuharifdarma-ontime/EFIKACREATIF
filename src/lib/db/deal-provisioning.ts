@@ -21,6 +21,7 @@ export interface DealProvisioningInput {
   serviceTitle: string;
   scopeBrief: string;
   totalAmount: number;
+  targetDeadline?: Date | null;
   ndaEnabled: boolean;
 }
 
@@ -82,7 +83,7 @@ export async function ensureClientAccountAndProject(
             status: "menunggu_dp",
             paymentStatus: "unpaid",
             ndaEnabled: quotation.ndaEnabled,
-            deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+            deadlineAt: quotation.targetDeadline ?? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
             milestones: {
               create: DEFAULT_MILESTONES.map((title, idx) => ({
                 stepOrder: idx + 1,

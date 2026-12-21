@@ -135,6 +135,7 @@ model Lead {
   phoneWa         String
   serviceCategory String
   targetDuration  String
+  targetDeadline  DateTime?
   budgetRange     String
   briefSummary    String
   attachmentUrl   String?
@@ -162,9 +163,10 @@ model Quotation {
   serviceTitle  String
   scopeBrief    String
   deliverables  String[]
-  totalAmount   Int
-  dpAmount      Int
-  sopAcceptedAt DateTime?
+  totalAmount    Int
+  dpAmount       Int
+  targetDeadline DateTime?
+  sopAcceptedAt  DateTime?
   ndaEnabled    Boolean         @default(false)
   status        QuotationStatus @default(sent)
   expiresAt     DateTime

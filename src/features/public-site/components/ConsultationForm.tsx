@@ -40,6 +40,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
       SERVICE_PILLS[0].label,
   );
   const [targetDuration, setTargetDuration] = useState(DURATION_PILLS[0]);
+  const [targetDeadline, setTargetDeadline] = useState("");
   const [budgetRange, setBudgetRange] = useState("");
   const [briefSummary, setBriefSummary] = useState("");
   const [attachment, setAttachment] = useState<UploadedFileResult | null>(null);
@@ -97,6 +98,7 @@ export function ConsultationForm({ initialService }: { initialService?: string }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...payload,
+          ...(targetDeadline ? { targetDeadline } : {}),
           attachmentUrl: attachment?.url,
           attachmentName: attachment?.fileName,
           source: "web_form",
@@ -201,19 +203,35 @@ export function ConsultationForm({ initialService }: { initialService?: string }
             </div>
           </div>
 
-          <label className="block space-y-1.5">
-            <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
-              Kisaran Anggaran (Opsional)
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={budgetRange}
-              onChange={(e) => setBudgetRange(formatRupiahInput(e.target.value))}
-              placeholder="Contoh: Rp 5.000.000"
-              className={`${inputCls} tabular-nums`}
-            />
-          </label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
+                Target Tanggal Selesai (Opsional)
+              </span>
+              <input
+                type="date"
+                value={targetDeadline}
+                onChange={(e) => setTargetDeadline(e.target.value)}
+                className={inputCls}
+              />
+              <span className="block text-[11px] text-[var(--pub-muted)]">
+                Kosongkan jika fleksibel mengikuti jadwal studio
+              </span>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">
+                Kisaran Anggaran (Opsional)
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={budgetRange}
+                onChange={(e) => setBudgetRange(formatRupiahInput(e.target.value))}
+                placeholder="Contoh: Rp 5.000.000"
+                className={`${inputCls} tabular-nums`}
+              />
+            </label>
+          </div>
 
           <label className="block space-y-1.5">
             <span className="block text-[13px] font-semibold text-[var(--pub-ink)]">

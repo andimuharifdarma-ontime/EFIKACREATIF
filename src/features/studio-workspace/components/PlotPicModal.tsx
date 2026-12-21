@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FieldGroup, Select } from "@/components/ui/Input";
+import { FieldGroup, Input, Select } from "@/components/ui/Input";
 import { ModalBlur } from "@/components/ui/ModalBlur";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
@@ -24,6 +24,8 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
 
   const [picId, setPicId] = useState("");
   const [supportIds, setSupportIds] = useState<string[]>([]);
+  const [deadlineDate, setDeadlineDate] = useState("");
+  const [deadlineReason, setDeadlineReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,6 +36,8 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
       setSupportIds(
         (project.supportDesignerIds ?? []).filter((id) => id !== initialPic),
       );
+      setDeadlineDate(project.deadlineAt.slice(0, 10));
+      setDeadlineReason("");
       setError("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,12 +70,19 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
     setError("");
     try {
       const cleanSupport = supportIds.filter((id) => id !== activePicId);
+      const deadlineChanged = deadlineDate && deadlineDate !== project.deadlineAt.slice(0, 10);
       const res = await fetch(`/api/projects/${project.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           picDesignerId: activePicId,
           supportDesignerIds: cleanSupport,
+          ...(deadlineChanged
+            ? {
+                deadlineAt: deadlineDate,
+                deadlineReason: deadlineReason.trim() || undefined,
+              }
+            : {}),
         }),
       });
       const data = await res.json();
@@ -205,6 +216,25 @@ export function PlotPicModal({ project, onClose }: PlotPicModalProps) {
               })}
             </div>
           )}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 border-t border-efika-border pt-4">
+          <FieldGroup label="Target Tanggal Selesai (Deadline)" htmlFor="pic-deadline">
+            <Input
+              id="pic-deadline"
+              type="date"
+              value={deadlineDate}
+              onChange={(e) => setDeadlineDate(e.target.value)}
+            />
+          </FieldGroup>
+          <FieldGroup label="Alasan Penyesuaian (jika diubah)" htmlFor="pic-dl-reason">
+            <Input
+              id="pic-dl-reason"
+              value={deadlineReason}
+              onChange={(e) => setDeadlineReason(e.target.value)}
+              placeholder="Opsional · mis. ikut jadwal tim"
+            />
+          </FieldGroup>
         </div>
 
         {error && <p className="text-xs font-semibold text-red-600">{error}</p>}

@@ -11,6 +11,7 @@ const createLeadSchema = z.object({
   phoneWa: z.string().trim().min(8),
   serviceCategory: z.string().trim().min(2),
   targetDuration: z.string().trim().min(2),
+  targetDeadline: z.string().trim().optional(),
   budgetRange: z.string().trim().min(2),
   briefSummary: z.string().trim().min(5),
   attachmentUrl: z
@@ -46,6 +47,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
     }
 
+    const parsedDeadline = parsed.data.targetDeadline
+      ? new Date(`${parsed.data.targetDeadline.slice(0, 10)}T18:00:00+07:00`)
+      : null;
+    const validTargetDeadline =
+      parsedDeadline && !Number.isNaN(parsedDeadline.getTime()) ? parsedDeadline : null;
+
     const lead = await createWithUniqueCode(
       "LD-",
       () => prisma.lead.count(),
@@ -54,6 +61,7 @@ export async function POST(request: Request) {
           data: {
             code,
             ...parsed.data,
+            targetDeadline: validTargetDeadline,
             email: parsed.data.email.toLowerCase(),
           },
         }),

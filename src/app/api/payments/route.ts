@@ -224,7 +224,7 @@ export async function PATCH(request: Request) {
             status: "berjalan",
             paymentStatus: "dp_verified",
             ndaEnabled: payment.quotation.ndaEnabled,
-            deadlineAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+            deadlineAt: payment.quotation.targetDeadline ?? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
             milestones: {
               create: DEFAULT_MILESTONES.map((title, idx) => ({
                 stepOrder: idx + 1,

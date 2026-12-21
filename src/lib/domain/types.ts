@@ -104,6 +104,7 @@ export interface LeadRecord {
   phoneWa: string;
   serviceCategory: string;
   targetDuration: string;
+  targetDeadline?: string;
   budgetRange: string;
   briefSummary: string;
   attachmentUrl?: string;
@@ -127,6 +128,7 @@ export interface QuotationRecord {
   deliverables: string[];
   totalAmount: number;
   dpAmount: number;
+  targetDeadline?: string;
   sopAcceptedAt?: string;
   ndaEnabled: boolean;
   status: QuotationStatus;
