@@ -117,6 +117,7 @@ export function DealCheckoutFlow({ token }: { token: string }) {
         {flow.step === 2 && (
           <DealStepPayment
             quotation={quotation}
+            settings={flow.settings}
             method={flow.method}
             proof={flow.proof}
             submitting={flow.submitting}

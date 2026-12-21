@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { UploadedFileResult } from "@/components/ui/FileUploadField";
+import type { StudioSettingDto } from "@/lib/db/catalog-mappers";
 import type { PaymentMethod, QuotationRecord } from "@/lib/domain/types";
 
 export function useDealCheckout(token: string) {
   const [quotation, setQuotation] = useState<QuotationRecord | null>(null);
+  const [settings, setSettings] = useState<StudioSettingDto | null>(null);
   const [receiptCode, setReceiptCode] = useState<string | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const [existingPersonalAccount, setExistingPersonalAccount] = useState(false);
@@ -40,6 +42,7 @@ export function useDealCheckout(token: string) {
           : null;
 
         setQuotation(qt);
+        if (data.settings) setSettings(data.settings as StudioSettingDto);
         setReceiptCode(verifiedPay?.receiptNumber ?? null);
         setSopChecked(Boolean(qt.sopAcceptedAt));
         setNdaEnabled(qt.ndaEnabled);
@@ -157,6 +160,7 @@ export function useDealCheckout(token: string) {
 
   return {
     quotation,
+    settings,
     receiptCode,
     tempPassword,
     existingPersonalAccount,

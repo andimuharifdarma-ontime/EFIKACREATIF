@@ -9,8 +9,9 @@ import {
   FileUploadField,
   type UploadedFileResult,
 } from "@/components/ui/FileUploadField";
+import { PaymentInstructionCard } from "@/components/ui/PaymentInstructionCard";
 import type { PaymentMethod, ProjectRecord } from "@/lib/domain/types";
-import { refreshWorkspaceState } from "@/lib/data/demo-store";
+import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import { formatRupiah } from "@/lib/utils";
 
 interface UploadPelunasanModalProps {
@@ -24,6 +25,7 @@ export function UploadPelunasanModal({
   onClose,
   project,
 }: UploadPelunasanModalProps) {
+  const { state } = useDemoState();
   const [method, setMethod] = useState<PaymentMethod>("transfer");
   const [proof, setProof] = useState<UploadedFileResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,6 +33,8 @@ export function UploadPelunasanModal({
 
   if (!project) return null;
   const remainingAmount = Math.round(project.totalValue * 0.5);
+  const bankName = state.settings?.bankName || "BCA";
+  const bankHolder = state.settings?.bankHolder || "Efika Creative Studio";
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -77,7 +81,7 @@ export function UploadPelunasanModal({
       onClose={onClose}
       title="Upload Bukti Pelunasan 50%"
       subtitle="Setelah diverifikasi Admin, akses unduh Master File (.ZIP, Figma, Drive Final) terbuka otomatis."
-      maxWidthClass="max-w-md"
+      maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="rounded-xl border border-efika-border bg-efika-canvas p-3.5 text-sm">
@@ -96,11 +100,19 @@ export function UploadPelunasanModal({
             value={method}
             onChange={(e) => setMethod(e.target.value as PaymentMethod)}
           >
-            <option value="transfer">Transfer Bank BCA (a.n. Efika Creative Studio)</option>
-            <option value="qris">QRIS Efika Creative</option>
+            <option value="transfer">
+              Transfer Bank {bankName} (a.n. {bankHolder})
+            </option>
+            <option value="qris">QRIS {bankHolder}</option>
             <option value="tunai_onsite">Tunai On-Site di Studio</option>
           </Select>
         </FieldGroup>
+
+        <PaymentInstructionCard
+          method={method}
+          amount={remainingAmount}
+          settings={state.settings}
+        />
 
         {method !== "tunai_onsite" && (
           <FileUploadField

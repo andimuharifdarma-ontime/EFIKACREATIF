@@ -8,11 +8,14 @@ import {
   FileUploadField,
   type UploadedFileResult,
 } from "@/components/ui/FileUploadField";
+import { PaymentInstructionCard } from "@/components/ui/PaymentInstructionCard";
+import type { StudioSettingDto } from "@/lib/db/catalog-mappers";
 import type { PaymentMethod, QuotationRecord } from "@/lib/domain/types";
 import { cn, formatRupiah } from "@/lib/utils";
 
 interface DealStepPaymentProps {
   quotation: QuotationRecord;
+  settings?: StudioSettingDto | null;
   method: PaymentMethod;
   proof: UploadedFileResult | null;
   submitting?: boolean;
@@ -22,14 +25,9 @@ interface DealStepPaymentProps {
   onSubmit: () => void;
 }
 
-const PAYMENT_OPTIONS: { id: PaymentMethod; title: string; detail: string }[] = [
-  { id: "transfer", title: "Transfer Bank BCA", detail: "774-092-8810 a.n. Efika Creative Studio" },
-  { id: "qris", title: "QRIS Efika Studio", detail: "Scan QRIS resmi tanpa biaya tambahan" },
-  { id: "tunai_onsite", title: "Tunai / Cash Onsite", detail: "Dicatat langsung oleh Admin saat bertemu" },
-];
-
 export function DealStepPayment({
   quotation,
+  settings,
   method,
   proof,
   submitting,
@@ -38,6 +36,16 @@ export function DealStepPayment({
   onBack,
   onSubmit,
 }: DealStepPaymentProps) {
+  const bankName = settings?.bankName || "BCA";
+  const bankAccount = settings?.bankAccount || "774-092-8810";
+  const bankHolder = settings?.bankHolder || "Efika Creative Studio";
+
+  const paymentOptions: { id: PaymentMethod; title: string; detail: string }[] = [
+    { id: "transfer", title: `Transfer Bank ${bankName}`, detail: `${bankAccount} a.n. ${bankHolder}` },
+    { id: "qris", title: "QRIS Efika Studio", detail: "Scan QRIS resmi tanpa biaya tambahan" },
+    { id: "tunai_onsite", title: "Tunai / Cash Onsite", detail: "Dicatat langsung oleh Admin saat bertemu" },
+  ];
+
   return (
     <Card className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-efika-border pb-4">
@@ -56,7 +64,7 @@ export function DealStepPayment({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {PAYMENT_OPTIONS.map((opt) => (
+        {paymentOptions.map((opt) => (
           <button
             key={opt.id}
             type="button"
@@ -73,6 +81,12 @@ export function DealStepPayment({
           </button>
         ))}
       </div>
+
+      <PaymentInstructionCard
+        method={method}
+        amount={quotation.dpAmount}
+        settings={settings}
+      />
 
       {method !== "tunai_onsite" && (
         <FileUploadField
