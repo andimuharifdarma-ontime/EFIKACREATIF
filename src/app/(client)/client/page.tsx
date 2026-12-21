@@ -115,7 +115,11 @@ export default function ClientOverviewPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-8">
               {spotlight && (
-                <ClientSpotlightCard project={spotlight} onInspectLock={setLockedProject} />
+                <ClientSpotlightCard
+                  project={spotlight}
+                  projectFiles={state.projectFiles.filter((f) => f.projectId === spotlight.id)}
+                  onInspectLock={setLockedProject}
+                />
               )}
             </div>
 
@@ -159,7 +163,7 @@ export default function ClientOverviewPage() {
                     Selesai 100% &amp; Pelunasan terverifikasi. Seluruh aset cetak dan vektor siap diunduh.
                   </p>
                   <a
-                    href={`/api/projects/${doneProjects[0].id}/download-master`}
+                    href={`/api/projects/${doneProjects[0].id}/download-master?download=1`}
                     className="inline-flex items-center gap-2 rounded-[10px] bg-[#15803d] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#166534]"
                   >
                     <span>Unduh Aset Final (.ZIP)</span>
