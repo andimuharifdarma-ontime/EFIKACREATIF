@@ -69,6 +69,9 @@ describe("Cloudflare Security Audit Regression Checks", () => {
     const paymentFindMany = vi.fn().mockResolvedValue([]);
     const auditFindMany = vi.fn().mockResolvedValue([]);
     const incentiveFindMany = vi.fn().mockResolvedValue([]);
+    const serviceFindMany = vi.fn().mockResolvedValue([]);
+    const articleFindMany = vi.fn().mockResolvedValue([]);
+    const settingFindUnique = vi.fn().mockResolvedValue(null);
     const userFindMany = vi.fn().mockResolvedValue([]);
 
     const mockPrisma = {
@@ -94,9 +97,9 @@ describe("Cloudflare Security Audit Regression Checks", () => {
       meeting: { findMany: vi.fn().mockResolvedValue([]) },
       designerIncentive: { findMany: incentiveFindMany },
       portfolioShowcase: { findMany: vi.fn().mockResolvedValue([]) },
-      servicePackage: { findMany: vi.fn().mockResolvedValue([]) },
-      article: { findMany: vi.fn().mockResolvedValue([]) },
-      studioSetting: { findUnique: vi.fn().mockResolvedValue(null) },
+      servicePackage: { findMany: serviceFindMany },
+      article: { findMany: articleFindMany },
+      studioSetting: { findUnique: settingFindUnique },
       auditLog: { findMany: auditFindMany },
     } as unknown as PrismaClient;
 
@@ -113,8 +116,63 @@ describe("Cloudflare Security Audit Regression Checks", () => {
     expect(payload.profiles[0]?.id).toBe("des-1");
     expect(paymentFindMany).not.toHaveBeenCalled();
     expect(auditFindMany).not.toHaveBeenCalled();
+    expect(serviceFindMany).not.toHaveBeenCalled();
+    expect(articleFindMany).not.toHaveBeenCalled();
+    expect(settingFindUnique).not.toHaveBeenCalled();
+    expect(payload.settings).toBeNull();
     expect(incentiveFindMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { designerId: "des-1" } }),
     );
+  });
+
+  it("prevents unpublished catalog/draft & audit exposure in /api/workspace for Client role", async () => {
+    const portfolioFindMany = vi.fn().mockResolvedValue([]);
+    const serviceFindMany = vi.fn().mockResolvedValue([]);
+    const articleFindMany = vi.fn().mockResolvedValue([]);
+    const auditFindMany = vi.fn().mockResolvedValue([]);
+
+    const mockPrisma = {
+      user: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "cli-1",
+          fullName: "Klien Brand",
+          email: "klien@brand.id",
+          phoneWa: "08123456789",
+          companyName: "Brand Demo",
+          role: "client",
+          mustChangePassword: false,
+          isActive: true,
+        }),
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+      lead: { findMany: vi.fn().mockResolvedValue([]) },
+      quotation: { findMany: vi.fn().mockResolvedValue([]) },
+      project: { findMany: vi.fn().mockResolvedValue([]) },
+      payment: { findMany: vi.fn().mockResolvedValue([]) },
+      projectFile: { findMany: vi.fn().mockResolvedValue([]) },
+      revision: { findMany: vi.fn().mockResolvedValue([]) },
+      meeting: { findMany: vi.fn().mockResolvedValue([]) },
+      designerIncentive: { findMany: vi.fn().mockResolvedValue([]) },
+      portfolioShowcase: { findMany: portfolioFindMany },
+      servicePackage: { findMany: serviceFindMany },
+      article: { findMany: articleFindMany },
+      studioSetting: { findUnique: vi.fn().mockResolvedValue(null) },
+      auditLog: { findMany: auditFindMany },
+    } as unknown as PrismaClient;
+
+    const payload = await loadRoleScopedWorkspace(mockPrisma, {
+      userId: "cli-1",
+      email: "klien@brand.id",
+      fullName: "Klien Brand",
+      role: "client",
+      mustChangePassword: false,
+      exp: Date.now() + 60_000,
+    });
+
+    expect(payload.profiles).toHaveLength(1);
+    expect(portfolioFindMany).not.toHaveBeenCalled();
+    expect(serviceFindMany).not.toHaveBeenCalled();
+    expect(articleFindMany).not.toHaveBeenCalled();
+    expect(auditFindMany).not.toHaveBeenCalled();
   });
 });

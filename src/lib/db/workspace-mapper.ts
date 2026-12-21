@@ -155,10 +155,18 @@ export async function loadRoleScopedWorkspace(
             orderBy: { createdAt: "desc" },
           })
         : Promise.resolve([]),
-    prisma.portfolioShowcase.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.servicePackage.findMany({ orderBy: { createdAt: "asc" } }),
-    prisma.article.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.studioSetting.findUnique({ where: { id: "default" } }),
+    isClient
+      ? Promise.resolve([])
+      : prisma.portfolioShowcase.findMany({ orderBy: { createdAt: "desc" } }),
+    isAdmin
+      ? prisma.servicePackage.findMany({ orderBy: { createdAt: "asc" } })
+      : Promise.resolve([]),
+    isAdmin
+      ? prisma.article.findMany({ orderBy: { createdAt: "desc" } })
+      : Promise.resolve([]),
+    isAdmin || isClient
+      ? prisma.studioSetting.findUnique({ where: { id: "default" } })
+      : Promise.resolve(null),
     isAdmin
       ? prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 })
       : Promise.resolve([]),
