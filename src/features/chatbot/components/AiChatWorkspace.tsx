@@ -34,7 +34,6 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [activeMode, setActiveMode] = useState<"gemini" | "studio" | null>(null);
   const didRunInitial = useRef(false);
 
   useEffect(() => {
@@ -73,9 +72,6 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
           },
         ]);
         return;
-      }
-      if (data.mode === "gemini" || data.mode === "studio") {
-        setActiveMode(data.mode);
       }
       setMessages((prev) => [
         ...prev,
@@ -121,7 +117,7 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
             </span>
             <div>
               <h1 className="text-[16px] font-bold text-[var(--pub-ink)]">
-                Efika AI Assistant (Gemini API · 24/7)
+                Efika AI Assistant
               </h1>
               <p className="text-[12.5px] text-[var(--pub-muted)]">
                 Tanya FAQ layanan, estimasi harga, atau minta rekomendasi portofolio.
@@ -129,7 +125,7 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
             </div>
           </div>
           <span className="rounded-[6px] bg-[var(--pub-success-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--pub-success-ink)]">
-            {activeMode === "gemini" ? "Gemini Aktif · 24/7" : "Online 24/7"}
+            Online 24/7
           </span>
         </div>
 
