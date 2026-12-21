@@ -133,3 +133,108 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Gagal mengelola akun pengguna." }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  const session = await getCurrentSession();
+  if (!session || session.role !== "admin") {
+    return NextResponse.json({ error: "Hanya Admin yang berwenang." }, { status: 403 });
+  }
+
+  const prisma = getPrisma();
+  if (!prisma) return NextResponse.json({ error: "Database belum tersedia." }, { status: 503 });
+
+  const id = new URL(request.url).searchParams.get("id")?.trim();
+  if (!id) {
+    return NextResponse.json({ error: "ID akun tidak valid." }, { status: 400 });
+  }
+  if (id === session.userId) {
+    return NextResponse.json(
+      { error: "Anda tidak dapat menghapus akun Admin yang sedang digunakan." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const target = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        _count: {
+          select: {
+            clientProjects: true,
+            uploadedVersions: true,
+            revisions: true,
+            incentives: true,
+          },
+        },
+      },
+    });
+    if (!target) {
+      return NextResponse.json({ error: "Akun tidak ditemukan." }, { status: 404 });
+    }
+
+    if (target.role === "admin") {
+      const otherActiveAdmins = await prisma.user.count({
+        where: { role: "admin", isActive: true, id: { not: target.id } },
+      });
+      if (otherActiveAdmins === 0) {
+        return NextResponse.json(
+          { error: "Tidak dapat menghapus satu-satunya akun Admin aktif." },
+          { status: 400 },
+        );
+      }
+    }
+
+    const linkedTotal =
+      target._count.clientProjects +
+      target._count.uploadedVersions +
+      target._count.revisions +
+      target._count.incentives;
+    if (linkedTotal > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Akun ini masih terhubung dengan riwayat proyek, berkas, revisi, atau insentif. Gunakan tombol 'Nonaktifkan' agar histori proyek tetap utuh.",
+        },
+        { status: 409 },
+      );
+    }
+
+    // Clean nullable & array references before deleting user
+    const supportProjects = await prisma.project.findMany({
+      where: { supportDesignerIds: { has: target.id } },
+      select: { id: true, supportDesignerIds: true },
+    });
+    for (const prj of supportProjects) {
+      await prisma.project.update({
+        where: { id: prj.id },
+        data: { supportDesignerIds: prj.supportDesignerIds.filter((uid) => uid !== target.id) },
+      });
+    }
+
+    await prisma.auditLog.updateMany({ where: { actorId: target.id }, data: { actorId: null } });
+    await prisma.uploadedFile.updateMany({
+      where: { uploadedById: target.id },
+      data: { uploadedById: null },
+    });
+
+    await prisma.user.delete({ where: { id: target.id } });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.fullName,
+        role: session.role,
+        action: `Menghapus permanen akun ${target.fullName} (${target.email} · ${target.role})`,
+        entityCode: target.email,
+      },
+    });
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Gagal menghapus akun pengguna." }, { status: 500 });
+  }
+}

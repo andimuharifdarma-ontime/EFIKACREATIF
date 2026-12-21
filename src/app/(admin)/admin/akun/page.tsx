@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, ShieldCheck, UserCheck, UserPlus, UserX } from "lucide-react";
+import { KeyRound, ShieldCheck, Trash2, UserCheck, UserPlus, UserX } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CreateStaffModal } from "@/features/admin-ops/components/CreateStaffModal";
+import { DeleteAccountModal } from "@/features/admin-ops/components/DeleteAccountModal";
 import { ResetPasswordModal } from "@/features/admin-ops/components/ResetPasswordModal";
 import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
 import type { UserProfile } from "@/lib/domain/types";
@@ -23,6 +24,7 @@ export default function AdminAccountsPage() {
   const { state } = useDemoState();
   const [tab, setTab] = useState<(typeof ROLE_TABS)[number]["id"]>("all");
   const [targetUser, setTargetUser] = useState<UserProfile | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<UserProfile | null>(null);
   const [createStaffOpen, setCreateStaffOpen] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -168,6 +170,17 @@ export default function AdminAccountsPage() {
                 <KeyRound className="h-3.5 w-3.5 text-efika-blue" strokeWidth={1.75} />
                 Reset Password
               </Button>
+              {user.id !== state.me?.id && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDeleteTarget(user)}
+                  className="text-red-600 hover:bg-red-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  Hapus
+                </Button>
+              )}
             </div>
           </Card>
         ))}
@@ -182,6 +195,11 @@ export default function AdminAccountsPage() {
       </Card>
 
       <ResetPasswordModal profile={targetUser} onClose={() => setTargetUser(null)} />
+      <DeleteAccountModal
+        profile={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onDeleted={setStatusNotice}
+      />
       <CreateStaffModal open={createStaffOpen} onClose={() => setCreateStaffOpen(false)} />
     </div>
   );
