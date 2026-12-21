@@ -43,6 +43,7 @@ export default function AdminPaymentsPage() {
                 dealUrl,
                 dpAmount: qt.dpAmount,
               }),
+              qt.clientWa,
             );
             return (
               <Card key={qt.id} className="p-5 space-y-3">

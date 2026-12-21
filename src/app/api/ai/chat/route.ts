@@ -3,6 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { appEnv, isGeminiConfigured } from "@/lib/env";
 import { getPrisma } from "@/lib/db/prisma";
+import { getPublicStudioWaPhone } from "@/lib/db/studio-contact";
 import { mapPortfolioRow, mapServiceRow } from "@/lib/db/workspace-mapper";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/utils";
 import {
@@ -93,8 +94,10 @@ export async function POST(request: Request) {
     }
 
     const message = parsed.data.message;
+    const adminWa = await getPublicStudioWaPhone();
     const waEscalationUrl = buildWhatsAppUrl(
       `Halo Admin Efika Creative, saya baru berdiskusi dengan Efika AI mengenai: "${message.slice(0, 140)}". Boleh lanjut konsultasi?`,
+      adminWa,
     );
 
     // 2. Deterministic score-based prompt injection check BEFORE calling Gemini

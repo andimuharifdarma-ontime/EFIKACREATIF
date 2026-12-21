@@ -1,11 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export function AuthTopHeader({ badgeText = "Akses Portal · app.efikacreative.id/login" }: { badgeText?: string }) {
+  const adminWa = useStudioWaPhone();
   const waUrl = buildWhatsAppUrl(
     "Halo Admin Efika Creative, saya butuh bantuan akses / reset password untuk akun Portal Efika Creative. Terima kasih!",
+    adminWa,
   );
 
   return (

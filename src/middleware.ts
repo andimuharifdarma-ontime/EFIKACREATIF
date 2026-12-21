@@ -12,6 +12,13 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+function getRoleHomePath(role: string): string {
+  if (role === "admin") return "/admin";
+  if (role === "designer" || role === "creative_director") return "/studio";
+  if (role === "client") return "/client";
+  return "/login";
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isProtectedPortal =
@@ -36,18 +43,19 @@ export async function middleware(request: NextRequest) {
       );
     }
 
+    const roleHome = getRoleHomePath(session.role);
     if (pathname.startsWith("/admin") && session.role !== "admin") {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL(roleHome, request.url)));
     }
     if (
       pathname.startsWith("/studio") &&
       session.role !== "designer" &&
       session.role !== "creative_director"
     ) {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL(roleHome, request.url)));
     }
     if (pathname.startsWith("/client") && session.role !== "client") {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL(roleHome, request.url)));
     }
   }
 

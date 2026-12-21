@@ -55,6 +55,7 @@ export function ResetPasswordModal({ profile, onClose }: ResetPasswordModalProps
           email: profile.email,
           tempPassword: issuedPassword,
         }),
+        profile.phoneWa,
       )
     : "#";
 

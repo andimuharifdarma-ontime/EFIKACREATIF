@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { FieldGroup, Input } from "@/components/ui/Input";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 function formatCountdown(totalSeconds: number): string {
@@ -40,8 +41,10 @@ function ResetPasswordInner() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const adminWa = useStudioWaPhone();
   const waHelpUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya belum menerima kode OTP reset password untuk email ${identifier || "(belum diisi)"}. Mohon bantu pengecekan akun saya.`,
+    adminWa,
   );
 
   async function handleResendOtp() {

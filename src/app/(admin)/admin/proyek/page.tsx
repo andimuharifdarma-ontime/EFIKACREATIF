@@ -73,8 +73,10 @@ export default function AdminProjectsPage() {
         {state.projects.map((prj) => {
           const countdown = formatDeadlineCountdown(prj.deadlineAt);
           const isOverdue = prj.status !== "selesai" && countdown.daysLeft < 0;
+          const clientProfile = state.profiles.find((u) => u.id === prj.clientId);
           const waOverdueUrl = buildWhatsAppUrl(
             `Halo ${prj.clientName}, kami dari Admin Efika Creative ingin mengonfirmasi pembaruan jadwal pengerjaan proyek ${prj.code} (${prj.brandName}).`,
+            clientProfile?.phoneWa,
           );
 
           return (

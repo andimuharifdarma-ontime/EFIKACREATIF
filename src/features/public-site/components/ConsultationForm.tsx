@@ -6,6 +6,7 @@ import {
   FileUploadField,
   type UploadedFileResult,
 } from "@/components/ui/FileUploadField";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import {
   buildConsultationWaMessage,
   buildWhatsAppUrl,
@@ -70,7 +71,8 @@ export function ConsultationForm({ initialService }: { initialService?: string }
     briefSummary: briefSummary || "Ingin berdiskusi kebutuhan desain visual.",
   };
 
-  const waUrl = buildWhatsAppUrl(buildConsultationWaMessage(currentPayload));
+  const adminWa = useStudioWaPhone();
+  const waUrl = buildWhatsAppUrl(buildConsultationWaMessage(currentPayload), adminWa);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

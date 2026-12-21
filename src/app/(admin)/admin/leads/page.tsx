@@ -42,6 +42,7 @@ export default function AdminLeadsPage() {
         {state.leads.map((lead) => {
           const waUrl = buildWhatsAppUrl(
             `Halo Kak ${lead.picName} (${lead.brandName}), kami dari Admin Efika Creative ingin menindaklanjuti brief ${lead.serviceCategory} (${lead.code}). Kapan waktu nyaman untuk diskusi singkat?`,
+            lead.phoneWa,
           );
           return (
             <Card key={lead.id} className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

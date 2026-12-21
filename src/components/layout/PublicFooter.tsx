@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/utils";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
+import { buildWhatsAppUrl, formatWhatsAppDisplay } from "@/lib/utils";
 
 const LINKS = [
   { label: "Karya", href: "/portofolio" },
@@ -44,8 +45,10 @@ export function PublicFooter() {
     return () => clearInterval(timer);
   }, []);
 
+  const adminWa = useStudioWaPhone();
   const waUrl = buildWhatsAppUrl(
     "Halo Admin Efika Creative, saya ingin mendiskusikan proyek desain bersama tim Efika.",
+    adminWa,
   );
 
   function handleCopyEmail() {
@@ -78,7 +81,7 @@ export function PublicFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 hover:text-white transition-colors tabular-nums"
               >
-                <span>WhatsApp +62 813-8267-0872</span>
+                <span>WhatsApp {formatWhatsAppDisplay(adminWa)}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <span className="tabular-nums">Bandung · {wibTime} WIB</span>

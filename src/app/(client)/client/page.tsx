@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useDemoState } from "@/lib/data/demo-store";
 import { canDownloadMasterFile } from "@/lib/domain/business-rules";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl, formatDateId } from "@/lib/utils";
 import { ClientSpotlightCard } from "@/features/client-portal/components/ClientSpotlightCard";
 import { RequestRevisionModal } from "@/features/client-portal/components/RequestRevisionModal";
@@ -34,8 +35,10 @@ export default function ClientOverviewPage() {
     (p) => p.status === "revisi" || p.status === "menunggu_review",
   ).length;
 
+  const adminWa = useStudioWaPhone(state.settings?.waPhone);
   const waUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya ${state.me?.fullName || "Klien"} ingin menanyakan update proyek saya di Portal Klien.`,
+    adminWa,
   );
 
   return (

@@ -2,6 +2,7 @@
 
 import { Lock, MessageCircle } from "lucide-react";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
 import { useDealCheckout } from "../hooks/useDealCheckout";
 import { DealStepSop } from "./DealStepSop";
@@ -10,6 +11,7 @@ import { DealStepReceipt } from "./DealStepReceipt";
 
 export function DealCheckoutFlow({ token }: { token: string }) {
   const flow = useDealCheckout(token);
+  const adminWa = useStudioWaPhone(flow.settings?.waPhone);
 
   if (flow.loading) {
     return (
@@ -37,6 +39,7 @@ export function DealCheckoutFlow({ token }: { token: string }) {
   const { quotation } = flow;
   const waConfirmUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya ${quotation.clientName} (${quotation.brandName}) sudah meninjau Penawaran ${quotation.code}, menyetujui SOP, dan mengunggah konfirmasi DP 50% (${formatRupiah(quotation.dpAmount)}). Mohon bantu verifikasinya.`,
+    adminWa,
   );
 
   return (

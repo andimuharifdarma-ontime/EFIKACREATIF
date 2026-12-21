@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { getPrisma } from "@/lib/db/prisma";
+import { getPublicStudioWaPhone } from "@/lib/db/studio-contact";
 import { mapPortfolioRow } from "@/lib/db/workspace-mapper";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
@@ -20,8 +21,10 @@ export default async function PortfolioDetailPage({
   if (!row) notFound();
 
   const item = mapPortfolioRow(row);
+  const adminWa = await getPublicStudioWaPhone();
   const waUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya tertarik dengan studi kasus ${item.clientBrand}. Boleh diskusi lebih lanjut?`,
+    adminWa,
   );
 
   return (

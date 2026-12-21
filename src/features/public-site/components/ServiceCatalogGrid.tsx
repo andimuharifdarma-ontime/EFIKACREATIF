@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Clock, Search } from "lucide-react";
 import type { ServiceItem } from "@/lib/domain/types";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl, cn, formatRupiah } from "@/lib/utils";
 
 const TABS = [
@@ -51,8 +52,10 @@ export function ServiceCatalogGrid() {
     });
   }, [services, query, activeTab]);
 
+  const adminWa = useStudioWaPhone();
   const waUrl = buildWhatsAppUrl(
     "Halo Admin Efika Creative, saya ingin berdiskusi mengenai paket layanan desain visual untuk brand kami.",
+    adminWa,
   );
 
   return (

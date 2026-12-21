@@ -70,8 +70,25 @@ export function formatDeadlineCountdown(deadlineIso: string, now = new Date()): 
   return { label: `H-${daysLeft}`, isUrgent: false, daysLeft };
 }
 
-export function buildWhatsAppUrl(message: string, phone = appEnv.adminWaPhone): string {
-  const sanitizedPhone = phone.replace(/[^\d]/g, "");
+export function normalizeWhatsAppPhone(phone?: string | null): string {
+  const fallback = appEnv.adminWaPhone.replace(/[^\d]/g, "");
+  const digits = (phone ?? "").replace(/[^\d]/g, "");
+  if (!digits) return fallback;
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  return digits;
+}
+
+export function formatWhatsAppDisplay(phone?: string | null): string {
+  const digits = normalizeWhatsAppPhone(phone);
+  if (digits.startsWith("62") && digits.length >= 10) {
+    const rest = digits.slice(2);
+    return `+62 ${rest.slice(0, 3)}-${rest.slice(3, 7)}-${rest.slice(7)}`;
+  }
+  return `+${digits}`;
+}
+
+export function buildWhatsAppUrl(message: string, phone?: string | null): string {
+  const sanitizedPhone = normalizeWhatsAppPhone(phone);
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(message)}`;
 }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { ModalBlur } from "@/components/ui/ModalBlur";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildConsultationWaMessage, buildWhatsAppUrl, type ConsultationBriefPayload } from "@/lib/utils";
 
 interface BriefSubmittedModalProps {
@@ -19,9 +20,10 @@ export function BriefSubmittedModal({
   leadCode,
   payload,
 }: BriefSubmittedModalProps) {
+  const adminWa = useStudioWaPhone();
   const waUrl = payload
-    ? buildWhatsAppUrl(buildConsultationWaMessage(payload))
-    : buildWhatsAppUrl("Halo Admin Efika Creative, saya baru saja mengirim brief proyek.");
+    ? buildWhatsAppUrl(buildConsultationWaMessage(payload), adminWa)
+    : buildWhatsAppUrl("Halo Admin Efika Creative, saya baru saja mengirim brief proyek.", adminWa);
 
   return (
     <ModalBlur

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EfikaLogo } from "@/components/ui/EfikaLogo";
 import { FieldGroup, Input } from "@/components/ui/Input";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export default function LupaPasswordPage() {
@@ -16,8 +17,10 @@ export default function LupaPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const adminWa = useStudioWaPhone();
   const waHelpUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya butuh bantuan reset kata sandi untuk akun portal (${email || "lupa email terdaftar"}). Terima kasih!`,
+    adminWa,
   );
 
   async function handleSendReset(e: React.FormEvent) {

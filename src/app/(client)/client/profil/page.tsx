@@ -5,6 +5,7 @@ import { KeyRound, MessageCircle, ShieldAlert, ShieldCheck } from "lucide-react"
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export default function ClientProfilePage() {
@@ -23,8 +24,10 @@ export default function ClientProfilePage() {
     }
   };
 
+  const adminWa = useStudioWaPhone(state.settings?.waPhone);
   const waUrl = buildWhatsAppUrl(
     `Halo Admin Efika Creative, saya ${profile?.fullName ?? "Klien"} ingin berkonsultasi terkait akun Portal Klien saya.`,
+    adminWa,
   );
 
   return (

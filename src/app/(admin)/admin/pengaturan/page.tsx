@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, QrCode, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,10 +11,12 @@ import {
   type UploadedFileResult,
 } from "@/components/ui/FileUploadField";
 import { refreshWorkspaceState, useDemoState } from "@/lib/data/demo-store";
+import { PUBLIC_STUDIO_CONTACT_QUERY_KEY } from "@/lib/hooks/useStudioWaPhone";
 import { appEnv } from "@/lib/env";
 
 export default function AdminSettingsPage() {
   const { state } = useDemoState();
+  const queryClient = useQueryClient();
   const [studioName, setStudioName] = useState("Efika Creative Studio");
   const [waPhone, setWaPhone] = useState<string>(appEnv.adminWaPhone);
   const [bankName, setBankName] = useState("BCA");
@@ -71,8 +74,9 @@ export default function AdminSettingsPage() {
         return;
       }
       await refreshWorkspaceState();
+      await queryClient.invalidateQueries({ queryKey: PUBLIC_STUDIO_CONTACT_QUERY_KEY });
       setQrisUpload(null);
-      setNotice("Pengaturan studio, rekening, dan QRIS berhasil disimpan permanen & tersinkron ke Deal Link dan Portal Klien.");
+      setNotice("Pengaturan studio, nomor WA Admin, rekening, dan QRIS berhasil disimpan & langsung aktif di seluruh website.");
     } catch {
       setError("Gagal menghubungi server.");
     } finally {

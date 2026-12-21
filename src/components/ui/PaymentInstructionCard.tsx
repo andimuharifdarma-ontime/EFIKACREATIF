@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Building2, Check, Copy, ExternalLink, MapPin, MessageCircle, QrCode } from "lucide-react";
 import type { PaymentMethod } from "@/lib/domain/types";
 import type { StudioSettingDto } from "@/lib/db/catalog-mappers";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/utils";
 
 interface PaymentInstructionCardProps {
@@ -18,6 +19,7 @@ export function PaymentInstructionCard({
   settings,
 }: PaymentInstructionCardProps) {
   const [copied, setCopied] = useState(false);
+  const adminWa = useStudioWaPhone(settings?.waPhone);
 
   const bankName = settings?.bankName || "BCA";
   const bankAccount = settings?.bankAccount || "774-092-8810";
@@ -82,6 +84,7 @@ export function PaymentInstructionCard({
   if (method === "qris") {
     const waQrisUrl = buildWhatsAppUrl(
       `Halo Admin Efika Creative, saya ingin membayar sebesar ${formatRupiah(amount)} via QRIS. Mohon kirimkan gambar QRIS terbaru.`,
+      adminWa,
     );
 
     return (

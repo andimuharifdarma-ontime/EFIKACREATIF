@@ -116,6 +116,7 @@ export function CreateDealModal({ open, onClose, defaultClient }: CreateDealModa
         dealUrl,
         dpAmount: createdQt.dpAmount,
       }),
+      createdQt.clientWa,
     );
 
     return (

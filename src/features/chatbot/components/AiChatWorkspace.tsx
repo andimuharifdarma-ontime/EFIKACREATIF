@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Send, Sparkles } from "lucide-react";
 import type { PortfolioItem } from "@/lib/domain/types";
+import { useStudioWaPhone } from "@/lib/hooks/useStudioWaPhone";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { AiFormattedText } from "./AiFormattedText";
 
@@ -103,8 +104,10 @@ export function AiChatWorkspace({ initialQuery }: { initialQuery?: string }) {
     }
   }, [initialQuery]);
 
+  const adminWa = useStudioWaPhone();
   const waUrl = buildWhatsAppUrl(
     "Halo Admin Efika Creative, saya baru saja berkonsultasi dengan Efika AI mengenai kebutuhan desain visual. Boleh lanjut diskusi langsung?",
+    adminWa,
   );
 
   return (
