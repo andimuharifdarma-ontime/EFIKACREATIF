@@ -13,8 +13,45 @@ const forgotSchema = z.object({
     .email("Masukkan alamat email terdaftar yang valid (contoh: nama@email.com)."),
 });
 
+const FORGOT_WINDOW_MS = 15 * 60 * 1000; // 15 menit
+const FORGOT_MAX_PER_WINDOW = 5;
+const forgotHitsByIp = new Map<string, number[]>();
+
+function getClientIp(request: Request): string {
+  const fwd = request.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
+  return request.headers.get("x-real-ip") || "local";
+}
+
+function checkForgotRateLimit(ip: string): { allowed: boolean; retryAfterSeconds: number } {
+  const now = Date.now();
+  const windowStart = now - FORGOT_WINDOW_MS;
+  const recent = (forgotHitsByIp.get(ip) ?? []).filter((ts) => ts > windowStart);
+  if (recent.length >= FORGOT_MAX_PER_WINDOW) {
+    const oldest = recent[0] ?? now;
+    forgotHitsByIp.set(ip, recent);
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((oldest + FORGOT_WINDOW_MS - now) / 1000)),
+    };
+  }
+  recent.push(now);
+  forgotHitsByIp.set(ip, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
 export async function POST(request: Request) {
   try {
+    const rate = checkForgotRateLimit(getClientIp(request));
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak permintaan kode OTP. Coba lagi dalam ${Math.ceil(rate.retryAfterSeconds / 60)} menit atau hubungi WhatsApp Admin.`,
+        },
+        { status: 429 },
+      );
+    }
+
     const body = await request.json();
     const rawEmail = String(body?.email ?? body?.identifier ?? "").trim();
     const parsed = forgotSchema.safeParse({ identifier: rawEmail });
@@ -49,6 +86,8 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         channel: "email",
+        expiresInSeconds: 900,
+        resendCooldownSeconds: 60,
         message: "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda (berlaku 15 menit).",
       });
     }
@@ -84,6 +123,8 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       channel: "email",
+      expiresInSeconds: 900,
+      resendCooldownSeconds: 60,
       message: "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda (berlaku 15 menit).",
       ...(process.env.NODE_ENV !== "production" && !isSmtpConfigured()
         ? { devOtpPreview: otp }
